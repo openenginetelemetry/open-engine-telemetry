@@ -1,0 +1,41 @@
+{
+  "name": "open-engine-telemetry",
+  "version": "0.3.1",
+  "private": true,
+  "description": "An open format for streaming and logging engine data, with a reference reader and a checker",
+  "license": "Apache-2.0",
+  "type": "module",
+  "homepage": "https://openenginetelemetry.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openenginetelemetry/open-engine-telemetry.git"
+  },
+  "keywords": [
+    "telemetry",
+    "engine",
+    "carburetor",
+    "data-logging",
+    "bluetooth-low-energy",
+    "lambda"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./oet.d.mts",
+      "default": "./oet.mjs"
+    },
+    "./registry.json": "./registry.json",
+    "./schema/line.schema.json": "./schema/line.schema.json"
+  },
+  "scripts": {
+    "check": "node tools/check.mjs examples/description.json examples/drive.oet && node --test",
+    "site": "node tools/site.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "marked": "^18.4.4"
+  }
+}

@@ -1,0 +1,292 @@
+# Open Engine Telemetry: the specification
+
+**Version 0.3, draft.** Two open formats for the readings you tune a carbureted or older engine by: one for **streaming** them live, one for **logging** them. The aim is that any logger can feed any app, and any app can open any log, without knowing the other's maker.
+
+They are two formats because the jobs differ. A live link needs small packets and has to cope with lost ones. A log has to survive the power going off, and be readable years later. They share one thing, the [description](#part-1-the-description): **say what you measure, then send numbers.**
+
+| | Streaming | Logging |
+| --- | --- | --- |
+| Carried by | Bluetooth Low Energy | A text file, `.oet` |
+| A sample | Packed numbers, 8 bytes and up | A line: `[1,1000,820,2.5]` |
+| If something is lost | A sequence number shows it | Every whole line before the cut still reads |
+
+**USB is the logging format, live.** What a device prints is already a log, so saving it to a file is all a recorder does. [Classic Bluetooth and Wi-Fi](#over-classic-bluetooth-or-wi-fi) carry the same text.
+
+**You can support just one.** A device or app conforms to streaming, to logging, or to both, and should say which. Both need [the description](#part-1-the-description); neither needs the other.
+
+They carry readings and what the car was. They don't carry tuning advice, and can't control an engine or change a device's settings. "Must" marks what a conforming device or app has to do.
+
+| You make | Start from |
+| --- | --- |
+| A logger on USB or an SD card | `examples/arduino/arduino.ino` |
+| A Bluetooth logger | [Streaming](#part-3-streaming), `examples/description.json` |
+| An app or an analysis tool | `oet.mjs`, both formats with no dependencies; `examples/drive.oet` |
+| Support for a device that already exists | [Devices that already exist](#devices-that-already-exist) |
+
+## Part 1: The description
+
+```json
+{
+  "oet": "0.3",
+  "run": 41,
+  "device": { "make": "Example", "model": "Two-sensor logger", "firmware": "1.0" },
+  "streams": [
+    { "id": 1, "everyMs": 50, "channels": [
+      { "id": "engine.rpm", "unit": "rpm" },
+      { "id": "input.voltage", "unit": "V", "name": "Wideband output" } ] },
+    { "id": 2, "staleMs": 3000, "channels": [ { "id": "example.com/knock_level", "unit": "%" } ] }
+  ],
+  "calculated": [
+    { "id": "mixture.lambda", "unit": "lambda", "from": "input.voltage", "points": [[0.5, 0.578], [4.5, 1.224]] }
+  ]
+}
+```
+
+**`run` is different every time the device starts,** so a restart is never mistaken for a gap. It is a number or a short text: a counter kept in memory that survives power-off, or 32 random bits. A device whose clock wraps back to zero starts a new run too. Everything with the same `run` is on one clock.
+
+A **stream** is channels sampled together. Slow sensors get a stream of their own, at their own pace.
+
+**A reading goes stale.** `"staleMs": 3000` on a stream says its readings are good for three seconds. A device must send a sample at least that often, even when nothing has changed. When none comes in that time, an app must stop showing the last one as current. A steady stream needs only `everyMs`: it is stale after two seconds or five samples' time, whichever is longer. A stream with neither can't show that its sensor died, so give it one.
+
+A **channel** is one thing measured:
+
+- **Use the standard id when there is one.** `registry.json` has them, each with one fixed unit: `intake.map` is always absolute kPa. An app shows inHg or psi if its driver wants; the data never varies.
+- **A name without a domain must be in the registry.** A checker rejects `engine.speed`, because the standard id is `engine.rpm`. The same goes for units, positions, parts and events. A reader still shows it.
+- **The registry has a `revision`,** which goes up with each addition. A description can say which it used, `"registry": 2`, so an older checker knows a name it lacks may be new and not a mistake.
+- **Vacuum has two ids, by what the sensor reads.** One that reads absolute pressure sends `intake.map`; one that reads vacuum against the surrounding air sends `intake.vacuum`. An app can work out vacuum from `intake.map` and `ambient.pressure`.
+- **A second sensor of a kind takes a number:** `mixture.lambda`, then `mixture.lambda.2`. `position` says which is which, in the registry's words: "left", "bank 1", "cylinder 3", "front primary". Say it any other way in `name`. **A number belongs to one input for good:** if the first of two sensors is unplugged, the other is still `mixture.lambda.2`.
+- **Your own channels go under a domain you control:** `example.com/knock_level`. Nobody has to approve it, and it can't collide with anyone else's.
+- **`unit` is always sent,** so an app can show a channel it has never heard of. Your own channels use the registry's units as well, such as `kPa` for any pressure. A unit it doesn't have goes under your domain.
+- **`min` and `max` are the ends of a gauge,** such as 0 and 6000 for `engine.rpm`. They are a hint for drawing it. A reading beyond them is still a reading, so don't clip or drop it, and it isn't a warning: that is what [limits](#limits) are for.
+- **`source` says what measured it,** such as "wideband over CAN" or "phone GPS". **`states` names whole numbers,** such as `{"0": "off", "1": "warming up"}`.
+- **Send lambda, not AFR.** AFR depends on the fuel: lambda 1.00 is 14.7 on pure gasoline and about 14.1 on E10. A log's setup has the fuel's ratio, and AFR is lambda times that.
+
+Where OBD-II measures the same thing, the registry uses its unit and lists its Mode 01 PID. `vss` is the matching signal in [COVESA VSS](https://github.com/COVESA/vehicle_signal_specification) 6.0, given only where the unit and meaning are the same, so the number copies straight across. Throttle has none: OBD-II's reading is usually a few percent when closed, so calibrate it before sending it as `intake.throttle`.
+
+**Calculated** channels aren't sent. A box often knows only a voltage; this says what the voltage means, by straight lines between points. Beyond the points there's no reading, unless `outside` is `"clamp"`. The raw volts stay in the log, so a sensor set up wrong can be put right afterwards.
+
+**No reading is never zero.** A stopped engine is 0 rpm. A tach that isn't connected is no reading: `null` in a log, a reserved number in a stream. Many microcontrollers print a failed reading as `nan`, which isn't JSON and spoils the whole line, so print `null`.
+
+`"simulated": true` marks a demo or a bench source, and a reader must show it.
+
+## Part 2: Logging
+
+One JSON value a line, UTF-8, each ending in a newline. The file ends in `.oet`, or `.oet.gz` compressed. One drive is one log, and a file can hold several, one after another.
+
+```text
+{"oet":"0.3","run":41,"streams":[{"id":1,"channels":[{"id":"engine.rpm","unit":"rpm"}, …
+{"log":{"id":"3f0f6c1e-0f0b-4c56-9d6b-1f6a7f0f3a11","title":"Idle, then a pull"}}
+{"setup":{"fuel":{"stoich":14.1},"carburetors":[{"model":"4150","parts":[{"part":"main_jet","position":"primary","size":"68"}]}]}}
+[1,61000,820,2.5]
+[2,61010,12]
+[1,61050,835,null]
+{"clock":{"t":61060,"utc":"2026-12-22T01:00:00Z"}}
+{"event":{"t":61100,"type":"mark"}}
+```
+
+**A line starting with `[` is a sample:** the stream, the time in milliseconds on the device's clock, then that stream's channels in order. Everything else is an object with one key:
+
+| Line | Says |
+| --- | --- |
+| `oet` | The description. It comes before any sample. |
+| `log` | `id`, which never changes, so a log opened twice is one log; `title`; `app`. The last value of each wins |
+| `setup` | The car: vehicle, engine, fuel, weather, warning limits, and each carburetor's parts. A part has a `size` as marked on it ("68"), a `value` with a `unit`, or both. The registry has part names. See [Setup](#setup) |
+| `clock` | What the real time was at `t`. Many loggers have no clock, so it can come at any point, whenever a phone or GPS supplies it. `estimated` marks a guess. |
+| `event` | A moment or a stretch of time: `mark`, `note`, `change`, `fault`, `pull`, or your own as `example.com/lap`. See [Events](#events) |
+| `example.com/…` | Your own record |
+
+The rules that make it robust:
+
+- **Write each line as it happens,** and make sure it reaches the card at least every few seconds (`flush`, `fsync`). If the power goes, the last line may be cut; a reader skips it and keeps the rest. A device or app must not hold a log in memory until the end.
+- **Before adding to a file that exists, write a newline.** The file may end in half a line, which would otherwise swallow the description after it.
+- **A sample has exactly its stream's values.** A reader skips one with more or fewer, because it can't tell which is missing.
+- **Another `run` is another start of the device,** on a new clock. A different description with the same `run` carries on with the same clock. The same description again changes nothing.
+- **Within a run, each stream's time rises.** A reader drops a sample that isn't later than the one before. If it is later than the one before that, the one before had the wrong time, and goes instead.
+- **A description a reader can't use hides only what follows it.** The reader keeps what came before, skips samples until the next description it can use, and says so. On a live link an app can ask for it again.
+- **A `log` line with another `id` starts another log.** So logs joined end to end are a valid file, which is all a backup has to be. Every log in such a file must have an `id`. Put the `log` line straight after the description.
+- **A gap in time is a gap.** Don't fill it.
+- Lines starting with `#`, and lines that aren't JSON, are skipped.
+
+### Setup
+
+`setup` has sections: `vehicle`, `engine`, `fuel`, `ambient`, `limits`, `carburetors` and `ext`. A later line changes only the sections in it, so putting the fuel right leaves the jets alone. `null` takes a section out. `schema/line.schema.json` lists each section's fields, with the unit in the name where there is one: `displacementCc`, `tempC`.
+
+| Line | Means |
+| --- | --- |
+| `{"setup":{"fuel":{"stoich":14.1}}}` | It was so for the whole of this run, and is for the runs after it |
+| `{"setup":{"t":900000,"carburetors":[…]}}` | It was changed at that time: earlier samples keep what they had |
+| `{"setup":{"run":41,"fuel":{"stoich":14.7}}}` | A correction to run 41 alone |
+
+A new run starts with the setup the one before it ended with.
+
+### Limits
+
+`limits` says when a reading on this car needs a warning. They are in the setup because they belong to the engine, not to the sensor or its maker.
+
+```json
+{"setup":{"limits":{"engine.oil_pressure":{"below":100},"engine.coolant_temp":{"above":105}}}}
+```
+
+- Each is named by a channel's id and is in that channel's unit. It has `below`, `above` or both.
+- **They color a gauge or sound a warning, and nothing else.** They aren't tuning advice, and must not control the engine.
+- **A `below` limit waits for a running engine.** Oil pressure is zero in a parked car, so an app that has `engine.rpm` ignores `below` while it is 0.
+- No reading is neither below nor above. A limit for a channel the log doesn't have is ignored.
+- The driver sets them. An app must not make them up, and should say where any it suggests came from.
+
+### Events
+
+An event is a moment, at `t`. One that lasts also has `durationMs`, and covers the time from `t` to `t` + `durationMs`:
+
+```json
+{"event":{"t":61100,"type":"pull","durationMs":8200}}
+```
+
+- **Everything in a run is on one clock,** so the samples of that pull are the ones between those times. They need no label of their own.
+- **Write the line when the event ends.** Its `t` is then earlier than the samples just before it, which is fine: only a stream's own samples must be in order.
+- An event stays within one run.
+
+### Over USB
+
+The same lines, at 115200 baud unless the device's maker says otherwise. Send the description at the start, at least every five seconds after, and at once when a `?` arrives, so an app can join at any time.
+
+**A plain serial link can garble a line** and leave it looking right. A device on one may end every line with a checksum: `*`, then two hex digits, every byte before the `*` XORed together.
+
+```text
+[1,61000,820,2.5]*3F
+```
+
+If the description has one, every line after it must, and a reader skips a line whose checksum is wrong or missing. An app leaves checksums out of the log it saves. Native USB checks its own data and doesn't need this.
+
+### Over classic Bluetooth or Wi-Fi
+
+Any link that carries text both ways can carry the same lines, by the rules for USB: the description first, again every five seconds, and at once after a `?`.
+
+- **Classic Bluetooth** acts as a serial cable (the Serial Port Profile), as the common Arduino modules do. The wire between the microcontroller and the module can garble a line, so a checksum helps there. iPhone apps can't use it unless the device is in Apple's accessory program (MFi). For phones, use [Bluetooth Low Energy](#part-3-streaming).
+- **Wi-Fi** carries the lines over a TCP connection or a WebSocket. Each connection starts with the description, and a WebSocket message holds whole lines. If a connection can't keep up, [drop whole samples](#when-a-link-or-card-cant-keep-up). Anyone on the network can read them, so put a password on it. A web page opened over `https` usually can't connect to a device this way; an installed app can.
+
+Neither has been tried on a real device yet, and how an app finds a device on a network, and on which port, isn't settled. If you build one, tell us what worked.
+
+### Location
+
+Latitude and longitude show where someone lives. An app must leave them out of a log it shares unless the driver asks for them, and should leave out `device.serial`.
+
+## Part 3: Streaming
+
+Bluetooth Low Energy, which iPhone apps, Android and Chrome can use. Numbers are little-endian.
+
+| | UUID |
+| --- | --- |
+| Service, advertised | `af0f6710-90d1-4777-b219-2f6ac9ec0921` |
+| Control (write, notify) | `86dbd266-d491-483f-9528-80163081ee17` |
+| Live (notify) | `e7cb02a3-b05c-4bb5-9b0b-ac8c52c2061c` |
+| Playback (notify), if the device stores drives | `3d1c0f52-6a0e-4b7d-9c55-0f4be2a71d36` |
+
+An app asks for the description on Control, then subscribes to Live.
+
+### Frames
+
+For Bluetooth, the description also says how each channel is packed, and has a `layout` number:
+
+```json
+{ "id": "input.voltage", "unit": "V", "type": "u16", "scale": 0.001 }
+```
+
+Each notification is one frame: 8 bytes, then the stream's channels in order with nothing between them.
+
+| Byte | Type | Field |
+| --- | --- | --- |
+| 0 | u8 | stream id |
+| 1 | u8 | layout |
+| 2 | u16 | sequence, counting this stream's samples; wraps |
+| 4 | u32 | milliseconds on the device's clock |
+| 8 | | the channels |
+
+The sample `[1,61000,820,2.5]` as a frame of 12 bytes, with both channels `u16` and the voltage scaled as above. The first 8 bytes are the header, and the shaded ones are the channels:
+
+![Bytes 0 to 3: stream 01, which is 1; layout 01, which is 1; sequence 2A 00, which is 42. Bytes 4 to 7: time 48 EE 00 00, which is 61000 ms. Bytes 8 to 11: engine.rpm 34 03, which is 820 rpm; input.voltage C4 09, which is 2500 × 0.001 = 2.5 V.](site/frame.svg)
+
+- **The reading is the number × `scale` + `offset`.** Types are `u8`, `i8`, `u16`, `i16`, `u32`, `i32` and `f32`.
+- **One number in each type means no reading:** the largest for `u8`, `u16` and `u32`, the smallest for `i8`, `i16` and `i32`, NaN for `f32`. A reading too big for its type is sent as the nearest that fits.
+- **`layout` changes whenever anything else in the description does,** but for `run`. A frame with another layout must not be read: ask for the description again. It has only 256 values, so ask again after every reconnect too, and never read frames by a description from an earlier connection.
+- **A stream with a number type you don't know can't be unpacked.** Leave that stream out and read the others.
+- **A frame can carry several samples** if the stream has `everyMs`: the first has the frame's sequence and time, and each next is one later and `everyMs` on. That makes fast streams practical.
+- **A frame must fit one notification,** the link's MTU less 3. A device leaves out a stream that doesn't fit; it never cuts one. Keep the essential channels to 12 bytes, which fits any link.
+- **A gap in the sequence is lost samples.** An app logs what arrived.
+
+### Control
+
+A command is 9 bytes: u8 op, u32 stored drive, u32 from.
+
+| Op | Asks for | `from` |
+| --- | --- | --- |
+| 1 | The live description | byte offset |
+| 2 | The stored drives: `{"logs":[{"id":7,"durationMs":1800000,"samples":45000}]}` | byte offset |
+| 3 | A stored drive's description | byte offset |
+| 4 | Play a stored drive | time in it, ms |
+| 5 | Stop playing | |
+
+Ops 1 to 3 answer with JSON in chunks: u8 op, u32 offset, u32 total length, then the bytes. After a gap, ask again from the offset you need. A document is at most 65,536 bytes.
+
+Anything else is a result: u8 op + 128, u8 result. 0 done, 1 not understood, 2 no such drive, 3 busy, 4 failed. Playback ends with 0.
+
+**A stored drive is played back as a stream:** the same frames, on Playback, as fast as the link takes them. How a device stores a drive is its own business, and none of it has to be published or fixed forever. If the link drops, play again from the earliest of your streams' last times, and drop the samples you already have in each stream.
+
+A device may require pairing. Without it anyone nearby can read the samples.
+
+## When a link or card can't keep up
+
+A card can stop for a moment to tidy itself, and a phone can go out of range. The sensors carry on, so a device needs a plan:
+
+- **Don't hold up a reading to wait for a card or a link.** Put samples in a buffer of a fixed size, and send or save them from there. How big it is depends on the device.
+- **When the buffer is full, drop samples, the oldest first.** Drop whole ones: never part of a line or a frame. Keep the other lines, above all the description, because the samples can't be read without it.
+- **The loss must show.** Over Bluetooth, number a sample when it is taken, not when it is sent, and the gap in the sequence shows it. In a log or over USB, write one `fault` event for each stretch, once there is room again:
+
+```json
+{"event":{"t":61500,"type":"fault","durationMs":400,"text":"The card fell behind: 8 samples lost"}}
+```
+
+Playing back a stored drive is different. Nothing is dropped: the device waits for the link, and the app can ask again.
+
+## Extending it
+
+| To add | Do this | Needs agreement? |
+| --- | --- | --- |
+| A sensor nobody has thought of | A channel under your domain | No |
+| Your app's own data | `ext`, keyed by your domain, or a log line of your own | No |
+| A part or event type | A name under your domain | No |
+| A standard channel, unit, part, position or event | A line in `registry.json` | Yes; old apps still show it |
+| Something a reader must understand to be right | A name in `requires` | Yes |
+
+After 1.0 nothing in the registry changes its meaning or unit; it gets a new id instead. When a maker's own channel becomes standard, the registry lists its old ids under `was`, so an app can treat old logs the same.
+
+## Rules for readers
+
+1. Check `oet` first. Before 1.0 every 0.x may differ, so refuse those you don't know. From 1.0, refuse only a higher first number.
+2. Refuse a description whose `requires` names something you don't know, and say so.
+3. Ignore keys and lines you don't know, but keep them if you write the log out again.
+4. Show a channel you don't know by its `name` or id, and its unit. Don't guess what it means.
+5. Treat every description and log as untrusted: limit its size, and show its text as text.
+
+## Devices that already exist
+
+A device with a format of its own doesn't have to change. An app can turn its readings into a description and samples as they arrive, and save them as a log. Put anything without a standard name under the maker's domain.
+
+## Why it is this way
+
+Measured on one real 27-minute drive, 41,074 samples of 10 channels:
+
+| Way of saving it | Size | Compressed | Cut off part-way |
+| --- | --- | --- | --- |
+| **A line a sample** | 2.5 MB | 0.48 MB | All but the last line |
+
+- **Text for logs, though binary is smaller.** Compressed, half an hour is about half a megabyte, and anyone can read it in ten years with no library.
+- **Binary for Bluetooth, though text is simpler.** As text with names, a sample of that drive is about 300 bytes, two packets on a phone. Packed it is a few dozen.
+- **Not CSV for logs.** It has no place for the setup, units or two sampling rates. It is a good export, for spreadsheets and other log viewers.
+
+Not in 0.3: changing a device's settings, deleting its stored drives, and crank-angle data.
+
+## Why a new format
+
+Good formats already exist for live data and for logs. We didn't find one that covers live readings, saved recordings and a carburetor's setup together, that a small microcontroller can write, and that anyone can extend without asking.
+
+It doesn't have to replace what you use. A device or app can support this beside another format, and an app can [convert](#devices-that-already-exist) what an existing device sends.

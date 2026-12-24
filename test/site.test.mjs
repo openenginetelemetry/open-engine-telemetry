@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { after, test } from 'node:test';
+import { checkLine, checkLog, registry } from '../tools/schema.mjs';
+import { decodeFrame } from '../oet.mjs';
+import { json } from '../site/json.js';
+import { build } from '../tools/site.mjs';
+
+const out = mkdtempSync(join(tmpdir(), 'oet-site-'));
+after(() => rmSync(out, { recursive: true }));
+build(out);
+const page = (path) => readFileSync(join(out, path), 'utf8');
+const text = (html) => html.replace(/<[^>]+>/g, '');
+
+test('the home page lists every standard channel', () => {
+  const ids = [...page('index.html').matchAll(/<li data-find=.*<code>(.*)<\/code><\/li>/g)].map((m) => m[1]);
+  assert.deepEqual(ids.sort(), registry.channels.map((c) => c.id).sort());
+});
+
+test("the home page's description and log lines conform", () => {
+  const home = page('index.html');
+  const description = JSON.parse([...home.match(/id="description">([\s\S]*?)<\/ol>/)[1].matchAll(/<code[^>]*>(.*)<\/code>/g)].map((m) => text(m[1])).join('').replaceAll('&quot;', '"'));
+  assert.deepEqual(checkLine(description), []);
+  const lines = text(home.match(/<pre id="tape"[^>]*>([\s\S]*?)<\/pre>/)[1]);
+  assert.deepEqual(checkLog(`${JSON.stringify(description)}\n${lines}\n`), []);
+  const apart = [...home.matchAll(/<output>(.*?)<\/output>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(apart, JSON.parse(lines.split('\n').at(-1)));
+});
+
+test('JSON is colored by what each piece is, and its text never changes', () => {
+  const kinds = (s) => [...json(s).matchAll(/class="j-(\w+)">(.*?)<\/span>/g)].map((m) => `${m[1]} ${text(m[2])}`);
+  assert.deepEqual(kinds('{"a": "b:", "n":-1.5e3,"x":null}').filter((k) => !k.startsWith('mark')), ['key &quot;a&quot;', 'str &quot;b:&quot;', 'key &quot;n&quot;', 'num -1.5e3', 'key &quot;x&quot;', 'word null']);
+  assert.deepEqual(kinds('[1]*3F'), ['mark [', 'num 1', 'mark ]']);
+  assert.equal(json('"<b>"'), '<span class="j-str">&quot;&lt;b&gt;&quot;</span>');
+  const plain = (html) => text(html).replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  const blocks = [...readFileSync(new URL('../SPEC.md', import.meta.url), 'utf8').matchAll(/^```\w*\n([\s\S]*?)\n```/gm)].map((m) => m[1]);
+  assert.deepEqual([...page('spec/index.html').matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map((m) => plain(m[1])), blocks);
+  for (const [, line] of page('spec/index.html').matchAll(/<span class="line"[^>]*>(.*)/g)) assert.match(line, /class="j-/);
+});
+
+test('the picture of a frame is a real one', () => {
+  const picture = page('site/frame.svg'), all = (kind) => [...picture.matchAll(kind)].map((m) => m[1]);
+  const bytes = Uint8Array.from(all(/class="byte"[^>]*>(\w+)</g), (b) => parseInt(b, 16));
+  const description = JSON.parse(page('examples/description.json'));
+  const [sample] = decodeFrame(description, bytes);
+  assert.deepEqual([sample.stream, sample.timeMs, ...sample.values], [1, 61000, 820, 2.5]);
+  assert.deepEqual(all(/class="name"[^>]*>([\w.]+)</g).slice(4), description.streams[0].channels.map((c) => c.id));
+  const alt = page('spec/index.html').match(/<svg role="img" aria-label="([^"]+)"/)[1];
+  for (const said of all(/<text[^>]*>([^<]+)<\/text>/g).filter((t) => /[=.]|ms|rpm/.test(t))) assert.ok(alt.includes(said), said);
+});
+
+test('everything llms.txt points to on the site is there', () => {
+  const links = [...page('llms.txt').matchAll(/\]\(https:\/\/openenginetelemetry\.org\/([^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(links.length >= 8);
+  for (const path of links) assert.ok(existsSync(join(out, path)), path);
+  assert.doesNotMatch(page('llms.txt'), /\{\{/);
+});
+
+test('every link within the site goes somewhere', () => {
+  for (const from of ['index.html', 'spec/index.html']) {
+    assert.doesNotMatch(page(from), /\{\{/);
+    for (const [, href] of page(from).matchAll(/(?:href|src)="([^"]*)"/g)) {
+      if (/^https:/.test(href)) continue;
+      const [path, id] = href.split('#');
+      let to = path ? join(dirname(from), path) : from;
+      if (!path.length || to.endsWith('/') || to === '.') to = path ? join(to, 'index.html') : from;
+      assert.ok(existsSync(join(out, to)), `${from}: ${href}`);
+      if (id) assert.ok(page(to).includes(`id="${id}"`), `${from}: ${href}`);
+    }
+  }
+});

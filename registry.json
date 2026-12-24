@@ -1,0 +1,427 @@
+{
+  "format": "open-engine-telemetry registry",
+  "version": "0.3",
+  "revision": 4,
+  "units": {
+    "rpm": "revolutions per minute",
+    "lambda": "ratio, 1 is stoichiometric",
+    "kPa": "kilopascal",
+    "degC": "degrees Celsius",
+    "V": "volt",
+    "A": "ampere",
+    "%": "percent, 0 to 100",
+    "km/h": "kilometres per hour",
+    "m/s": "metres per second",
+    "g": "standard gravity",
+    "deg": "degrees of angle",
+    "deg/s": "degrees per second",
+    "m": "metre",
+    "mm": "millimetre",
+    "L": "litre",
+    "L/h": "litres per hour",
+    "g/s": "grams per second",
+    "Hz": "per second",
+    "ms": "millisecond",
+    "s": "second",
+    "h": "hour",
+    "ohm": "ohm",
+    "N.m": "newton metre",
+    "kW": "kilowatt",
+    "ppm": "parts per million",
+    "bool": "0 or 1",
+    "count": "whole number",
+    "1": "plain number with no unit",
+    "turn": "one full turn of a screw"
+  },
+  "channels": [
+    {
+      "id": "engine.rpm",
+      "name": "Engine speed",
+      "unit": "rpm",
+      "about": "Crankshaft speed. 0 is a stopped engine, not a missing tach.",
+      "obd2": [
+        "0C"
+      ],
+      "vss": "Vehicle.Powertrain.CombustionEngine.Speed"
+    },
+    {
+      "id": "engine.timing_advance",
+      "name": "Timing advance",
+      "unit": "deg",
+      "about": "Ignition advance before top dead centre, crankshaft degrees; negative is after.",
+      "obd2": [
+        "0E"
+      ]
+    },
+    {
+      "id": "engine.coolant_temp",
+      "name": "Coolant temperature",
+      "unit": "degC",
+      "about": "Engine coolant.",
+      "obd2": [
+        "05"
+      ],
+      "vss": "Vehicle.Powertrain.CombustionEngine.EngineCoolant.Temperature"
+    },
+    {
+      "id": "engine.coolant_pressure",
+      "name": "Coolant pressure",
+      "unit": "kPa",
+      "about": "Cooling system, above the surrounding air (gauge pressure)."
+    },
+    {
+      "id": "engine.head_temp",
+      "name": "Cylinder head temperature",
+      "unit": "degC",
+      "about": "Cylinder head metal, for air-cooled engines."
+    },
+    {
+      "id": "engine.oil_temp",
+      "name": "Oil temperature",
+      "unit": "degC",
+      "about": "Engine oil.",
+      "obd2": [
+        "5C"
+      ],
+      "vss": "Vehicle.Powertrain.CombustionEngine.EngineOil.Temperature"
+    },
+    {
+      "id": "engine.oil_pressure",
+      "name": "Oil pressure",
+      "unit": "kPa",
+      "about": "Engine oil, above the surrounding air (gauge pressure)."
+    },
+    {
+      "id": "engine.hours",
+      "name": "Engine hours",
+      "unit": "h",
+      "about": "All the time this engine has run. It only goes up.",
+      "vss": "Vehicle.Powertrain.CombustionEngine.EngineHours"
+    },
+    {
+      "id": "intake.map",
+      "name": "Manifold pressure",
+      "unit": "kPa",
+      "about": "Absolute pressure in the intake manifold. Vacuum is ambient.pressure minus this. Send this, not intake.vacuum, when the sensor reads absolute pressure.",
+      "obd2": [
+        "0B"
+      ],
+      "vss": "Vehicle.Powertrain.CombustionEngine.MAP"
+    },
+    {
+      "id": "intake.vacuum",
+      "name": "Manifold vacuum",
+      "unit": "kPa",
+      "about": "How far the intake manifold is below the surrounding air: 0 with the engine stopped, higher is more vacuum, negative is boost. For a sensor that reads vacuum directly; 1 inHg is 3.386 kPa."
+    },
+    {
+      "id": "intake.air_temp",
+      "name": "Intake air temperature",
+      "unit": "degC",
+      "about": "Air entering the engine.",
+      "obd2": [
+        "0F"
+      ]
+    },
+    {
+      "id": "intake.air_flow",
+      "name": "Air flow",
+      "unit": "g/s",
+      "about": "Mass of air entering the engine.",
+      "obd2": [
+        "10"
+      ],
+      "vss": "Vehicle.Powertrain.CombustionEngine.MAF"
+    },
+    {
+      "id": "intake.throttle",
+      "name": "Throttle position",
+      "unit": "%",
+      "about": "0 closed, 100 wide open; the primary throttle on a progressive carburetor. OBD-II's reading is usually a few percent when closed, so calibrate it first.",
+      "obd2": [
+        "11"
+      ]
+    },
+    {
+      "id": "ambient.pressure",
+      "name": "Barometric pressure",
+      "unit": "kPa",
+      "about": "Absolute pressure of the surrounding air.",
+      "obd2": [
+        "33"
+      ]
+    },
+    {
+      "id": "ambient.temp",
+      "name": "Ambient temperature",
+      "unit": "degC",
+      "about": "Outside air.",
+      "obd2": [
+        "46"
+      ],
+      "vss": "Vehicle.Exterior.AirTemperature"
+    },
+    {
+      "id": "ambient.humidity",
+      "name": "Relative humidity",
+      "unit": "%",
+      "about": "Outside air.",
+      "vss": "Vehicle.Exterior.Humidity"
+    },
+    {
+      "id": "mixture.lambda",
+      "name": "Lambda",
+      "unit": "lambda",
+      "about": "Air-fuel ratio divided by the fuel's stoichiometric ratio: 1 is stoichiometric, below 1 is rich. Never send AFR; see SPEC.md.",
+      "obd2": [
+        "24",
+        "34"
+      ]
+    },
+    {
+      "id": "mixture.o2_voltage",
+      "name": "Narrowband O2 voltage",
+      "unit": "V",
+      "about": "A narrowband sensor's own output, about 0 to 1 V. It says rich or lean, not how much.",
+      "obd2": [
+        "14"
+      ]
+    },
+    {
+      "id": "mixture.sensor_ok",
+      "name": "O2 sensor ready",
+      "unit": "bool",
+      "about": "1 when the O2 sensor is warm and healthy. 0 while it warms up or has a fault."
+    },
+    {
+      "id": "mixture.sensor_supply",
+      "name": "Wideband supply voltage",
+      "unit": "V",
+      "about": "The supply the wideband controller itself measures."
+    },
+    {
+      "id": "exhaust.temp",
+      "name": "Exhaust gas temperature",
+      "unit": "degC",
+      "about": "One probe. Say which cylinder or bank in position.",
+      "obd2": [
+        "78"
+      ]
+    },
+    {
+      "id": "fuel.pressure",
+      "name": "Fuel pressure",
+      "unit": "kPa",
+      "about": "Fuel feeding the carburetor or rail, above the surrounding air (gauge pressure).",
+      "obd2": [
+        "0A"
+      ]
+    },
+    {
+      "id": "fuel.temp",
+      "name": "Fuel temperature",
+      "unit": "degC",
+      "about": "Fuel in the line or bowl."
+    },
+    {
+      "id": "fuel.flow",
+      "name": "Fuel flow",
+      "unit": "L/h",
+      "about": "Volume of fuel used.",
+      "obd2": [
+        "5E"
+      ]
+    },
+    {
+      "id": "fuel.used",
+      "name": "Fuel used",
+      "unit": "L",
+      "about": "Since the device last set it to zero, which it can do at any time."
+    },
+    {
+      "id": "fuel.level",
+      "name": "Fuel tank level",
+      "unit": "%",
+      "about": "0 empty, 100 full.",
+      "obd2": [
+        "2F"
+      ],
+      "vss": "Vehicle.Powertrain.FuelSystem.RelativeLevel"
+    },
+    {
+      "id": "fuel.ethanol",
+      "name": "Ethanol content",
+      "unit": "%",
+      "about": "Ethanol by volume.",
+      "obd2": [
+        "52"
+      ]
+    },
+    {
+      "id": "carburetor.bowl_level",
+      "name": "Float bowl fuel level",
+      "unit": "mm",
+      "about": "Fuel height in the bowl from the carburetor maker's reference; higher is more fuel."
+    },
+    {
+      "id": "carburetor.secondary_throttle",
+      "name": "Secondary throttle position",
+      "unit": "%",
+      "about": "0 closed, 100 wide open."
+    },
+    {
+      "id": "carburetor.choke",
+      "name": "Choke position",
+      "unit": "%",
+      "about": "0 fully open (no choke), 100 fully closed."
+    },
+    {
+      "id": "carburetor.venturi_vacuum",
+      "name": "Venturi vacuum",
+      "unit": "kPa",
+      "about": "Suction at the booster or main venturi, below the air entering the carburetor."
+    },
+    {
+      "id": "electrical.battery",
+      "name": "Battery voltage",
+      "unit": "V",
+      "about": "The vehicle's supply.",
+      "obd2": [
+        "42"
+      ],
+      "vss": "Vehicle.LowVoltageBattery.CurrentVoltage"
+    },
+    {
+      "id": "vehicle.speed",
+      "name": "Speed",
+      "unit": "km/h",
+      "about": "Road speed, from a sensor or GPS.",
+      "obd2": [
+        "0D"
+      ],
+      "vss": "Vehicle.Speed"
+    },
+    {
+      "id": "vehicle.gear",
+      "name": "Gear",
+      "unit": "count",
+      "about": "0 neutral, -1 reverse, 1 and up forward.",
+      "vss": "Vehicle.Powertrain.Transmission.CurrentGear"
+    },
+    {
+      "id": "vehicle.transmission_temp",
+      "name": "Transmission temperature",
+      "unit": "degC",
+      "about": "Transmission oil.",
+      "vss": "Vehicle.Powertrain.Transmission.Temperature"
+    },
+    {
+      "id": "vehicle.transmission_pressure",
+      "name": "Transmission pressure",
+      "unit": "kPa",
+      "about": "Transmission oil, above the surrounding air (gauge pressure)."
+    },
+    {
+      "id": "vehicle.accel_forward",
+      "name": "Forward acceleration",
+      "unit": "g",
+      "about": "Positive when speeding up."
+    },
+    {
+      "id": "vehicle.accel_right",
+      "name": "Sideways acceleration",
+      "unit": "g",
+      "about": "Positive when the car accelerates to its right, as in a right turn."
+    },
+    {
+      "id": "vehicle.yaw_rate",
+      "name": "Turn rate",
+      "unit": "deg/s",
+      "about": "Positive turning right."
+    },
+    {
+      "id": "position.latitude",
+      "name": "Latitude",
+      "unit": "deg",
+      "about": "WGS 84, north positive. Private: see Location in SPEC.md.",
+      "vss": "Vehicle.CurrentLocation.Latitude"
+    },
+    {
+      "id": "position.longitude",
+      "name": "Longitude",
+      "unit": "deg",
+      "about": "WGS 84, east positive. Private: see Location in SPEC.md.",
+      "vss": "Vehicle.CurrentLocation.Longitude"
+    },
+    {
+      "id": "position.altitude",
+      "name": "Altitude",
+      "unit": "m",
+      "about": "Height as the receiver reports it."
+    },
+    {
+      "id": "input.voltage",
+      "name": "Analog input",
+      "unit": "V",
+      "about": "A raw input whose meaning is not built in. Give it a name, and a calibrated channel if you know what is wired to it."
+    },
+    {
+      "id": "input.temp",
+      "name": "Temperature input",
+      "unit": "degC",
+      "about": "A temperature sensor whose location isn't known."
+    },
+    {
+      "id": "input.switch",
+      "name": "Switch input",
+      "unit": "bool",
+      "about": "1 when the input is on."
+    },
+    {
+      "id": "input.frequency",
+      "name": "Pulse input",
+      "unit": "Hz",
+      "about": "Pulses per second."
+    }
+  ],
+  "parts": {
+    "main_jet": "Main metering jet",
+    "idle_jet": "Idle or pilot jet",
+    "metering_rod": "Metering rod",
+    "metering_spring": "Step-up or power piston spring",
+    "power_valve": "Power (enrichment) valve. value is the manifold vacuum it opens at",
+    "power_valve_channel": "Power valve channel restriction",
+    "emulsion_tube": "Emulsion tube",
+    "main_air_bleed": "Main (high-speed) air bleed",
+    "idle_air_bleed": "Idle air bleed",
+    "pump_nozzle": "Accelerator pump discharge nozzle or jet",
+    "pump_cam": "Accelerator pump cam",
+    "pump_stroke": "Accelerator pump linkage hole or stroke",
+    "needle_seat": "Fuel inlet needle and seat",
+    "needle": "Tapered jet needle",
+    "venturi": "Venturi or choke tube",
+    "float_level": "Float level setting",
+    "idle_mixture_screw": "Idle mixture screw. value is turns out from seated",
+    "secondary_spring": "Secondary opening spring"
+  },
+  "events": {
+    "mark": "The driver marked this moment",
+    "note": "A comment, in text",
+    "change": "Something on the car was changed, described in text",
+    "fault": "The device reported a problem, described in text",
+    "pull": "Full throttle or close to it, while the engine speed climbs. durationMs is how long it lasted"
+  },
+  "positions": {
+    "left": "The driver's left, facing forward",
+    "right": "The driver's right, facing forward",
+    "front": "Toward the front of the car",
+    "rear": "Toward the rear of the car",
+    "center": "Between the others",
+    "primary": "The side of a carburetor that opens first",
+    "secondary": "The side that opens later",
+    "upstream": "Before the catalytic converter, or nearer the source",
+    "downstream": "After it",
+    "bank N": "With its number: bank 1 has cylinder 1",
+    "cylinder N": "With its number, as the engine's maker numbers them"
+  }
+}

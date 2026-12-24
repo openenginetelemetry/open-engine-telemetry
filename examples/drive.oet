@@ -1,0 +1,12 @@
+{"oet":"0.3","run":41,"registry":4,"layout":1,"device":{"make":"Example","model":"Two-sensor logger","firmware":"1.0"},"streams":[{"id":1,"name":"engine","everyMs":50,"channels":[{"id":"engine.rpm","unit":"rpm","type":"u16","min":0,"max":6000},{"id":"input.voltage","unit":"V","name":"Wideband output","type":"u16","scale":0.001}]},{"id":2,"name":"knock","staleMs":3000,"channels":[{"id":"example.com/knock_level","unit":"%","name":"Knock level","type":"u8"}]}],"calculated":[{"id":"mixture.lambda","unit":"lambda","from":"input.voltage","points":[[0.5,0.578],[4.5,1.224]]}]}
+{"log":{"id":"3f0f6c1e-0f0b-4c56-9d6b-1f6a7f0f3a11","title":"Idle, then a pull","app":"Example app 1.0"}}
+{"setup":{"vehicle":{"year":1970,"make":"Example","model":"Coupe"},"engine":{"cylinders":8,"displacementCc":5735},"fuel":{"name":"E10 pump gas","stoich":14.1},"limits":{"engine.rpm":{"above":5500}},"carburetors":[{"make":"Holley","model":"4150","parts":[{"part":"main_jet","position":"primary","size":"68"},{"part":"power_valve","position":"primary","size":"6.5","value":22,"unit":"kPa"}]}]}}
+[1,61000,820,2.5]
+[2,61010,12]
+[1,61050,835,null]
+{"clock":{"t":61060,"utc":"2026-12-22T01:00:00Z"}}
+[1,61100,1900,2.1]
+{"event":{"t":61100,"type":"mark"}}
+[1,61150,2600,1.9]
+{"event":{"t":61100,"type":"pull","durationMs":50}}
+{"event":{"t":61150,"type":"note","text":"Stumbled off the line"}}

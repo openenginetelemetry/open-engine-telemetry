@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Engine Telemetry</title>
+<meta name="description" content="A draft open format for engine data, meant to let any logger feed any app and any app open any log.">
+<link rel="canonical" href="https://openenginetelemetry.org/">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Open Engine Telemetry">
+<meta property="og:description" content="A draft open format for engine data, meant to let any logger feed any app and any app open any log.">
+<meta property="og:url" content="https://openenginetelemetry.org/">
+{{preview}}
+{{fonts}}
+<script src="theme.js"></script>
+<link rel="stylesheet" href="site.css">
+<noscript><style>.live,.more,.theme{display:none!important}.short .cols{max-height:none!important}</style></noscript>
+</head>
+<body>
+<main>
+<div class="hero"><div class="in" style="padding-bottom:52px">
+  <header class="top"><a class="brand" href="./">{{logo}}</a><a href="spec/">Specification</a><a href="#sensors">Sensors</a><a href="{{repo}}">GitHub</a>{{theme}}</header>
+  <div class="lead">
+    <h1>An open format for engine data</h1>
+    <div>
+      <p>It’s meant to let any logger feed any app, and any app open any log. It’s made for carbureted and older engines, where there’s no engine computer to ask.</p>
+      <div class="act"><a class="go" href="spec/">Read the specification</a><span>Version {{version}}, a draft</span></div>
+    </div>
+  </div>
+  <div class="dials live" id="dials">
+    <div class="dial"><div class="faces" role="img" aria-label="Engine speed gauge"></div><strong>Engine speed, rpm</strong></div>
+    <div class="dial wide"><div class="faces" role="img" aria-label="Manifold vacuum gauge"></div><strong>Vacuum, inHg</strong></div>
+    <div class="dial"><div class="faces" role="img" aria-label="Air-fuel ratio gauge"></div><strong>Air-fuel ratio</strong></div>
+  </div>
+  <div class="pick live" id="pick" role="group" aria-label="Gauge style"><button type="button">Chrome</button><button type="button">Sixties</button><button type="button">Modern</button><button type="button">Digital</button><button type="button">Auto</button></div>
+  <div class="panel">
+    <div class="bar"><h2>The same readings, as a log holds them</h2><button class="live" id="play" type="button">Pause</button></div>
+    <pre id="tape" class="json">[1,11800,3727,96.7,0.887]
+[1,12000,3892,96.1,0.875]
+[1,12200,4069,96.1,0.87]
+<b>[1,12400,4260,96.9,0.877]</b></pre>
+    <h2>The newest line, taken apart</h2>
+    <ol class="parts" id="parts">
+      <li><output>1</output><span class="n">1</span><div><strong>Stream</strong><p>Which group of sensors this is. Slow sensors get their own.</p></div></li>
+      <li><output>12400</output><span class="n">2</span><div><strong>Time</strong><p>Milliseconds on the device’s own clock.</p></div></li>
+      <li><output>4260</output><span class="n">3</span><div><strong>Engine speed</strong><p>In rpm, because the description said so.</p></div></li>
+      <li><output>96.9</output><span class="n">4</span><div><strong>Manifold pressure</strong><p>Always absolute kPa. An app can show it as vacuum.</p></div></li>
+      <li><output>0.877</output><span class="n">5</span><div><strong>Lambda</strong><p>An app can show it as air-fuel ratio, as the gauge does.</p></div></li>
+    </ol>
+    <p class="small">This engine is simulated.</p>
+  </div>
+</div></div>
+
+<div class="band"><div class="in say">
+  <div class="stack">
+    <h2>Say what you measure, then send numbers</h2>
+    <p>A device starts by describing itself: which sensors it has, and in what units. The circled numbers match the line above. Each channel here is one number there, in the same order.</p>
+    <p>An app reads the description instead of being written for one particular box.</p>
+    <p>A missing reading is <code class="json">null</code>. It is never written as zero.</p>
+    <p>A device can say how long each reading stays good, so an app can tell when a sensor has died.</p>
+  </div>
+  <ol class="code" id="description">
+    <li><span></span><code class="json">{ "oet": "{{version}}", "run": 41,</code></li>
+    <li><span class="n">1</span><code class="json" style="--i:2">"streams": [ { "id": 1, "everyMs": 200,</code></li>
+    <li><span></span><code class="json" style="--i:4">"channels": [</code></li>
+    <li><span class="n">3</span><code class="json" style="--i:6">{ "id": "engine.rpm", "unit": "rpm" },</code></li>
+    <li><span class="n">4</span><code class="json" style="--i:6">{ "id": "intake.map", "unit": "kPa" },</code></li>
+    <li><span class="n">5</span><code class="json" style="--i:6">{ "id": "mixture.lambda", "unit": "lambda" }</code></li>
+    <li><span></span><code class="json">] } ] }</code></li>
+  </ol>
+</div></div>
+
+<div class="band tint"><div class="in two">
+  <div><h2>Log to a text file</h2><dl>
+    <div><dt>Survives a power cut</dt><dd>Every whole line before the cut still reads.</dd></div>
+    <div><dt>Remembers the car</dt><dd>A drive file can also say which engine, fuel, jets and power valves you had. It can hold warning points too, such as low oil pressure.</dd></div>
+    <div><dt>Works over USB</dt><dd>What a device prints is already a log. An Arduino can do it.</dd></div>
+  </dl></div>
+  <div><h2>Stream over Bluetooth Low Energy</h2><dl>
+    <div><dt>Small packets</dt><dd>Numbers are packed tightly, with 8 bytes of overhead a packet.</dd></div>
+    <div><dt>Shows what was lost</dt><dd>Packets are numbered, so an app can see a gap.</dd></div>
+    <div><dt>Plays back stored drives</dt><dd>A device can store drives however it likes and send them as a stream.</dd></div>
+  </dl></div>
+</div>
+<div class="in links">
+  <h2>How it connects</h2>
+  <dl>
+    <div><dt>Bluetooth Low Energy</dt><dd>The one for phones. iPhone and Android apps can use it, and so can Chrome.</dd></div>
+    <div><dt>USB</dt><dd>The one for computers. The device prints its log as it goes.</dd></div>
+    <div><dt>Classic Bluetooth</dt><dd>The same text as USB, for Android and computers. iPhone apps generally can’t use it.</dd></div>
+    <div><dt>Wi-Fi</dt><dd>The same text as USB, over a network. How an app finds the device isn’t settled yet.</dd></div>
+  </dl>
+</div></div>
+
+<div class="band" id="sensors"><div class="in">
+  <h2>Standard names for {{count}} readings</h2>
+  <div class="find">
+    <p>Each has one fixed unit, so files agree. For anything else, use a name under a web domain you own, such as <code>example.com/knock_level</code>.</p>
+    <div class="live"><label for="find">Find a sensor</label><input id="find" type="search" placeholder="oil, vacuum, V…" autocomplete="off"></div>
+  </div>
+  <div class="list short" id="list">
+    <div class="cols">
+{{sensors}}
+    </div>
+    <button class="more" id="more" type="button">Show all {{count}} readings</button>
+    <p id="none" role="status"></p>
+  </div>
+</div></div>
+
+<div class="in" style="padding-bottom:64px">
+  <h2>What are you making?</h2>
+  <div class="make">
+    <a href="{{repo}}/blob/main/examples/arduino/arduino.ino"><span>A logger on USB or an SD card</span><strong>Arduino sketch</strong></a>
+    <a href="spec/#part-3-streaming"><span>A Bluetooth logger</span><strong>Streaming, in the specification</strong></a>
+    <a href="{{repo}}/blob/main/oet.mjs"><span>An app or an analysis tool</span><strong>Reference reader</strong></a>
+  </div>
+</div>
+</main>
+{{footer}}
+<script type="module" src="site.js"></script>
+</body>
+</html>

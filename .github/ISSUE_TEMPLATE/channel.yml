@@ -1,0 +1,23 @@
+name: Standard channel
+description: Propose a sensor, unit, carburetor part, position or event for registry.json
+body:
+  - type: markdown
+    attributes:
+      value: You can use your own channel today, without asking, as `your-domain.com/name`. This is for one that several makers would share.
+  - type: input
+    id: name
+    attributes:
+      label: Name, and unit if it has one
+      placeholder: "exhaust.temp, degC"
+    validations: { required: true }
+  - type: textarea
+    id: meaning
+    attributes:
+      label: What exactly does it measure or mean?
+      description: Enough that two makers would send the same number. Include the OBD-II PID and the COVESA VSS signal if there are any.
+    validations: { required: true }
+  - type: textarea
+    id: who
+    attributes:
+      label: Which devices or apps would use it?
+    validations: { required: true }

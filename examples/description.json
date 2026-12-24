@@ -1,0 +1,64 @@
+{
+  "oet": "0.3",
+  "run": 41,
+  "registry": 4,
+  "layout": 1,
+  "device": {
+    "make": "Example",
+    "model": "Two-sensor logger",
+    "firmware": "1.0"
+  },
+  "streams": [
+    {
+      "id": 1,
+      "name": "engine",
+      "everyMs": 50,
+      "channels": [
+        {
+          "id": "engine.rpm",
+          "unit": "rpm",
+          "type": "u16",
+          "min": 0,
+          "max": 6000
+        },
+        {
+          "id": "input.voltage",
+          "unit": "V",
+          "name": "Wideband output",
+          "type": "u16",
+          "scale": 0.001
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "knock",
+      "staleMs": 3000,
+      "channels": [
+        {
+          "id": "example.com/knock_level",
+          "unit": "%",
+          "name": "Knock level",
+          "type": "u8"
+        }
+      ]
+    }
+  ],
+  "calculated": [
+    {
+      "id": "mixture.lambda",
+      "unit": "lambda",
+      "from": "input.voltage",
+      "points": [
+        [
+          0.5,
+          0.578
+        ],
+        [
+          4.5,
+          1.224
+        ]
+      ]
+    }
+  ]
+}

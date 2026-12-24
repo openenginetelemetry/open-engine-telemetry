@@ -1,0 +1,63 @@
+# Changelog
+
+Changes to the format and its reference code. Dates are year-month-day.
+
+## Unreleased
+
+- How the text lines travel over classic Bluetooth and Wi-Fi. Neither has been tried on a real device yet. Nothing changes for USB or Bluetooth Low Energy.
+- `durationMs` on an event, for one that lasts, and the standard event `pull`. Both are optional, and the registry is revision 4.
+- What a device does when a card or a link can't keep up: drop whole samples, the oldest first, and show the loss.
+- The specification now explains `source` and `states` on a channel, which the schema already had.
+- Types for `Result`, `sampleBytes` and `problems` in the reference code.
+- The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
+- The home page says how a device connects.
+- The specification has a picture of a Bluetooth frame, worked through byte by byte.
+- The website colors its JSON, wraps long lines and has copy buttons. It also has `llms.txt`, which points agents to the files they need, and a switch between light and dark.
+
+## 0.3.1 (draft), 2026-12-23
+
+Additions only, all optional. A 0.3 device or log needs no change, and `oet` stays `"0.3"`.
+
+- `staleMs` on a stream: how long its readings stay current. A steady stream goes by `everyMs`.
+- `limits` in the setup: when a reading on this car needs a warning.
+- `min` and `max` on a channel are now explained: the ends of a gauge.
+- Standard channels `engine.hours`, `engine.coolant_pressure`, `vehicle.transmission_pressure` and `fuel.used`, with the units `h` and `L`. The registry is revision 3.
+- `staleAfter` and `beyond` in the reference code.
+
+## 0.3.0 (draft), 2026-12-22
+
+From a review that tried to break 0.2. The reference reader still opens 0.2 logs.
+
+Changed:
+
+- A description must have `run`, different every time the device starts, so a restart is never missed.
+- A `setup` line changes only the sections in it, and can say when something changed (`t`) or which run it corrects (`run`). Each run keeps its own setup.
+- Within a run each stream's time must rise. The reader drops repeats and single wrong times.
+- A sample with too few or too many values is skipped. It used to be read with its values in the wrong places.
+- A damaged or newer description hides only what follows it. It used to stop the whole file from opening.
+- Units, positions, part names and event types must be in the registry or under a domain, as channels must.
+- A logger must write a newline before adding to an existing file. The reader also recovers a description that follows a cut-off line.
+
+Added:
+
+- The website, openenginetelemetry.org: a home page, and the specification built from `SPEC.md`.
+- An optional checksum for each line on a plain serial link.
+- `revision` in the registry, `registry` in a description, a list of positions, and a `turn` unit.
+- Rules for unknown number types, reconnecting, resuming playback, sensor numbers that never move, and former names (`was`).
+
+Fixed:
+
+- OBD-II's throttle reading isn't 0 when closed, so it needs calibrating. It no longer claims a COVESA VSS match.
+
+### Names
+
+- The checker rejects a channel that is neither in the registry nor under a domain, such as `engine.speed`. Readers still show one.
+- New standard channel `intake.vacuum`, for a sensor that reads vacuum rather than absolute pressure.
+- The registry lists the matching COVESA VSS 6.0 signal for 14 channels, as `vss`.
+
+## 0.2.0 (draft), 2026-12-22
+
+The first version here.
+
+- One description shared by two formats: logging (`.oet`, also over USB) and streaming over Bluetooth Low Energy.
+- Channel registry, JSON Schema, reference reader and writer, checker, and an Arduino example.

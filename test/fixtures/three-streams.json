@@ -1,0 +1,198 @@
+{
+  "about": "One sample from a device with three streams, as Bluetooth frames (hex) and as log lines. The times and counts are at their limits on purpose.",
+  "description": {
+    "oet": "0.3", "run": 7,
+    "device": {
+      "make": "Example",
+      "model": "Three-stream logger",
+      "firmware": "1.0"
+    },
+    "streams": [
+      {
+        "id": 1,
+        "name": "engine",
+        "everyMs": 40,
+        "channels": [
+          {
+            "id": "engine.rpm",
+            "unit": "rpm",
+            "type": "u16"
+          },
+          {
+            "id": "mixture.lambda",
+            "unit": "lambda",
+            "type": "u16",
+            "scale": 0.0001
+          },
+          {
+            "id": "intake.map",
+            "unit": "kPa",
+            "type": "u16",
+            "scale": 0.1
+          },
+          {
+            "id": "mixture.sensor_supply",
+            "unit": "V",
+            "type": "u8",
+            "scale": 0.1
+          },
+          {
+            "id": "electrical.battery",
+            "unit": "V",
+            "type": "u16",
+            "scale": 0.01
+          },
+          {
+            "id": "input.voltage",
+            "unit": "V",
+            "type": "u16",
+            "scale": 0.001
+          },
+          {
+            "id": "example.com/status",
+            "unit": "1",
+            "type": "u8"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "inputs",
+        "everyMs": 40,
+        "channels": [
+          {
+            "id": "input.voltage.2",
+            "unit": "V",
+            "type": "u16",
+            "scale": 0.001
+          },
+          {
+            "id": "input.voltage.3",
+            "unit": "V",
+            "type": "u16",
+            "scale": 0.001
+          },
+          {
+            "id": "input.temp",
+            "unit": "degC",
+            "type": "i16",
+            "scale": 0.1
+          },
+          {
+            "id": "input.temp.2",
+            "unit": "degC",
+            "type": "i16",
+            "scale": 0.1
+          },
+          {
+            "id": "input.switch",
+            "unit": "bool",
+            "type": "u8"
+          },
+          {
+            "id": "input.switch.2",
+            "unit": "bool",
+            "type": "u8"
+          },
+          {
+            "id": "input.frequency",
+            "unit": "Hz",
+            "type": "u16",
+            "scale": 0.1
+          },
+          {
+            "id": "example.com/input_mode",
+            "unit": "1",
+            "type": "u8"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "diagnostics",
+        "everyMs": 1000,
+        "channels": [
+          {
+            "id": "example.com/bus_state",
+            "unit": "1",
+            "type": "u8"
+          },
+          {
+            "id": "example.com/bus_errors_now",
+            "unit": "1",
+            "type": "u16"
+          },
+          {
+            "id": "example.com/bus_errors",
+            "unit": "1",
+            "type": "u32"
+          },
+          {
+            "id": "example.com/bus_frames",
+            "unit": "1",
+            "type": "u32"
+          },
+          {
+            "id": "example.com/samples",
+            "unit": "1",
+            "type": "u32"
+          },
+          {
+            "id": "example.com/signal",
+            "unit": "V",
+            "type": "u16",
+            "scale": 0.001
+          },
+          {
+            "id": "example.com/supply",
+            "unit": "V",
+            "type": "u16",
+            "scale": 0.001
+          }
+        ]
+      }
+    ],
+    "layout": 16
+  },
+  "frames": [
+    "0110fffffffffffffeff5426d9038a8205c4090d",
+    "0210ffffffffffff1b08050083ff75030100feff06",
+    "0310ffffffffffff0180002c010000ffff0000ffff0000cc123013"
+  ],
+  "lines": [
+    [
+      1,
+      4294967295,
+      65534,
+      0.9812,
+      98.5,
+      13.8,
+      14.1,
+      2.5,
+      13
+    ],
+    [
+      2,
+      4294967295,
+      2.075,
+      0.005,
+      -12.5,
+      88.5,
+      1,
+      0,
+      6553.4,
+      6
+    ],
+    [
+      3,
+      4294967295,
+      1,
+      128,
+      300,
+      65535,
+      65535,
+      4.812,
+      4.912
+    ]
+  ]
+}
