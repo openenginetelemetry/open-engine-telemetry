@@ -1,4 +1,4 @@
-// The home page: gauges and a log from one made-up engine, the choice of what you're making, and the sensor search. The page reads without it.
+// The home page: one made-up engine as sensor signals, a log and gauges, the choice of what you're making, and the sensor search. The page reads without it.
 import { json } from './json.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,35 @@ const engine = (sec) => {
 };
 /** Sample n of the log, five a second. */
 const sample = (n) => { const s = engine(n / 5); return [1, n * 200, s.rpm, s.map, s.lambda]; };
+
+// ---- What the sensors send: the last four seconds of each. ----
+
+const SPAN = 4, WIDE = 200;
+/** How far the engine has turned in one 20 s round, every 10 ms, so the tach's pulses never jump. */
+const turned = [0];
+for (let i = 1; i <= 2000; i++) turned[i] = turned[i - 1] + engine(i / 100).rpm / 6000;
+const turns = (sec) => {
+  const at = (((sec % 20) + 20) % 20) * 100, i = Math.floor(at);
+  return Math.floor(sec / 20) * turned[2000] + turned[i] + ((turned[i + 1] ?? turned[i]) - turned[i]) * (at - i);
+};
+// Each is 0 at the bottom to 1 at the top. Real pulses would be too close together to see, so there are fewer.
+const SIGNALS = [(sec) => ((turns(sec) / 12) % 1 < 0.35 ? 1 : 0), (sec) => 1 - (engine(sec).map - 25) / 78, (sec) => (engine(sec).lambda - 0.82) / 0.3];
+const traces = [...$('traces').children].map((row, i) => {
+  row.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${WIDE} 30" preserveAspectRatio="none" aria-hidden="true"><path/></svg><i></i>`);
+  return { of: SIGNALS[i], square: i === 0, path: row.querySelector('path'), dot: row.lastChild };
+});
+const signals = () => {
+  for (const { of, square, path, dot } of traces) {
+    let d = '', y;
+    for (let x = 0; x <= WIDE; x += square ? 0.5 : 2) {
+      const next = (28 - 26 * of(sec - SPAN * (1 - x / WIDE))).toFixed(1);
+      if (!d) d = `M0 ${next}`; else if (!square) d += `L${x} ${next}`; else if (next !== y) d += `H${x}V${next}`;
+      y = next;
+    }
+    path.setAttribute('d', `${d}H${WIDE}`);
+    dot.style.top = `${7 + (y / 30) * 34}px`;
+  }
+};
 
 // ---- Gauges. Each is drawn four ways in a 200 by 200 box, and one shows. ----
 
@@ -87,8 +116,8 @@ const gauges = [...$('dials').querySelectorAll('.faces')].map((box, i) => {
 // ---- Running it ----
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const HOLD = 6; // seconds on each style
-let sec = 12.4, shown = 0, was = 3, held = 0, auto = !calm.matches, running = !calm.matches, seen = true, last = 0, written = -1, ticking = false;
+const HOLD = 2.5; // seconds on each style
+let sec = 12.4, shown = 0, was = 3, held = 0, running = !calm.matches, seen = true, last = 0, written = -1, ticking = false;
 
 const needles = () => {
   const now = engine(sec);
@@ -99,7 +128,7 @@ const numbers = () => {
   if (n === written) return;
   written = n;
   const newest = sample(n), [, , rpm, map, lambda] = newest;
-  const tape = [3, 2, 1].map((back) => `${json(JSON.stringify(sample(n - back)))}\n`).join('');
+  const tape = [4, 3, 2, 1].map((back) => `${json(JSON.stringify(sample(n - back)))}\n`).join('');
   $('tape').innerHTML = `${tape}<b>${json(JSON.stringify(newest))}</b>`;
   $('parts').querySelectorAll('output').forEach((o, i) => { o.textContent = newest[i]; });
   for (const { dial, faces } of gauges) for (const f of faces) f.querySelector('.val').textContent = dial.text(dial.of({ rpm, map, lambda }));
@@ -110,19 +139,16 @@ const show = (next) => {
   for (const { faces } of gauges) faces.forEach((f, i) => { f.classList.toggle('on', i === shown); f.classList.toggle('was', i === was); });
   needles();
 };
-const buttons = [...$('pick').children];
-const press = () => {
-  buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === FACES.length ? auto : !auto && i === shown)));
-  $('play').textContent = running ? 'Pause' : 'Play';
-};
+const press = () => { $('play').textContent = running ? 'Pause' : 'Play'; };
 const frame = (now) => {
   ticking = running && seen;
   if (!ticking) return;
   const step = Math.min(0.1, (now - last) / 1000);
   last = now;
   sec += step;
-  if (auto && (held += step) >= HOLD) show((shown + 1) % FACES.length);
+  if ((held += step) >= HOLD) show((shown + 1) % FACES.length);
   needles();
+  signals();
   numbers();
   requestAnimationFrame(frame);
 };
@@ -132,16 +158,12 @@ const go = () => {
   ticking = true;
   requestAnimationFrame((now) => { last = now; frame(now); });
 };
-buttons.forEach((b, i) => b.addEventListener('click', () => {
-  auto = i === FACES.length;
-  if (auto) { running = true; held = 0; } else show(i);
-  go();
-}));
 $('play').addEventListener('click', () => { running = !running; go(); });
-calm.addEventListener('change', () => { running = auto = !calm.matches; go(); });
+calm.addEventListener('change', () => { running = !calm.matches; go(); });
 // Nothing runs while it's scrolled out of sight.
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe($('dials').parentElement);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe($('dials').closest('.hero'));
 show(0);
+signals();
 numbers();
 go();
 

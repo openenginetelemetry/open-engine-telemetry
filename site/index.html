@@ -58,19 +58,27 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre>
       <p>If your product already has its own format, it can stay as it is. <a href="spec/#devices-that-already-exist">An app can convert its readings</a>.</p>
     </section>
   </div>
-  <div class="dials live" id="dials">
-    <div class="dial"><div class="faces" role="img" aria-label="Engine speed gauge"></div><strong>Engine speed, rpm</strong></div>
-    <div class="dial wide"><div class="faces" role="img" aria-label="Manifold vacuum gauge"></div><strong>Vacuum, inHg</strong></div>
-    <div class="dial"><div class="faces" role="img" aria-label="Air-fuel ratio gauge"></div><strong>Air-fuel ratio</strong></div>
-  </div>
-  <div class="pick live" id="pick" role="group" aria-label="Gauge style"><button type="button">Chrome</button><button type="button">Sixties</button><button type="button">Modern</button><button type="button">Digital</button><button type="button">Auto</button></div>
-  <div class="panel">
-    <div class="bar"><h2>The same readings, as a log holds them</h2><button class="live" id="play" type="button">Pause</button></div>
-    <pre id="tape" class="json">[1,11800,3727,96.7,0.887]
+  <div class="flow">
+    <div class="live"><h2>What the sensors send</h2>
+      <div class="traces" id="traces" role="img" aria-label="Signals from the tach, vacuum and air-fuel sensors"><div><span>Tach</span></div><div><span>Vacuum</span></div><div><span>Air-fuel</span></div></div>
+    </div>
+    <div><h2>What the logger writes</h2>
+      <pre id="tape" class="json">[1,11600,3570,95.5,0.891]
+[1,11800,3727,96.7,0.887]
 [1,12000,3892,96.1,0.875]
 [1,12200,4069,96.1,0.87]
 <b>[1,12400,4260,96.9,0.877]</b></pre>
-    <h2>The newest line, taken apart</h2>
+    </div>
+    <div class="live"><h2>What an app shows</h2>
+      <div class="dials" id="dials">
+        <div class="dial"><div class="faces" role="img" aria-label="Engine speed gauge"></div><strong>Engine, rpm</strong></div>
+        <div class="dial"><div class="faces" role="img" aria-label="Manifold vacuum gauge"></div><strong>Vacuum, inHg</strong></div>
+        <div class="dial"><div class="faces" role="img" aria-label="Air-fuel ratio gauge"></div><strong>Air-fuel ratio</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="bar"><h2>The newest line, taken apart</h2><button class="live" id="play" type="button">Pause</button></div>
     <ol class="parts" id="parts">
       <li><output>1</output><span class="n">1</span><div><strong>Stream</strong><p>Which group of sensors this is.</p></div></li>
       <li><output>12400</output><span class="n">2</span><div><strong>Time</strong><p>Milliseconds on the device’s own clock.</p></div></li>
