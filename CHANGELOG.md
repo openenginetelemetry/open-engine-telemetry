@@ -14,6 +14,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
 - The home page says how a device connects.
 - The home page asks what you're making and shows the first steps for an app, a board or a product. Each has its own link: `#app`, `#board` and `#product`. The rest of the page and the specification's introduction are shorter, and the specification's contents list every section. No rule changed.
+- Part 1 of the specification is in shorter sections with headings of their own, and a table of what a channel can say. No rule changed.
 - The specification has a picture of a Bluetooth frame, worked through byte by byte.
 - The website colors its JSON, wraps long lines and has copy buttons. It also has `llms.txt`, which points agents to the files they need, and a switch between light and dark.
 
