@@ -262,7 +262,7 @@ A frame is one notification: 8 bytes, then the stream's channels in order with n
 { "id": "input.voltage", "unit": "V", "type": "u16", "scale": 0.001 }
 ```
 
-These are its bytes:
+The bytes of a frame:
 
 | Byte | Type | Field |
 | --- | --- | --- |
