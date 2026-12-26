@@ -26,6 +26,7 @@ That is a complete log, and also what a device prints over USB. Classic Bluetoot
 | A logger on USB or an SD card | [`examples/arduino/arduino.ino`](examples/arduino/arduino.ino) |
 | A Bluetooth logger | [Streaming](SPEC.md#part-3-streaming), [`examples/description.json`](examples/description.json) |
 | An app or an analysis tool | [`oet.mjs`](oet.mjs), [`examples/drive.oet`](examples/drive.oet) |
+| Something the format has no name for | [Extending the format](SPEC.md#extending-the-format), [`examples/extensions.oet`](examples/extensions.oet) |
 | Support for a device that already exists | [Devices that already exist](SPEC.md#devices-that-already-exist) |
 
 `oet.mjs` is a reference reader and writer for Node and the browser, with no dependencies:
@@ -57,12 +58,12 @@ It checks a device's description or a log against the format, and gives the line
 | [`registry.json`](registry.json) | Standard channels, units, positions, events and carburetor parts |
 | [`schema/line.schema.json`](schema/line.schema.json) | JSON Schema for one line of a log |
 | [`oet.mjs`](oet.mjs), [`oet.d.mts`](oet.d.mts) | Reference code, with types |
-| [`examples/`](examples) | A description, a log, an Arduino sketch |
+| [`examples/`](examples) | A description, two logs, an Arduino sketch |
 | [`site/`](site) | The website, openenginetelemetry.org. `npm run site` builds it |
 
 ## Taking part
 
-You don't need permission to add a sensor: put it under a domain you own, such as `example.com/knock_level`. To propose a standard one, or a change to the format, see [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem [privately](SECURITY.md).
+You don't need permission to add a sensor: put it under a domain you own, such as `example.com/knock_level`. [Extending the format](SPEC.md#extending-the-format) shows how, for sensors and everything else. To propose a standard one, or a change to the format, see [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem [privately](SECURITY.md).
 
 Started by the maker of [CarbScope](https://carbscope.com), a data logger for carbureted engines. The format isn't tied to it.
 

@@ -21,6 +21,7 @@ They carry readings and what the car was. They don't carry tuning advice, and ca
 | A logger on USB or an SD card | `examples/arduino/arduino.ino` |
 | A Bluetooth logger | [Streaming](#part-3-streaming), `examples/description.json` |
 | An app or an analysis tool | `oet.mjs`, both formats with no dependencies; `examples/drive.oet` |
+| Something the format has no name for | [Extending the format](#extending-the-format), `examples/extensions.oet` |
 | Support for a device that already exists | [Devices that already exist](#devices-that-already-exist) |
 
 ## Part 1: The description
@@ -34,7 +35,7 @@ They carry readings and what the car was. They don't carry tuning advice, and ca
     { "id": 1, "everyMs": 50, "channels": [
       { "id": "engine.rpm", "unit": "rpm" },
       { "id": "input.voltage", "unit": "V", "name": "Wideband output" } ] },
-    { "id": 2, "staleMs": 3000, "channels": [ { "id": "example.com/knock_level", "unit": "%" } ] }
+    { "id": 2, "staleMs": 3000, "channels": [ { "id": "example.com/knock_level", "unit": "%", "name": "Knock level" } ] }
   ],
   "calculated": [
     { "id": "mixture.lambda", "unit": "lambda", "from": "input.voltage", "points": [[0.5, 0.578], [4.5, 1.224]] }
@@ -55,7 +56,7 @@ A **channel** is one thing measured:
 - **The registry has a `revision`,** which goes up with each addition. A description can say which it used, `"registry": 2`, so an older checker knows a name it lacks may be new and not a mistake.
 - **Vacuum has two ids, by what the sensor reads.** One that reads absolute pressure sends `intake.map`; one that reads vacuum against the surrounding air sends `intake.vacuum`. An app can work out vacuum from `intake.map` and `ambient.pressure`.
 - **A second sensor of a kind takes a number:** `mixture.lambda`, then `mixture.lambda.2`. `position` says which is which, in the registry's words: "left", "bank 1", "cylinder 3", "front primary". Say it any other way in `name`. **A number belongs to one input for good:** if the first of two sensors is unplugged, the other is still `mixture.lambda.2`.
-- **Your own channels go under a domain you control:** `example.com/knock_level`. Nobody has to approve it, and it can't collide with anyone else's.
+- **Your own channels go under a domain you control:** `example.com/knock_level`. Nobody has to approve it, and it can't collide with anyone else's. The same goes for units, positions, parts and events: see [Extending the format](#extending-the-format).
 - **`unit` is always sent,** so an app can show a channel it has never heard of. Your own channels use the registry's units as well, such as `kPa` for any pressure. A unit it doesn't have goes under your domain.
 - **`min` and `max` are the ends of a gauge,** such as 0 and 6000 for `engine.rpm`. They are a hint for drawing it. A reading beyond them is still a reading, so don't clip or drop it, and it isn't a warning: that is what [limits](#limits) are for.
 - **`source` says what measured it,** such as "wideband over CAN" or "phone GPS". **`states` names whole numbers,** such as `{"0": "off", "1": "warming up"}`.
@@ -93,7 +94,7 @@ One JSON value a line, UTF-8, each ending in a newline. The file ends in `.oet`,
 | `setup` | The car: vehicle, engine, fuel, weather, warning limits, and each carburetor's parts. A part has a `size` as marked on it ("68"), a `value` with a `unit`, or both. The registry has part names. See [Setup](#setup) |
 | `clock` | What the real time was at `t`. Many loggers have no clock, so it can come at any point, whenever a phone or GPS supplies it. `estimated` marks a guess. |
 | `event` | A moment or a stretch of time: `mark`, `note`, `change`, `fault`, `pull`, or your own as `example.com/lap`. See [Events](#events) |
-| `example.com/…` | Your own record |
+| `example.com/…` | [A line of your own](#an-event-or-a-line-of-your-own) |
 
 The rules that make it robust:
 
@@ -109,7 +110,7 @@ The rules that make it robust:
 
 ### Setup
 
-`setup` has sections: `vehicle`, `engine`, `fuel`, `ambient`, `limits`, `carburetors` and `ext`. A later line changes only the sections in it, so putting the fuel right leaves the jets alone. `null` takes a section out. `schema/line.schema.json` lists each section's fields, with the unit in the name where there is one: `displacementCc`, `tempC`.
+`setup` has sections: `vehicle`, `engine`, `fuel`, `ambient`, `limits`, `carburetors` and [`ext`](#more-about-something-standard-ext), for your own. A later line changes only the sections in it, so putting the fuel right leaves the jets alone. `null` takes a section out. `schema/line.schema.json` lists each section's fields, with the unit in the name where there is one: `displacementCc`, `tempC`.
 
 | Line | Means |
 | --- | --- |
@@ -247,17 +248,99 @@ A card can stop for a moment to tidy itself, and a phone can go out of range. Th
 
 Playing back a stored drive is different. Nothing is dropped: the device waits for the link, and the app can ask again.
 
-## Extending it
+## Extending the format
+
+Anything the format doesn't have, you can add today, without asking anyone. Every name of your own goes under a web domain you control, so it can't collide with anyone else's. `example.com` stands for yours here. `examples/extensions.oet` is a whole log with each example below in it.
 
 | To add | Do this | Needs agreement? |
 | --- | --- | --- |
-| A sensor nobody has thought of | A channel under your domain | No |
-| Your app's own data | `ext`, keyed by your domain, or a log line of your own | No |
-| A part or event type | A name under your domain | No |
+| A sensor nobody has thought of | [A channel](#a-channel-of-your-own) under your domain | No |
+| A unit, position or carburetor part | [A name](#a-unit-position-or-part) under your domain | No |
+| Something that happened | [An event type](#an-event-or-a-line-of-your-own) under your domain | No |
+| More about something the format already has | [`ext`](#more-about-something-standard-ext), keyed by your domain | No |
+| Any other data of your app's | `ext`, or [a log line](#an-event-or-a-line-of-your-own) of your own | No |
 | A standard channel, unit, part, position or event | A line in `registry.json` | Yes; old apps still show it |
 | Something a reader must understand to be right | A name in `requires` | Yes |
 
-After 1.0 nothing in the registry changes its meaning or unit; it gets a new id instead. When a maker's own channel becomes standard, the registry lists its old ids under `was`, so an app can treat old logs the same.
+**A reader that doesn't know your additions must still read everything else right.** So they can add to what a standard name means, but not change it. What a reader does with one it doesn't know is in the [rules for readers](#rules-for-readers): it shows a channel by its name and unit, and ignores the rest, but keeps it if it writes the log out again.
+
+**Look in `registry.json` first.** A reading under a standard id works in every app; one under your domain only shows there as a number with a unit.
+
+### A channel of your own
+
+```json
+{ "id": "example.com/knock_level", "unit": "%", "name": "Knock level", "position": "bank 1", "min": 0, "max": 100 }
+```
+
+The id is your domain, a `/`, then a name in lowercase letters, digits and `_`, starting with a letter. Dots can group names, as in `example.com/knock.level`. Everything else works as it does for a standard channel: a second one is `example.com/knock_level.2`, it can be [calculated](#part-1-the-description), it can have a [limit](#limits), and it is packed for Bluetooth the same way. Always give it a `name`, because that is what an app shows.
+
+A limit for it, in the setup:
+
+```json
+{"setup":{"limits":{"example.com/knock_level":{"above":40}}}}
+```
+
+### A unit, position or part
+
+Use the registry's word if it has one. If not, put yours under your domain, wherever the standard word would go:
+
+```json
+{ "id": "example.com/choke_setting", "unit": "example.com/notches", "name": "Choke setting" }
+```
+
+```json
+{ "id": "intake.air_temp", "unit": "degC", "name": "Air in the carburetor spacer", "position": "example.com/spacer" }
+```
+
+```json
+{"setup":{"carburetors":[{"model":"4150","parts":[{"part":"example.com/booster_insert","position":"primary","size":"B2"}]}]}}
+```
+
+A standard channel always keeps its standard unit. A unit of your own is only for a channel or part of your own.
+
+### More about something standard: `ext`
+
+`ext` is an object with a domain for each key. What is inside a domain is up to its owner. It can go in the description, a channel, the `log` line, an `event`, the `setup`, a limit and a carburetor.
+
+On a channel, here how its sensor counts:
+
+```json
+{ "id": "engine.rpm", "unit": "rpm", "ext": { "example.com": { "pulsesPerTurn": 4 } } }
+```
+
+In the setup, for facts about the car that the other sections have no place for. Two apps can each keep their own:
+
+```json
+{"setup":{"ext":{"example.com":{"axleRatio":3.55,"tireDiameterMm":660},"example.org":{"session":"Practice 2"}}}}
+```
+
+**In the setup, a later line replaces only the domains in it,** each as a whole. After this one, for bigger tires put on at 61200 ms, `example.org` still has its session. `axleRatio` is sent again because it would otherwise be gone:
+
+```json
+{"setup":{"t":61200,"ext":{"example.com":{"axleRatio":3.55,"tireDiameterMm":680}}}}
+```
+
+`ext` in a description is part of it, so over Bluetooth a change there changes `layout` too.
+
+### An event or a line of your own
+
+An event of your own has a time and a type, like any other, and `durationMs` if it [lasts](#events). `text` is what an app that doesn't know the type can show, and `ext` has the details for one that does:
+
+```json
+{"event":{"t":61100,"type":"example.com/lap","text":"Lap 2 starts","ext":{"example.com":{"lap":2}}}}
+```
+
+For anything else in a log, write a line of your own: an object with one key, a name under your domain. If it belongs to a moment, give it a `t` on the device's clock, as an event has:
+
+```json
+{"example.com/knock_map":{"t":61100,"rpm":[2000,3000,4000],"level":[8,13,21]}}
+```
+
+Events and lines are for logs and the links that carry their text. Bluetooth Low Energy carries only the description and samples, so there a device sends what changes as a channel.
+
+### When it becomes standard
+
+If other makers would measure it too, propose it for the registry. When a maker's own channel becomes standard, the registry lists its old ids under `was`, so an app can treat old logs the same. After 1.0 nothing in the registry changes its meaning or unit; it gets a new id instead.
 
 ## Rules for readers
 

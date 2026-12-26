@@ -4,6 +4,8 @@ Changes to the format and its reference code. Dates are year-month-day.
 
 ## Unreleased
 
+- "Extending the format" in the specification gathers the rules for data of your own, with an example of each kind, and `examples/extensions.oet` has them all in one log. The format is the same: the schema and reference code already worked this way. Two things they did weren't written down: where `ext` can go, and that a later setup line replaces only the `ext` domains in it.
+- The Arduino example sends a channel of its own.
 - How the text lines travel over classic Bluetooth and Wi-Fi. Neither has been tried on a real device yet. Nothing changes for USB or Bluetooth Low Energy.
 - `durationMs` on an event, for one that lasts, and the standard event `pull`. Both are optional, and the registry is revision 4.
 - What a device does when a card or a link can't keep up: drop whole samples, the oldest first, and show the loss.
