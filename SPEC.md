@@ -243,7 +243,7 @@ Latitude and longitude show where someone lives. An app must leave them out of a
 
 ## Part 3: Streaming
 
-Bluetooth Low Energy, which iPhone apps, Android and Chrome can use. Numbers are little-endian.
+Streaming sends live readings over Bluetooth Low Energy, which iPhone apps, Android and Chrome can use. A device advertises one service, and these are its parts. Numbers are little-endian.
 
 | | UUID |
 | --- | --- |
@@ -252,17 +252,17 @@ Bluetooth Low Energy, which iPhone apps, Android and Chrome can use. Numbers are
 | Live (notify) | `e7cb02a3-b05c-4bb5-9b0b-ac8c52c2061c` |
 | Playback (notify), if the device stores drives | `3d1c0f52-6a0e-4b7d-9c55-0f4be2a71d36` |
 
-An app asks for the description on Control, then subscribes to Live.
+An app asks for the description on [Control](#control), then subscribes to Live. Samples then arrive in [frames](#frames).
 
 ### Frames
 
-For Bluetooth, the description also says how each channel is packed, and has a `layout` number:
+A frame is one notification: 8 bytes, then the stream's channels in order with nothing between them. For Bluetooth, the description also has a `layout` number, and says how each channel is packed:
 
 ```json
 { "id": "input.voltage", "unit": "V", "type": "u16", "scale": 0.001 }
 ```
 
-Each notification is one frame: 8 bytes, then the stream's channels in order with nothing between them.
+The bytes of a frame:
 
 | Byte | Type | Field |
 | --- | --- | --- |
@@ -276,17 +276,28 @@ The sample `[1,61000,820,2.5]` as a frame of 12 bytes, with both channels `u16` 
 
 ![Bytes 0 to 3: stream 01, which is 1; layout 01, which is 1; sequence 2A 00, which is 42. Bytes 4 to 7: time 48 EE 00 00, which is 61000 ms. Bytes 8 to 11: engine.rpm 34 03, which is 820 rpm; input.voltage C4 09, which is 2500 × 0.001 = 2.5 V.](site/frame.svg)
 
+### Unpacking a reading
+
 - **The reading is the number × `scale` + `offset`.** Types are `u8`, `i8`, `u16`, `i16`, `u32`, `i32` and `f32`.
-- **One number in each type means no reading:** the largest for `u8`, `u16` and `u32`, the smallest for `i8`, `i16` and `i32`, NaN for `f32`. A reading too big for its type is sent as the nearest that fits.
-- **`layout` changes whenever anything else in the description does,** but for `run`. A frame with another layout must not be read: ask for the description again. It has only 256 values, so ask again after every reconnect too, and never read frames by a description from an earlier connection.
+- **One number in each type means no reading:** the largest for `u8`, `u16` and `u32`, the smallest for `i8`, `i16` and `i32`, and NaN for `f32`.
 - **A stream with a number type you don't know can't be unpacked.** Leave that stream out and read the others.
-- **A frame can carry several samples** if the stream has `everyMs`: the first has the frame's sequence and time, and each next is one later and `everyMs` on. That makes fast streams practical.
-- **A frame must fit one notification,** the link's MTU less 3. A device leaves out a stream that doesn't fit; it never cuts one. Keep the essential channels to 12 bytes, which fits any link.
 - **A gap in the sequence is lost samples.** An app logs what arrived.
+
+### Sending frames
+
+- **A reading too big for its type** is sent as the nearest that fits.
+- **A frame must fit one notification,** which is the link's MTU less 3 bytes. A device leaves out a stream that doesn't fit; it never cuts one. Keep the essential channels to 12 bytes, which fits any link.
+- **A frame can carry several samples** if the stream has `everyMs`, which makes fast streams practical. The first has the frame's sequence and time. Each next one is one later in sequence and `everyMs` later in time.
+
+### When the description changes
+
+`layout` changes whenever anything else in the description does, except `run`. An app must not read a frame that has another layout: it asks for the description again.
+
+There are only 256 layout numbers, so one can come round again. Ask for the description after every reconnect too, and never read frames by a description from an earlier connection.
 
 ### Control
 
-A command is 9 bytes: u8 op, u32 stored drive, u32 from.
+An app writes commands to Control, and the device answers there. A command is 9 bytes: u8 op, u32 stored drive, u32 from.
 
 | Op | Asks for | `from` |
 | --- | --- | --- |
@@ -296,31 +307,49 @@ A command is 9 bytes: u8 op, u32 stored drive, u32 from.
 | 4 | Play a stored drive | time in it, ms |
 | 5 | Stop playing | |
 
-Ops 1 to 3 answer with JSON in chunks: u8 op, u32 offset, u32 total length, then the bytes. After a gap, ask again from the offset you need. A document is at most 65,536 bytes.
+**Ops 1 to 3 answer with JSON, in chunks.** Each chunk is u8 op, u32 offset, u32 total length, then the bytes. After a gap, ask again from the offset you need. The whole JSON is at most 65,536 bytes.
 
-Anything else is a result: u8 op + 128, u8 result. 0 done, 1 not understood, 2 no such drive, 3 busy, 4 failed. Playback ends with 0.
+**Any other answer is a result:** u8 op + 128, then u8 result.
 
-**A stored drive is played back as a stream:** the same frames, on Playback, as fast as the link takes them. How a device stores a drive is its own business, and none of it has to be published or fixed forever. If the link drops, play again from the earliest of your streams' last times, and drop the samples you already have in each stream.
+| Result | Means |
+| --- | --- |
+| 0 | Done. Playback ends with this |
+| 1 | Not understood |
+| 2 | No such drive |
+| 3 | Busy |
+| 4 | Failed |
+
+### Stored drives
+
+**A stored drive is played back as a stream:** the same frames, on Playback, as fast as the link takes them. How a device stores a drive is its own business, and none of it has to be published or fixed forever.
+
+If the link drops, play again from the earliest of your streams' last times, and drop the samples you already have in each stream.
+
+### Pairing
 
 A device may require pairing. Without it anyone nearby can read the samples.
 
 ## When a link or card can't keep up
 
-A card can stop for a moment to tidy itself, and a phone can go out of range. The sensors carry on, so a device needs a plan:
+A card can stop for a moment to tidy itself, and a phone can go out of range. The sensors carry on, so a device needs a plan.
 
 - **Don't hold up a reading to wait for a card or a link.** Put samples in a buffer of a fixed size, and send or save them from there. How big it is depends on the device.
 - **When the buffer is full, drop samples, the oldest first.** Drop whole ones: never part of a line or a frame. Keep the other lines, above all the description, because the samples can't be read without it.
-- **The loss must show.** Over Bluetooth, number a sample when it is taken, not when it is sent, and the gap in the sequence shows it. In a log or over USB, write one `fault` event for each stretch, once there is room again:
+- **The loss must show.** Over Bluetooth, number a sample when it is taken, not when it is sent, so that a gap in the sequence shows it. In a log or over USB, write one `fault` event for each stretch of lost samples, once there is room again:
 
 ```json
 {"event":{"t":61500,"type":"fault","durationMs":400,"text":"The card fell behind: 8 samples lost"}}
 ```
 
-Playing back a stored drive is different. Nothing is dropped: the device waits for the link, and the app can ask again.
+**Playing back a stored drive is different.** Nothing is dropped: the device waits for the link, and the app can ask again.
 
 ## Extending the format
 
-Anything the format doesn't have, you can add today, without asking anyone. Every name of your own goes under a web domain you control, so it can't collide with anyone else's. `example.com` stands for yours here. `examples/extensions.oet` is a whole log with each example below in it.
+You can add anything the format doesn't have, without asking anyone. Every name of your own goes under a web domain you control, so it can't collide with anyone else's. Here, `example.com` stands for yours.
+
+**Look in `registry.json` first.** A reading under a standard id works in every app; one under your domain only shows there as a number with a unit.
+
+`examples/extensions.oet` is a whole log with each example below in it.
 
 | To add | Do this | Needs agreement? |
 | --- | --- | --- |
@@ -332,9 +361,7 @@ Anything the format doesn't have, you can add today, without asking anyone. Ever
 | A standard channel, unit, part, position or event | A line in `registry.json` | Yes; old apps still show it |
 | Something a reader must understand to be right | A name in `requires` | Yes |
 
-**A reader that doesn't know your additions must still read everything else right.** So they can add to what a standard name means, but not change it. What a reader does with one it doesn't know is in the [rules for readers](#rules-for-readers): it shows a channel by its name and unit, and ignores the rest, but keeps it if it writes the log out again.
-
-**Look in `registry.json` first.** A reading under a standard id works in every app; one under your domain only shows there as a number with a unit.
+**A reader that doesn't know your additions must still read everything else right.** So they can add to what a standard name means, but not change it. The [rules for readers](#rules-for-readers) say what a reader does with one it doesn't know. It shows a channel by its name and unit. It ignores the rest, but keeps it if it writes the log out again.
 
 ### A channel of your own
 
@@ -342,7 +369,14 @@ Anything the format doesn't have, you can add today, without asking anyone. Ever
 { "id": "example.com/knock_level", "unit": "%", "name": "Knock level", "position": "bank 1", "min": 0, "max": 100 }
 ```
 
-The id is your domain, a `/`, then a name in lowercase letters, digits and `_`, starting with a letter. Dots can group names, as in `example.com/knock.level`. Everything else works as it does for a standard channel: a second one is `example.com/knock_level.2`, it can be [calculated](#calculated-channels), it can have a [limit](#limits), and it is packed for Bluetooth the same way. Always give it a `name`, because that is what an app shows.
+The id is your domain, a `/`, then a name in lowercase letters, digits and `_`, starting with a letter. Dots can group names, as in `example.com/knock.level`. Always give the channel a `name`, because that is what an app shows.
+
+Everything else works as it does for a standard channel:
+
+- A second one is `example.com/knock_level.2`.
+- It can be [calculated](#calculated-channels).
+- It can have a [limit](#limits).
+- It is packed for Bluetooth the same way.
 
 A limit for it, in the setup:
 
@@ -370,7 +404,7 @@ A standard channel always keeps its standard unit. A unit of your own is only fo
 
 ### More about something standard: `ext`
 
-`ext` is an object with a domain for each key. What is inside a domain is up to its owner. It can go in the description, a channel, the `log` line, an `event`, the `setup`, a limit and a carburetor.
+`ext` holds extra facts about something the format already has. It is an object with a domain for each key, and what is inside a domain is up to its owner. It can go in the description, a channel, the `log` line, an `event`, the `setup`, a limit and a carburetor.
 
 On a channel, here how its sensor counts:
 
@@ -410,7 +444,9 @@ Events and lines are for logs and the links that carry their text. Bluetooth Low
 
 ### When it becomes standard
 
-If other makers would measure it too, propose it for the registry. When a maker's own channel becomes standard, the registry lists its old ids under `was`, so an app can treat old logs the same. After 1.0 nothing in the registry changes its meaning or unit; it gets a new id instead.
+If other makers would measure it too, propose it for the registry. When a maker's own channel becomes standard, the registry lists its old ids under `was`, so an app can treat old logs the same.
+
+After 1.0 nothing in the registry changes its meaning or unit. It gets a new id instead.
 
 ## Rules for readers
 
@@ -432,7 +468,7 @@ A device with a format of its own doesn't have to change. An app can turn its re
 
 Not in 0.3: changing a device's settings, deleting its stored drives, and crank-angle data.
 
-## Why a new format
+### Why a new format
 
 Good formats already exist for live data and for logs. We didn't find one that covers live readings, saved recordings and a carburetor's setup together, that a small microcontroller can write, and that anyone can extend without asking.
 
