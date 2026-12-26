@@ -26,6 +26,8 @@ The formats carry readings and the car's setup. They don't carry tuning advice, 
 
 ## Part 1: The description
 
+The description says what a device measures. An app needs it to make sense of the numbers. This one is for a logger with an engine speed input, a wideband and a knock sensor:
+
 ```json
 {
   "oet": "0.3",
@@ -43,30 +45,74 @@ The formats carry readings and the car's setup. They don't carry tuning advice, 
 }
 ```
 
-**`run` is different every time the device starts,** so a restart is never mistaken for a gap. It is a number or a short text: a counter kept in memory that survives power-off, or 32 random bits. A device whose clock wraps back to zero starts a new run too. Everything with the same `run` is on one clock.
+### Runs
 
-A **stream** is channels sampled together. Slow sensors get a stream of their own, at their own pace.
+`run` identifies one start of the device. It must be different every time the device starts, so that a restart is never mistaken for a gap. Use a number or a short text, such as a counter kept in memory that survives power-off, or 32 random bits.
 
-**A reading goes stale.** `"staleMs": 3000` on a stream says its readings are good for three seconds. A device must send a sample at least that often, even when nothing has changed. When none comes in that time, an app must stop showing the last one as current. A steady stream needs only `everyMs`: it is stale after two seconds or five samples' time, whichever is longer. A stream with neither can't show that its sensor died, so give it one.
+Everything with the same `run` is on one clock. A device whose clock wraps back to zero starts a new run too.
 
-A **channel** is one thing measured:
+### Streams
 
-- **Use the standard id when there is one.** `registry.json` has them, each with one fixed unit: `intake.map` is always absolute kPa. An app shows inHg or psi if its driver wants; the data never varies.
-- **A name without a domain must be in the registry.** A checker rejects `engine.speed`, because the standard id is `engine.rpm`. The same goes for units, positions, parts and events. A reader still shows it.
-- **The registry has a `revision`,** which goes up with each addition. A description can say which it used, `"registry": 2`, so an older checker knows a name it lacks may be new and not a mistake.
-- **Vacuum has two ids, by what the sensor reads.** One that reads absolute pressure sends `intake.map`; one that reads vacuum against the surrounding air sends `intake.vacuum`. An app can work out vacuum from `intake.map` and `ambient.pressure`.
-- **A second sensor of a kind takes a number:** `mixture.lambda`, then `mixture.lambda.2`. `position` says which is which, in the registry's words: "left", "bank 1", "cylinder 3", "front primary". Say it any other way in `name`. **A number belongs to one input for good:** if the first of two sensors is unplugged, the other is still `mixture.lambda.2`.
-- **Your own channels go under a domain you control:** `example.com/knock_level`. Nobody has to approve it, and it can't collide with anyone else's. The same goes for units, positions, parts and events: see [Extending the format](#extending-the-format).
-- **`unit` is always sent,** so an app can show a channel it has never heard of. Your own channels use the registry's units as well, such as `kPa` for any pressure. A unit it doesn't have goes under your domain.
-- **`min` and `max` are the ends of a gauge,** such as 0 and 6000 for `engine.rpm`. They are a hint for drawing it. A reading beyond them is still a reading, so don't clip or drop it, and it isn't a warning: that is what [limits](#limits) are for.
-- **`source` says what measured it,** such as "wideband over CAN" or "phone GPS". **`states` names whole numbers,** such as `{"0": "off", "1": "warming up"}`.
-- **Send lambda, not AFR.** AFR depends on the fuel: lambda 1.00 is 14.7 on pure gasoline and about 14.1 on E10. A log's setup has the fuel's ratio, and AFR is lambda times that.
+A stream is a group of channels sampled together. Give slow sensors a stream of their own, at their own pace.
 
-Where OBD-II measures the same thing, the registry uses its unit and lists its Mode 01 PID. `vss` is the matching signal in [COVESA VSS](https://github.com/COVESA/vehicle_signal_specification) 6.0, given only where the unit and meaning are the same, so the number copies straight across. Throttle has none: OBD-II's reading is usually a few percent when closed, so calibrate it before sending it as `intake.throttle`.
+**Say how long a reading stays good.** `"staleMs": 3000` on a stream means three seconds:
 
-**Calculated** channels aren't sent. A box often knows only a voltage; this says what the voltage means, by straight lines between points. Beyond the points there's no reading, unless `outside` is `"clamp"`. The raw volts stay in the log, so a sensor set up wrong can be put right afterwards.
+- The device must send a sample at least that often, even when nothing has changed.
+- When none comes in that time, an app must stop showing the last one as current.
 
-**No reading is never zero.** A stopped engine is 0 rpm. A tach that isn't connected is no reading: `null` in a log, a reserved number in a stream. Many microcontrollers print a failed reading as `nan`, which isn't JSON and spoils the whole line, so print `null`.
+A steady stream needs only `everyMs`, the time between samples. It is stale after two seconds or five samples' time, whichever is longer. A stream with neither can't show that its sensor died, so give it one.
+
+### Channels
+
+A channel is one thing measured.
+
+| Field | What it says |
+| --- | --- |
+| `id` | What is measured. See [Channel names](#channel-names) |
+| `unit` | Its unit. Always send it, so an app can show a channel it has never heard of |
+| `name` | What to call it, in your own words |
+| `position` | Which one it is, in the registry's words: "left", "bank 1", "cylinder 3", "front primary". Say it any other way in `name` |
+| `min`, `max` | The ends of a gauge, such as 0 and 6000 for `engine.rpm` |
+| `source` | What measured it, such as "wideband over CAN" or "phone GPS" |
+| `states` | Names for whole numbers, such as `{"0": "off", "1": "warming up"}` |
+
+**`min` and `max` are only a hint for drawing a gauge.** A reading beyond them is still a reading, so don't clip or drop it. It isn't a warning either: that is what [limits](#limits) are for.
+
+### Channel names
+
+**Use the standard id when there is one.** `registry.json` lists them, each with one fixed unit. `intake.map` is always absolute kPa. An app can show inHg or psi if its driver wants, but the data never varies.
+
+**Put your own channels under a domain you control,** such as `example.com/knock_level`. Nobody has to approve it, and it can't collide with anyone else's. Use the registry's units for them as well, such as `kPa` for any pressure. A unit it doesn't have goes under your domain, and so do positions, parts and events it doesn't have. See [Extending the format](#extending-the-format).
+
+**A name without a domain must be in the registry.** This goes for channels, units, positions, parts and events. A checker rejects `engine.speed`, because the standard id is `engine.rpm`. A reader still shows it.
+
+**Number a second sensor of the same kind:** `mixture.lambda`, then `mixture.lambda.2`. A number belongs to one input for good. If the first of two sensors is unplugged, the other is still `mixture.lambda.2`.
+
+**You can say which registry you used.** The registry's `revision` goes up with each addition. With `"registry": 2` in a description, an older checker knows that a name it lacks may be new and not a mistake.
+
+### Vacuum, lambda and throttle
+
+- **Vacuum has two ids, by what the sensor reads.** One that reads absolute pressure sends `intake.map`. One that reads vacuum against the surrounding air sends `intake.vacuum`. An app can work out vacuum from `intake.map` and `ambient.pressure`.
+- **Send lambda, not AFR.** AFR depends on the fuel: lambda 1.00 is 14.7 on pure gasoline and about 14.1 on E10. AFR is lambda times the fuel's ratio, which a log's setup has.
+- **Calibrate an OBD-II throttle reading** before sending it as `intake.throttle`. It is usually a few percent when closed.
+
+### Matching OBD-II and VSS
+
+Where OBD-II measures the same thing, the registry uses its unit and lists its Mode 01 PID. `vss` is the matching signal in [COVESA VSS](https://github.com/COVESA/vehicle_signal_specification) 6.0. It is given only where the unit and meaning are the same, so the number copies straight across. Throttle has none, because of the calibration above.
+
+### Calculated channels
+
+A device often knows only a voltage. `calculated` says what the voltage means, by straight lines between points. In the example above, 0.5 V is lambda 0.578 and 4.5 V is lambda 1.224.
+
+Calculated channels aren't sent. The raw volts stay in the log, so a sensor set up wrong can be put right afterwards. Beyond the points there is no reading, unless `outside` is `"clamp"`.
+
+### No reading
+
+**No reading is never zero.** A stopped engine is 0 rpm. A tach that isn't connected is no reading: `null` in a log, a reserved number in a stream.
+
+Many microcontrollers print a failed reading as `nan`. That isn't JSON and spoils the whole line, so print `null`.
+
+### Simulated readings
 
 `"simulated": true` marks a demo or a bench source, and a reader must show it.
 
@@ -272,7 +318,7 @@ Anything the format doesn't have, you can add today, without asking anyone. Ever
 { "id": "example.com/knock_level", "unit": "%", "name": "Knock level", "position": "bank 1", "min": 0, "max": 100 }
 ```
 
-The id is your domain, a `/`, then a name in lowercase letters, digits and `_`, starting with a letter. Dots can group names, as in `example.com/knock.level`. Everything else works as it does for a standard channel: a second one is `example.com/knock_level.2`, it can be [calculated](#part-1-the-description), it can have a [limit](#limits), and it is packed for Bluetooth the same way. Always give it a `name`, because that is what an app shows.
+The id is your domain, a `/`, then a name in lowercase letters, digits and `_`, starting with a letter. Dots can group names, as in `example.com/knock.level`. Everything else works as it does for a standard channel: a second one is `example.com/knock_level.2`, it can be [calculated](#calculated-channels), it can have a [limit](#limits), and it is packed for Bluetooth the same way. Always give it a `name`, because that is what an app shows.
 
 A limit for it, in the setup:
 
