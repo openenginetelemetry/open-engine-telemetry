@@ -13,6 +13,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - Types for `Result`, `sampleBytes` and `problems` in the reference code.
 - The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
 - The home page says how a device connects.
+- The site links to the project's other pages and gives an email address. Its icons are from Lucide.
 - The home page shows the same readings three ways side by side: as sensor signals, as a log and on small gauges. It replaces the row of large gauges.
 - The home page colors its JavaScript as well as its JSON.
 - The home page asks what you're making and shows the first steps for an app, a board or a product. Each has its own link: `#app`, `#board` and `#product`. The rest of the page and the specification's introduction are shorter, and the specification's contents list every section. No rule changed.

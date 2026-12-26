@@ -42,8 +42,9 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .brand svg{height:54px;max-width:100%}
 .theme{display:inline-flex;align-items:center;justify-content:center;width:44px;margin-right:-10px;padding:0;border:0;background:none}
 .theme:hover{background:color-mix(in srgb,var(--hero-ink) 14%,transparent)}
-.moon{fill:light-dark(var(--hero-ink),transparent)}
-.sun{fill:light-dark(transparent,var(--hero-ink))}
+.theme .icon{position:absolute;width:24px;height:24px}
+.icon-moon{color:light-dark(var(--hero-ink),transparent)}
+.icon-sun{color:light-dark(transparent,var(--hero-ink))}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:16px 56px;padding-block:40px 52px}
 .lead p{font-size:19px}
 
@@ -138,7 +139,10 @@ dd{margin:0}
 .foot{background:var(--foot);color:#f2efe8;padding-block:48px 56px}
 .foot :focus-visible{outline-color:#fff}
 .foot h2{font-size:32px;margin-bottom:8px}
-.foot .touch a{display:flex;align-items:center;width:fit-content;min-height:44px}
+.icon{flex:none;width:20px;height:20px}
+.icon-x{padding:1px}
+.foot .touch a{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px}
+.foot .follow{display:flex;flex-wrap:wrap;gap:0 28px;margin:0;padding:0;list-style:none}
 .foot .fine{margin-top:24px;padding-top:20px;border-top:1px solid var(--foot-line);font-size:15px}
 
 /* The specification */

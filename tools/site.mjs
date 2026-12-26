@@ -8,6 +8,10 @@ import { escape, json } from '../site/json.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
+/** A drawing from site/icons, in the page itself so it takes the color of the text beside it. */
+const icon = (name) => read(`site/icons/${name}.svg`).replace(/<!--.*?-->|<title>.*?<\/title>/gs, '').trim()
+  .replace(/<svg[^>]*>/, (tag) => `<svg class="icon icon-${name}" viewBox="0 0 24 24" ${/stroke=/.test(tag) ? 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' : 'fill="currentColor"'} aria-hidden="true">`)
+  .replace(/\s*\n\s*/g, '');
 
 const GROUPS = { engine: 'Engine', intake: 'Intake and air', ambient: 'Intake and air', mixture: 'Mixture and exhaust', exhaust: 'Mixture and exhaust', fuel: 'Fuel', carburetor: 'Carburetor', electrical: 'Car', vehicle: 'Car', position: 'Position', input: 'Raw inputs' };
 const UNITS = { degC: '°C', lambda: 'λ', bool: 'on/off', deg: '°', 'deg/s': '°/s', count: 'number' };
@@ -69,7 +73,7 @@ export function build(out) {
     // Takes the color of the text around it, so one drawing works by day and by night.
     logo: read('site/logo.svg').trim(),
     // A moon by day and a sun by night: site.css colors in only one.
-    theme: '<button class="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/><path class="sun" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM3.5 4.9l1.4-1.4L7 5.6 5.6 7zM17 18.4l1.4-1.4 2.1 2.1-1.4 1.4zM3.5 19.1 5.6 17 7 18.4l-2.1 2.1zM17 5.6l2.1-2.1 1.4 1.4L18.4 7z"/></svg></button>',
+    theme: '<button class="theme" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">' + icon('moon') + icon('sun') + '</button>',
     preview: `<meta property="og:site_name" content="Open Engine Telemetry">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://openenginetelemetry.org/social-preview.png">
@@ -81,7 +85,7 @@ export function build(out) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Saira+Semi+Condensed:wght@600;700&amp;display=swap">`,
   };
-  const fill = (html) => html.replace(/\{\{(\w+)\}\}/g, (_, name) => {
+  const fill = (html) => html.replace(/\{\{icon ([\w-]+)\}\}/g, (_, name) => icon(name)).replace(/\{\{(\w+)\}\}/g, (_, name) => {
     if (!(name in parts)) throw new Error(`site: nothing to put in {{${name}}}`);
     return parts[name];
   });
@@ -92,6 +96,7 @@ export function build(out) {
   writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html')));
   writeFileSync(join(out, 'llms.txt'), fill(read('site/llms.txt')));
   for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
+  cpSync(join(root, 'site/icons/LICENSE'), join(out, 'icons-license.txt'));
   cpSync(join(root, 'brand/social-preview.png'), join(out, 'social-preview.png'));
   // The files themselves, at addresses a tool can fetch. SPEC.md's own links to them work too.
   for (const f of ['oet.mjs', 'oet.d.mts', 'examples', 'site/frame.svg']) cpSync(join(root, f), join(out, f), { recursive: true });
