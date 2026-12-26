@@ -55,7 +55,7 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .choose strong{font:700 24px/1.15 var(--head)}
 .choose a:hover strong{text-decoration:underline;text-underline-offset:4px}
 .picker:not(:has(.path:target)) .choose a[href="#app"],.picker:has(#app:target) .choose a[href="#app"],.picker:has(#board:target) .choose a[href="#board"],.picker:has(#product:target) .choose a[href="#product"]{background:var(--btn);color:var(--btn-ink)}
-.path{display:none;margin-top:20px;padding:36px 40px;border-radius:10px;background:var(--box);color:var(--box-ink);scroll-margin-top:150px}
+.path{display:none;margin-top:20px;padding:36px 40px;border-radius:10px;background:var(--box);color:var(--box-ink);scroll-margin-top:180px}
 .path:target,.picker:not(:has(.path:target)) #app{display:block}
 .path :focus-visible{outline-color:var(--needle)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px}
