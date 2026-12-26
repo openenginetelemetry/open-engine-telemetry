@@ -118,7 +118,7 @@ Many microcontrollers print a failed reading as `nan`. That isn't JSON and spoil
 
 ## Part 2: Logging
 
-One JSON value a line, UTF-8, each ending in a newline. The file ends in `.oet`, or `.oet.gz` compressed. One drive is one log, and a file can hold several, one after another.
+A log is a text file with one JSON value on each line. This is a short one:
 
 ```text
 {"oet":"0.3","run":41,"streams":[{"id":1,"channels":[{"id":"engine.rpm","unit":"rpm"}, …
@@ -131,32 +131,52 @@ One JSON value a line, UTF-8, each ending in a newline. The file ends in `.oet`,
 {"event":{"t":61100,"type":"mark"}}
 ```
 
-**A line starting with `[` is a sample:** the stream, the time in milliseconds on the device's clock, then that stream's channels in order. Everything else is an object with one key:
+- The text is UTF-8, and each line ends in a newline.
+- The file name ends in `.oet`, or `.oet.gz` when compressed.
+- One drive is one log. A file can hold several, [one after another](#several-logs-in-one-file).
 
-| Line | Says |
+### What each line says
+
+**A line starting with `[` is a sample.** It has the stream's id, the time in milliseconds on the device's clock, then a value for each of that stream's channels, in order. `[1,61000,820,2.5]` is stream 1, at 61,000 ms, with 820 rpm and 2.5 V.
+
+**Any other line is an object with one key:**
+
+| Key | What it says |
 | --- | --- |
-| `oet` | The description. It comes before any sample. |
-| `log` | `id`, which never changes, so a log opened twice is one log; `title`; `app`. The last value of each wins |
-| `setup` | The car: vehicle, engine, fuel, weather, warning limits, and each carburetor's parts. A part has a `size` as marked on it ("68"), a `value` with a `unit`, or both. The registry has part names. See [Setup](#setup) |
-| `clock` | What the real time was at `t`. Many loggers have no clock, so it can come at any point, whenever a phone or GPS supplies it. `estimated` marks a guess. |
-| `event` | A moment or a stretch of time: `mark`, `note`, `change`, `fault`, `pull`, or your own as `example.com/lap`. See [Events](#events) |
+| `oet` | The description. It comes before any sample |
+| `log` | About the log: its `id`, `title` and `app`. The `id` never changes, so a log opened twice is one log. The last value of each wins |
+| `setup` | The car: vehicle, engine, fuel, weather, warning limits, and each carburetor's parts. See [Setup](#setup) |
+| `clock` | What the real time was at `t`. Many loggers have no clock, so it can come at any point, whenever a phone or GPS supplies it. `estimated` marks a guess |
+| `event` | A moment or a stretch of time: `mark`, `note`, `change`, `fault`, `pull`, or your own, such as `example.com/lap`. See [Events](#events) |
 | `example.com/…` | [A line of your own](#an-event-or-a-line-of-your-own) |
 
-The rules that make it robust:
+### Writing a log
 
-- **Write each line as it happens,** and make sure it reaches the card at least every few seconds (`flush`, `fsync`). If the power goes, the last line may be cut; a reader skips it and keeps the rest. A device or app must not hold a log in memory until the end.
+- **Write each line as it happens.** A device or app must not hold a log in memory until the end. Make sure each line reaches the card at least every few seconds (`flush`, `fsync`).
 - **Before adding to a file that exists, write a newline.** The file may end in half a line, which would otherwise swallow the description after it.
-- **A sample has exactly its stream's values.** A reader skips one with more or fewer, because it can't tell which is missing.
+- **Give a sample exactly its stream's values,** no more and no fewer.
+- **Within a run, each stream's time rises.** Every sample is later than the stream's one before.
+- **Leave a gap in time as a gap.** Don't fill it.
+
+### Reading a log
+
+- **Skip what isn't a whole line.** If the power went, the last line may be cut. Skip it and keep the rest. Skip lines starting with `#`, and any others that aren't JSON.
+- **Skip a sample with too many or too few values,** because you can't tell which is missing.
+- **Drop a sample that isn't later than the one before it** in its stream and run. If it is later than the one before that, the one before had the wrong time, and goes instead.
 - **Another `run` is another start of the device,** on a new clock. A different description with the same `run` carries on with the same clock. The same description again changes nothing.
-- **Within a run, each stream's time rises.** A reader drops a sample that isn't later than the one before. If it is later than the one before that, the one before had the wrong time, and goes instead.
-- **A description a reader can't use hides only what follows it.** The reader keeps what came before, skips samples until the next description it can use, and says so. On a live link an app can ask for it again.
-- **A `log` line with another `id` starts another log.** So logs joined end to end are a valid file, which is all a backup has to be. Every log in such a file must have an `id`. Put the `log` line straight after the description.
-- **A gap in time is a gap.** Don't fill it.
-- Lines starting with `#`, and lines that aren't JSON, are skipped.
+- **A description you can't use hides only what follows it.** Keep what came before, skip samples until the next description you can use, and say so. On a live link, an app can ask for it again.
+
+### Several logs in one file
+
+Logs joined end to end are a valid file, which is all a backup has to be. A `log` line with another `id` starts another log, so every log in such a file must have an `id`. Put the `log` line straight after the description.
 
 ### Setup
 
-`setup` has sections: `vehicle`, `engine`, `fuel`, `ambient`, `limits`, `carburetors` and [`ext`](#more-about-something-standard-ext), for your own. A later line changes only the sections in it, so putting the fuel right leaves the jets alone. `null` takes a section out. `schema/line.schema.json` lists each section's fields, with the unit in the name where there is one: `displacementCc`, `tempC`.
+`setup` says what the car was. It has these sections: `vehicle`, `engine`, `fuel`, `ambient`, `limits`, `carburetors`, and [`ext`](#more-about-something-standard-ext) for your own. `schema/line.schema.json` lists the fields of each, with the unit in the name where there is one: `displacementCc`, `tempC`.
+
+**A carburetor's part** has a `size` as marked on it ("68"), a `value` with a `unit`, or both. The registry has part names.
+
+**A later line changes only the sections in it,** so putting the fuel right leaves the jets alone. `null` takes a section out. When a line applies depends on what it has:
 
 | Line | Means |
 | --- | --- |
@@ -168,13 +188,13 @@ A new run starts with the setup the one before it ended with.
 
 ### Limits
 
-`limits` says when a reading on this car needs a warning. They are in the setup because they belong to the engine, not to the sensor or its maker.
+`limits` says when a reading on this car needs a warning. They are in the setup because they belong to the engine, not to the sensor or its maker. Here, oil pressure below 100 kPa and coolant above 105 °C:
 
 ```json
 {"setup":{"limits":{"engine.oil_pressure":{"below":100},"engine.coolant_temp":{"above":105}}}}
 ```
 
-- Each is named by a channel's id and is in that channel's unit. It has `below`, `above` or both.
+- Name each limit by a channel's id, and give it in that channel's unit. It has `below`, `above` or both.
 - **They color a gauge or sound a warning, and nothing else.** They aren't tuning advice, and must not control the engine.
 - **A `below` limit waits for a running engine.** Oil pressure is zero in a parked car, so an app that has `engine.rpm` ignores `below` while it is 0.
 - No reading is neither below nor above. A limit for a channel the log doesn't have is ignored.
@@ -182,7 +202,7 @@ A new run starts with the setup the one before it ended with.
 
 ### Events
 
-An event is a moment, at `t`. One that lasts also has `durationMs`, and covers the time from `t` to `t` + `durationMs`:
+An event is a moment, at `t`. One that lasts also has `durationMs`, and covers the time from `t` to `t` + `durationMs`. This pull lasted 8.2 seconds:
 
 ```json
 {"event":{"t":61100,"type":"pull","durationMs":8200}}
@@ -194,9 +214,13 @@ An event is a moment, at `t`. One that lasts also has `durationMs`, and covers t
 
 ### Over USB
 
-The same lines, at 115200 baud unless the device's maker says otherwise. Send the description at the start, at least every five seconds after, and at once when a `?` arrives, so an app can join at any time.
+A device sends the same lines as a log, at 115200 baud unless its maker says otherwise. So that an app can join at any time, it sends the description:
 
-**A plain serial link can garble a line** and leave it looking right. A device on one may end every line with a checksum: `*`, then two hex digits, every byte before the `*` XORed together.
+- at the start
+- at least every five seconds after that
+- at once when a `?` arrives
+
+**A plain serial link can garble a line** and leave it looking right, so a device on one may end every line with a checksum. That is a `*`, then two hex digits: every byte before the `*` XORed together.
 
 ```text
 [1,61000,820,2.5]*3F
@@ -211,7 +235,7 @@ Any link that carries text both ways can carry the same lines, by the rules for 
 - **Classic Bluetooth** acts as a serial cable (the Serial Port Profile), as the common Arduino modules do. The wire between the microcontroller and the module can garble a line, so a checksum helps there. iPhone apps can't use it unless the device is in Apple's accessory program (MFi). For phones, use [Bluetooth Low Energy](#part-3-streaming).
 - **Wi-Fi** carries the lines over a TCP connection or a WebSocket. Each connection starts with the description, and a WebSocket message holds whole lines. If a connection can't keep up, [drop whole samples](#when-a-link-or-card-cant-keep-up). Anyone on the network can read them, so put a password on it. A web page opened over `https` usually can't connect to a device this way; an installed app can.
 
-Neither has been tried on a real device yet, and how an app finds a device on a network, and on which port, isn't settled. If you build one, tell us what worked.
+**Neither has been tried on a real device yet.** How an app finds a device on a network, and on which port, isn't settled. If you build one, tell us what worked.
 
 ### Location
 
