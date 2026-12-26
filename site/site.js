@@ -116,7 +116,7 @@ const gauges = [...$('dials').querySelectorAll('.faces')].map((box, i) => {
 // ---- Running it ----
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const HOLD = 2.5; // seconds on each style
+const HOLD = 6; // seconds on each style
 let sec = 12.4, shown = 0, was = 3, held = 0, running = !calm.matches, seen = true, last = 0, written = -1, ticking = false;
 
 const needles = () => {
