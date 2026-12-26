@@ -139,6 +139,7 @@ dd{margin:0}
 .foot :focus-visible{outline-color:#fff}
 .foot h2{font-size:32px;margin-bottom:8px}
 .foot .touch a{display:flex;align-items:center;width:fit-content;min-height:44px}
+.foot .follow{display:flex;flex-wrap:wrap;gap:0 28px;margin:0;padding:0;list-style:none}
 .foot .fine{margin-top:24px;padding-top:20px;border-top:1px solid var(--foot-line);font-size:15px}
 
 /* The specification */

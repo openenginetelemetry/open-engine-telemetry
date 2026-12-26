@@ -76,7 +76,7 @@ test('every link within the site goes somewhere', () => {
   for (const from of ['index.html', 'spec/index.html']) {
     assert.doesNotMatch(page(from), /\{\{/);
     for (const [, href] of page(from).matchAll(/(?:href|src)="([^"]*)"/g)) {
-      if (/^https:/.test(href)) continue;
+      if (/^(https|mailto):/.test(href)) continue;
       const [path, id] = href.split('#');
       let to = path ? join(dirname(from), path) : from;
       if (!path.length || to.endsWith('/') || to === '.') to = path ? join(to, 'index.html') : from;
