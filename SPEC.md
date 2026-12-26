@@ -1,8 +1,16 @@
 # Open Engine Telemetry: the specification
 
-**Version 0.3, draft.** Two open formats for the readings you tune a carbureted or older engine by: one for **streaming** them live, one for **logging** them. The aim is that any logger can feed any app, and any app can open any log, without knowing the other's maker.
+**Version 0.3, draft.** How a device saves and sends the readings you tune a carbureted or older engine by, so that an app can use them without knowing who made the device.
 
-They are two formats because the jobs differ. A live link needs small packets and has to cope with lost ones. A log has to survive the power going off, and be readable years later. They share one thing, the [description](#part-1-the-description): **say what you measure, then send numbers.**
+| You make | Start from |
+| --- | --- |
+| A logger on USB or an SD card | `examples/arduino/arduino.ino` |
+| A Bluetooth logger | [Streaming](#part-3-streaming), `examples/description.json` |
+| An app or an analysis tool | `oet.mjs`, both formats with no dependencies; `examples/drive.oet` |
+| Something the format has no name for | [Extending the format](#extending-the-format), `examples/extensions.oet` |
+| Support for a device that already exists | [Devices that already exist](#devices-that-already-exist) |
+
+A device first sends [a description](#part-1-the-description) of what it measures, then the numbers. There are two formats for the numbers, and both use the same description:
 
 | | Streaming | Logging |
 | --- | --- | --- |
@@ -14,15 +22,7 @@ They are two formats because the jobs differ. A live link needs small packets an
 
 **You can support just one.** A device or app conforms to streaming, to logging, or to both, and should say which. Both need [the description](#part-1-the-description); neither needs the other.
 
-They carry readings and what the car was. They don't carry tuning advice, and can't control an engine or change a device's settings. "Must" marks what a conforming device or app has to do.
-
-| You make | Start from |
-| --- | --- |
-| A logger on USB or an SD card | `examples/arduino/arduino.ino` |
-| A Bluetooth logger | [Streaming](#part-3-streaming), `examples/description.json` |
-| An app or an analysis tool | `oet.mjs`, both formats with no dependencies; `examples/drive.oet` |
-| Something the format has no name for | [Extending the format](#extending-the-format), `examples/extensions.oet` |
-| Support for a device that already exists | [Devices that already exist](#devices-that-already-exist) |
+The formats carry readings and the car's setup. They don't carry tuning advice, and can't control an engine or change a device's settings. "Must" marks what a conforming device or app has to do.
 
 ## Part 1: The description
 
@@ -356,13 +356,7 @@ A device with a format of its own doesn't have to change. An app can turn its re
 
 ## Why it is this way
 
-Measured on one real 27-minute drive, 41,074 samples of 10 channels:
-
-| Way of saving it | Size | Compressed | Cut off part-way |
-| --- | --- | --- | --- |
-| **A line a sample** | 2.5 MB | 0.48 MB | All but the last line |
-
-- **Text for logs, though binary is smaller.** Compressed, half an hour is about half a megabyte, and anyone can read it in ten years with no library.
+- **Text for logs, though binary is smaller.** One real 27-minute drive, 41,074 samples of 10 channels, is 2.5 MB, or 0.48 MB compressed. Anyone can read it in ten years with no library.
 - **Binary for Bluetooth, though text is simpler.** As text with names, a sample of that drive is about 300 bytes, two packets on a phone. Packed it is a few dozen.
 - **Not CSV for logs.** It has no place for the setup, units or two sampling rates. It is a good export, for spreadsheets and other log viewers.
 
