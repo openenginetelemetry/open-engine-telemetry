@@ -58,6 +58,13 @@ test('everything llms.txt points to on the site is there', () => {
   assert.doesNotMatch(page('llms.txt'), /\{\{/);
 });
 
+test("the home page's JavaScript is colored, and its text never changes", () => {
+  const source = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8').match(/<code class="js">([\s\S]*?)<\/code>/)[1];
+  const built = page('index.html').match(/<code class="js">([\s\S]*?)<\/code>/)[1];
+  assert.equal(text(built), source);
+  for (const kind of ['word', 'key', 'str', 'num', 'note']) assert.ok(built.includes(`class="j-${kind}"`), kind);
+});
+
 test('each choice on the home page opens a path, and every path has a choice', () => {
   const home = page('index.html'), choices = [...home.match(/id="choose"[^>]*>([\s\S]*?)<\/nav>/)[1].matchAll(/href="#(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(choices, [...home.matchAll(/<section class="path" id="(\w+)"/g)].map((m) => m[1]));

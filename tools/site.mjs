@@ -27,6 +27,10 @@ const lines = (text) => text.split('\n').map((line, i, all) => `<span class="lin
 /** Colors what's marked class="json" in a page. It can have tags in it. */
 const colored = (html) => html.replace(/(<(code|pre)\b[^>]*\bclass="json"[^>]*>)([\s\S]*?)(?=<\/\2>)/g, (_, open, tag, inner) => open + inner.split(/(<[^>]+>)/).map((s, i) => (i % 2 ? s : json(s))).join(''));
 
+const JS = /(\/\/.*)|('[^'\n]*')|\b(import|from|const)\b|([a-z]\w*)(?=\()|\b(\d+)\b/gi;
+/** Colors what's marked class="js" in a page, in the same colors as JSON. */
+const script = (html) => html.replace(/(<code class="js">)([\s\S]*?)(?=<\/code>)/g, (_, open, inner) => open + inner.replace(JS, (token, note, string, word, call) => `<span class="j-${note ? 'note' : string ? 'str' : word ? 'word' : call ? 'key' : 'num'}">${token}</span>`));
+
 /** SPEC.md as HTML. Headings get the ids GitHub gives them, so a link to a section works in both places. */
 function specification(repo) {
   const contents = [], used = new Map();
@@ -84,7 +88,7 @@ export function build(out) {
   parts.footer = fill(read('site/footer.html'));
   mkdirSync(join(out, 'spec'), { recursive: true });
   mkdirSync(join(out, 'schema'), { recursive: true });
-  writeFileSync(join(out, 'index.html'), colored(fill(read('site/index.html'))));
+  writeFileSync(join(out, 'index.html'), script(colored(fill(read('site/index.html')))));
   writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html')));
   writeFileSync(join(out, 'llms.txt'), fill(read('site/llms.txt')));
   for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));

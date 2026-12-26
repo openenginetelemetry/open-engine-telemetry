@@ -35,7 +35,7 @@
         <div><h3>2. Read it</h3><p>One JavaScript file does it, with nothing to install. In another language, read each line as JSON.</p><a href="oet.mjs" download>Download oet.mjs</a></div>
         <div><h3>3. Add live readings</h3><p>Over Bluetooth, your app asks the device what it measures, then listens.</p><a href="spec/#part-3-streaming">How streaming works</a></div>
       </div>
-      <pre tabindex="0"><code>import { readLog, channel } from './oet.mjs';
+      <pre tabindex="0"><code class="js">import { readLog, channel } from './oet.mjs';
 
 const log = readLog(text); // the text of drive.oet
 const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre>

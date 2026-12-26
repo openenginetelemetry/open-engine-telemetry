@@ -13,6 +13,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - Types for `Result`, `sampleBytes` and `problems` in the reference code.
 - The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
 - The home page says how a device connects.
+- The home page colors its JavaScript as well as its JSON.
 - The home page asks what you're making and shows the first steps for an app, a board or a product. Each has its own link: `#app`, `#board` and `#product`. The rest of the page and the specification's introduction are shorter, and the specification's contents list every section. No rule changed.
 - The specification is in shorter sections with headings of their own. It has tables of what a channel can say and of Bluetooth results, and the rules for sending are apart from those for reading. No rule changed.
 - The specification has a picture of a Bluetooth frame, worked through byte by byte.
