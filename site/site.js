@@ -156,7 +156,7 @@ $('choose').addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a) return;
   // The path opens where the last one was, so the page needn't jump to it.
-  const top = $('choose').getBoundingClientRect().bottom + 12 - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  const top = $('choose').getBoundingClientRect().bottom + parseFloat(getComputedStyle(document.querySelector(a.hash)).marginTop) - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
   document.querySelector(a.hash).style.scrollMarginTop = `${top}px`;
 });
 addEventListener('hashchange', mark);
