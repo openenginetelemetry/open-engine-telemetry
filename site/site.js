@@ -1,4 +1,4 @@
-// The home page: gauges and a log from one made-up engine, and the sensor search. The page reads without it.
+// The home page: gauges and a log from one made-up engine, the choice of what you're making, and the sensor search. The page reads without it.
 import { json } from './json.js';
 
 const $ = (id) => document.getElementById(id);
@@ -144,6 +144,23 @@ new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe($(
 show(0);
 numbers();
 go();
+
+// ---- What are you making? site.css shows the path in the address. ----
+
+const choices = [...$('choose').children];
+const mark = () => {
+  const at = choices.find((a) => a.hash === location.hash) ?? choices[0];
+  for (const a of choices) if (a === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+};
+$('choose').addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  // The path opens where the last one was, so the page needn't jump to it.
+  const top = $('choose').getBoundingClientRect().bottom + 12 - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  document.querySelector(a.hash).style.scrollMarginTop = `${top}px`;
+});
+addEventListener('hashchange', mark);
+mark();
 
 // ---- Finding a sensor ----
 

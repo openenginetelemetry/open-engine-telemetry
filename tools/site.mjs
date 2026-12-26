@@ -39,7 +39,7 @@ function specification(repo) {
     renderer: {
       heading({ tokens, depth, text }) {
         const id = slug(text), html = this.parser.parseInline(tokens);
-        if (depth === 2) contents.push(`<a href="#${id}">${html}</a>`);
+        if (depth <= 3) contents.push(`<a${depth === 3 ? ' class="sub"' : ''} href="#${id}">${html.replace(/<\/?code>/g, '')}</a>`);
         return `<h${depth} id="${id}"><a href="#${id}">${html}</a></h${depth}>\n`;
       },
       link({ href, tokens }) {

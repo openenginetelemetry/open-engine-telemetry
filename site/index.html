@@ -24,10 +24,39 @@
   <header class="top"><a class="brand" href="./">{{logo}}</a><a href="spec/">Specification</a><a href="#sensors">Sensors</a><a href="{{repo}}">GitHub</a>{{theme}}</header>
   <div class="lead">
     <h1>An open format for engine data</h1>
-    <div>
-      <p>It’s meant to let any logger feed any app, and any app open any log. It’s made for carbureted and older engines, where there’s no engine computer to ask.</p>
-      <div class="act"><a class="go" href="spec/">Read the specification</a><span>Version {{version}}, a draft</span></div>
-    </div>
+    <p>One way for loggers to save and send readings such as RPM, air-fuel ratio and vacuum, so any app can use them. It’s made for carbureted and older engines, where there’s no engine computer to ask. Version {{version}} is a draft.</p>
+  </div>
+  <div class="picker">
+    <h2>What are you making?</h2>
+    <nav class="choose" id="choose" aria-label="What are you making?"><a href="#app"><strong>An app</strong><span>or something that reads logs</span></a><a href="#board"><strong>A board</strong><span>or your own logger</span></a><a href="#product"><strong>A product</strong><span>gauge, sensor or engine computer</span></a></nav>
+    <section class="path" id="app" aria-label="An app">
+      <div class="steps">
+        <div><h3>1. Get a sample log</h3><p>A short one from a made-up drive, with the car’s jets and a note from the driver.</p><a href="examples/drive.oet" download>Download drive.oet</a></div>
+        <div><h3>2. Read it</h3><p>One JavaScript file does it, with nothing to install. In another language, read each line as JSON.</p><a href="oet.mjs" download>Download oet.mjs</a></div>
+        <div><h3>3. Add live readings</h3><p>Over Bluetooth, your app asks the device what it measures, then listens.</p><a href="spec/#part-3-streaming">How streaming works</a></div>
+      </div>
+      <pre tabindex="0"><code>import { readLog, channel } from './oet.mjs';
+
+const log = readLog(text); // the text of drive.oet
+const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre>
+      <p>Before you release it, go through the five <a href="spec/#rules-for-readers">rules for readers</a>.</p>
+    </section>
+    <section class="path" id="board" aria-label="A board">
+      <div class="steps">
+        <div><h3>1. Load the Arduino example</h3><p>It’s for an Uno or Nano, and sends three readings over USB.</p><a href="examples/arduino/arduino.ino" download>Download arduino.ino</a></div>
+        <div><h3>2. Put in your sensors</h3><p>Add your tach reading, then change the other two to what you have. Use a standard name where there is one.</p><a href="#sensors">Find a sensor’s name</a></div>
+        <div><h3>3. Check what it sends</h3><p>Save the output to a file ending in .oet. A command-line checker gives the line of each problem.</p><a href="{{repo}}#check-your-work">How to run the checker</a></div>
+      </div>
+      <p>For a phone app, you’ll want Bluetooth Low Energy: see <a href="spec/#part-3-streaming">streaming</a> and an <a href="examples/description.json">example description</a>.</p>
+    </section>
+    <section class="path" id="product" aria-label="A product">
+      <div class="steps">
+        <div><h3>What does it cover?</h3><p>{{count}} standard readings, plus any you add, and the car’s setup. It can’t control an engine or change a device’s settings.</p><a href="#sensors">See the readings</a></div>
+        <div><h3>Is it ready to ship?</h3><p>Not yet. Anything can change until version 1.0. Try it in a prototype and tell us what’s missing.</p><a href="{{repo}}/discussions">Tell us what you need</a></div>
+        <div><h3>What does it cost?</h3><p>Nothing. The Apache 2.0 license allows closed and commercial products.</p><a href="{{repo}}/blob/main/LICENSE">Read the license</a></div>
+      </div>
+      <p>If your product already has its own format, it can stay as it is. <a href="spec/#devices-that-already-exist">An app can convert its readings</a>.</p>
+    </section>
   </div>
   <div class="dials live" id="dials">
     <div class="dial"><div class="faces" role="img" aria-label="Engine speed gauge"></div><strong>Engine speed, rpm</strong></div>
@@ -43,11 +72,11 @@
 <b>[1,12400,4260,96.9,0.877]</b></pre>
     <h2>The newest line, taken apart</h2>
     <ol class="parts" id="parts">
-      <li><output>1</output><span class="n">1</span><div><strong>Stream</strong><p>Which group of sensors this is. Slow sensors get their own.</p></div></li>
+      <li><output>1</output><span class="n">1</span><div><strong>Stream</strong><p>Which group of sensors this is.</p></div></li>
       <li><output>12400</output><span class="n">2</span><div><strong>Time</strong><p>Milliseconds on the device’s own clock.</p></div></li>
-      <li><output>4260</output><span class="n">3</span><div><strong>Engine speed</strong><p>In rpm, because the description said so.</p></div></li>
-      <li><output>96.9</output><span class="n">4</span><div><strong>Manifold pressure</strong><p>Always absolute kPa. An app can show it as vacuum.</p></div></li>
-      <li><output>0.877</output><span class="n">5</span><div><strong>Lambda</strong><p>An app can show it as air-fuel ratio, as the gauge does.</p></div></li>
+      <li><output>4260</output><span class="n">3</span><div><strong>Engine speed</strong><p>In rpm.</p></div></li>
+      <li><output>96.9</output><span class="n">4</span><div><strong>Manifold pressure</strong><p>In kPa. The gauge shows it as vacuum.</p></div></li>
+      <li><output>0.877</output><span class="n">5</span><div><strong>Lambda</strong><p>The gauge shows it as air-fuel ratio.</p></div></li>
     </ol>
     <p class="small">This engine is simulated.</p>
   </div>
@@ -56,10 +85,9 @@
 <div class="band"><div class="in say">
   <div class="stack">
     <h2>Say what you measure, then send numbers</h2>
-    <p>A device starts by describing itself: which sensors it has, and in what units. The circled numbers match the line above. Each channel here is one number there, in the same order.</p>
-    <p>An app reads the description instead of being written for one particular box.</p>
-    <p>A missing reading is <code class="json">null</code>. It is never written as zero.</p>
-    <p>A device can say how long each reading stays good, so an app can tell when a sensor has died.</p>
+    <p>A device starts by listing its sensors and their units. The circled numbers match the line above.</p>
+    <p>An app reads this list, so it doesn’t have to be written for one particular device.</p>
+    <p>A missing reading is <code class="json">null</code>, never zero.</p>
   </div>
   <ol class="code" id="description">
     <li><span></span><code class="json">{ "oet": "{{version}}", "run": 41,</code></li>
@@ -72,32 +100,20 @@
   </ol>
 </div></div>
 
-<div class="band tint"><div class="in two">
-  <div><h2>Log to a text file</h2><dl>
-    <div><dt>Survives a power cut</dt><dd>Every whole line before the cut still reads.</dd></div>
-    <div><dt>Remembers the car</dt><dd>A drive file can also say which engine, fuel, jets and power valves you had. It can hold warning points too, such as low oil pressure.</dd></div>
-    <div><dt>Works over USB</dt><dd>What a device prints is already a log. An Arduino can do it.</dd></div>
-  </dl></div>
-  <div><h2>Stream over Bluetooth Low Energy</h2><dl>
-    <div><dt>Small packets</dt><dd>Numbers are packed tightly, with 8 bytes of overhead a packet.</dd></div>
-    <div><dt>Shows what was lost</dt><dd>Packets are numbered, so an app can see a gap.</dd></div>
-    <div><dt>Plays back stored drives</dt><dd>A device can store drives however it likes and send them as a stream.</dd></div>
-  </dl></div>
-</div>
-<div class="in links">
-  <h2>How it connects</h2>
+<div class="band tint"><div class="in links">
+  <h2>Where the readings go</h2>
   <dl>
-    <div><dt>Bluetooth Low Energy</dt><dd>The one for phones. iPhone and Android apps can use it, and so can Chrome.</dd></div>
-    <div><dt>USB</dt><dd>The one for computers. The device prints its log as it goes.</dd></div>
-    <div><dt>Classic Bluetooth</dt><dd>The same text as USB, for Android and computers. iPhone apps generally can’t use it.</dd></div>
-    <div><dt>Wi-Fi</dt><dd>The same text as USB, over a network. How an app finds the device isn’t settled yet.</dd></div>
+    <div><dt>A log file</dt><dd>Plain text, ending in .oet. If the power cuts out, every finished line still reads. It can also hold the engine, fuel and jets.</dd></div>
+    <div><dt>USB</dt><dd>The device prints the same lines as a log file.</dd></div>
+    <div><dt>Bluetooth Low Energy</dt><dd>For phones. Packets are small, and numbered so an app can tell when one is lost.</dd></div>
+    <div><dt>Classic Bluetooth and Wi-Fi</dt><dd>The same lines as USB. Nobody has tried either on a real device yet, and iPhone apps generally can’t use classic Bluetooth.</dd></div>
   </dl>
 </div></div>
 
 <div class="band" id="sensors"><div class="in">
   <h2>Standard names for {{count}} readings</h2>
   <div class="find">
-    <p>Each has one fixed unit, so files agree. For anything else, use a name under a web domain you own, such as <code>example.com/knock_level</code>. <a href="spec/#extending-the-format">How to add your own</a></p>
+    <p>Each always has the same unit. For anything else, use a name under a web domain you own, such as <code>example.com/knock_level</code>. <a href="spec/#extending-the-format">How to add your own</a></p>
     <div class="live"><label for="find">Find a sensor</label><input id="find" type="search" placeholder="oil, vacuum, V…" autocomplete="off"></div>
   </div>
   <div class="list short" id="list">
@@ -109,14 +125,6 @@
   </div>
 </div></div>
 
-<div class="in" style="padding-bottom:64px">
-  <h2>What are you making?</h2>
-  <div class="make">
-    <a href="{{repo}}/blob/main/examples/arduino/arduino.ino"><span>A logger on USB or an SD card</span><strong>Arduino sketch</strong></a>
-    <a href="spec/#part-3-streaming"><span>A Bluetooth logger</span><strong>Streaming, in the specification</strong></a>
-    <a href="{{repo}}/blob/main/oet.mjs"><span>An app or an analysis tool</span><strong>Reference reader</strong></a>
-  </div>
-</div>
 </main>
 {{footer}}
 <script type="module" src="site.js"></script>

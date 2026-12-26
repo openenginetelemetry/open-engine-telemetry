@@ -58,6 +58,13 @@ test('everything llms.txt points to on the site is there', () => {
   assert.doesNotMatch(page('llms.txt'), /\{\{/);
 });
 
+test('each choice on the home page opens a path, and every path has a choice', () => {
+  const home = page('index.html'), choices = [...home.match(/id="choose"[^>]*>([\s\S]*?)<\/nav>/)[1].matchAll(/href="#(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(choices, [...home.matchAll(/<section class="path" id="(\w+)"/g)].map((m) => m[1]));
+  // site.css names each one, to work without a script.
+  for (const id of choices) assert.ok(page('site.css').includes(`#${id}:target`), id);
+});
+
 test('every link within the site goes somewhere', () => {
   for (const from of ['index.html', 'spec/index.html']) {
     assert.doesNotMatch(page(from), /\{\{/);
