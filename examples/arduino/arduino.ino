@@ -1,16 +1,20 @@
-// The smallest Open Engine Telemetry device: an Arduino Uno or Nano, USB serial, two channels. It says what it measures, then
+// The smallest Open Engine Telemetry device: an Arduino Uno or Nano, USB serial, three channels. It says what it measures, then
 // sends it. What it prints is already a log: save it to a file ending in .oet, or print the same lines to an SD card.
 // On a card, print an empty line first and call flush() every second or two: a power cut can leave half a line at the end.
 // A card can also stall for a moment: "When a link or card can't keep up" in SPEC.md says what to do.
 // Put your tach reading in readRpm(). A0 is a wideband gauge's 0-5 V output, on a 5 V board.
+// A1 is a sensor the format has no name for, here a knock module's 0-5 V output. Its name goes under a web domain you
+// control, in place of example.com. To add another, describe it in the text below and print its reading in the same place in loop().
+// With nothing wired to A1 its numbers mean nothing, so take it out of both.
 #include <EEPROM.h>
 
 // The description, but for the run number, which goes between these two.
 const char kStart[] PROGMEM = "{\"oet\":\"0.3\",\"run\":";
 const char kRest[] PROGMEM =
-    ",\"device\":{\"make\":\"Example\",\"model\":\"Two-channel logger\"},"
+    ",\"device\":{\"make\":\"Example\",\"model\":\"Three-channel logger\"},"
     "\"streams\":[{\"id\":1,\"everyMs\":50,\"channels\":[{\"id\":\"engine.rpm\",\"unit\":\"rpm\"},"
-    "{\"id\":\"input.voltage\",\"unit\":\"V\",\"name\":\"Wideband output\"}]}],"
+    "{\"id\":\"input.voltage\",\"unit\":\"V\",\"name\":\"Wideband output\"},"
+    "{\"id\":\"example.com/knock_level\",\"unit\":\"%\",\"name\":\"Knock level\",\"min\":0,\"max\":100}]}],"
     "\"calculated\":[{\"id\":\"mixture.lambda\",\"unit\":\"lambda\",\"from\":\"input.voltage\",\"points\":[[0.5,0.578],[4.5,1.224]]}]}";
 
 unsigned long run, lastDescribed, lastSample;
@@ -50,5 +54,6 @@ void loop() {
   Serial.print(lastSample);
   printReading(readRpm(), 0);
   printReading(analogRead(A0) * 5.0 / 1023, 3);
+  printReading(analogRead(A1) * 100.0 / 1023, 1);
   Serial.println(']');
 }

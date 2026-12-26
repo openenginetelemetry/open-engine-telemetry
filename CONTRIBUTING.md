@@ -8,7 +8,7 @@ By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
 | Change | How |
 | --- | --- |
-| A sensor, part or event of your own | Nothing to ask. Name it under a domain you control: `example.com/knock_level` |
+| A sensor, part or event of your own | Nothing to ask. Name it under a domain you control: `example.com/knock_level`. See [Extending the format](SPEC.md#extending-the-format) |
 | A standard channel, unit, part, position or event | A "Standard channel" issue, then a line in `registry.json` |
 | The format itself | An issue that says what can't be done today. Please don't start with a pull request |
 | A bug in the code, or something unclear in the spec | A pull request is welcome straight away |

@@ -5,7 +5,7 @@
 Read the specification before writing a logger, an app or a converter. These are easy to get wrong:
 
 - No reading is never zero. It is `null` in a log and a reserved number in a frame.
-- Use a standard channel id from the registry, in its one fixed unit. Put anything else under a domain its maker controls, such as `example.com/knock_level`.
+- Use a standard channel id from the registry, in its one fixed unit. Put anything else under a domain its maker controls, such as `example.com/knock_level`. "Extending the format" in the specification has an example of each kind.
 - When a card or a link can't keep up, drop whole samples, the oldest first, and make the loss show.
 - `run` must be different every time the device starts.
 - Open Engine Telemetry is not OpenTelemetry, and isn't connected with it.
@@ -22,7 +22,8 @@ Read the specification before writing a logger, an app or a converter. These are
 - [Its types](https://openenginetelemetry.org/oet.d.mts): for TypeScript
 - [Example description](https://openenginetelemetry.org/examples/description.json): a device with two streams, packed for Bluetooth
 - [Example log](https://openenginetelemetry.org/examples/drive.oet): a short drive, with the car's setup
-- [Arduino example](https://openenginetelemetry.org/examples/arduino/arduino.ino): a logger over USB
+- [Example of extensions](https://openenginetelemetry.org/examples/extensions.oet): a log with a maker's own channels, unit, position, part, event, line and `ext`
+- [Arduino example](https://openenginetelemetry.org/examples/arduino/arduino.ino): a logger over USB, with one channel of its maker's own
 
 ## Optional
 

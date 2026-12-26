@@ -1,0 +1,13 @@
+{"oet":"0.3","run":7,"registry":4,"device":{"make":"Example","model":"Knock logger"},"streams":[{"id":1,"everyMs":50,"channels":[{"id":"engine.rpm","unit":"rpm","ext":{"example.com":{"pulsesPerTurn":4}}},{"id":"example.com/knock_level","unit":"%","name":"Knock level","position":"bank 1","min":0,"max":100},{"id":"example.com/knock_level.2","unit":"%","name":"Knock level","position":"bank 2","min":0,"max":100}]},{"id":2,"staleMs":3000,"channels":[{"id":"intake.air_temp","unit":"degC","name":"Air in the carburetor spacer","position":"example.com/spacer"},{"id":"example.com/choke_setting","unit":"example.com/notches","name":"Choke setting"}]}],"ext":{"example.com":{"knockBandHz":[5800,7200]}}}
+{"log":{"id":"8d1c2f7a-52f4-4b0e-9a63-0c1f5f7e2b90","title":"Two laps","app":"Example app 1.0","ext":{"example.com":{"track":"Example Raceway"}}}}
+{"setup":{"carburetors":[{"model":"4150","parts":[{"part":"example.com/booster_insert","position":"primary","size":"B2"}]}]}}
+{"setup":{"limits":{"example.com/knock_level":{"above":40}}}}
+{"setup":{"ext":{"example.com":{"axleRatio":3.55,"tireDiameterMm":660},"example.org":{"session":"Practice 2"}}}}
+[1,61000,3200,12,9]
+[2,61010,38,3]
+[1,61050,3260,14,null]
+{"event":{"t":61100,"type":"example.com/lap","text":"Lap 2 starts","ext":{"example.com":{"lap":2}}}}
+{"example.com/knock_map":{"t":61100,"rpm":[2000,3000,4000],"level":[8,13,21]}}
+[1,61150,3310,15,11]
+{"setup":{"t":61200,"ext":{"example.com":{"axleRatio":3.55,"tireDiameterMm":680}}}}
+[1,61250,3340,13,10]

@@ -117,6 +117,26 @@ test('own channels, keys and records all pass', () => {
   assert.equal(readLog(example('drive.oet') + own).skipped, 0);
 });
 
+test("the specification's examples of extensions are all in the example log, which reads whole", () => {
+  const text = example('extensions.oet');
+  assert.deepEqual(checkLog(text), []);
+  const spec = readFileSync(new URL('../SPEC.md', import.meta.url), 'utf8');
+  const section = spec.slice(spec.indexOf('## Extending the format'), spec.indexOf('## Rules for readers'));
+  const shown = [...section.matchAll(/^```json\n([\s\S]*?)\n```/gm)].map((m) => JSON.stringify(JSON.parse(m[1])));
+  assert.equal(shown.length, 10);
+  for (const s of shown) assert.ok(text.includes(s), s);
+
+  const log = readLog(text);
+  const [part] = log.parts;
+  assert.equal(log.skipped, 0);
+  assert.deepEqual(channel(part, 'example.com/knock_level.2').values, [9, null, 11, 10]);
+  assert.equal(beyond(setupAt(part), 'example.com/knock_level', 41), 'above');
+  assert.equal(part.events[0].type, 'example.com/lap');
+  assert.deepEqual(log.records.map((r) => Object.keys(r)), [['example.com/knock_map']]);
+  const ext = (t) => setupAt(part, t).ext;
+  assert.deepEqual([ext(61000), ext(61200)].map((e) => [e['example.com'].tireDiameterMm, e['example.org'].session]), [[660, 'Practice 2'], [680, 'Practice 2']]);
+});
+
 test('a name that is neither standard nor under a domain is refused, but still read', () => {
   const d = (...ids) => ({ oet: '0.3', run: 1, streams: [{ id: 1, channels: ids.map((id) => ({ id, unit: 'rpm' })) }] });
   assert.deepEqual(checkLine({ ...d('engine.speed'), registry: 99 }), [], 'a newer registry may have it');
@@ -169,7 +189,9 @@ test('the Arduino example describes itself correctly', () => {
     const from = ino.indexOf('PROGMEM', ino.indexOf(name));
     return [...ino.slice(from, ino.indexOf('";', from) + 1).matchAll(/"((?:\\.|[^"\\])*)"/g)].map((m) => JSON.parse(`"${m[1]}"`)).join('');
   };
-  assert.deepEqual(checkLine(JSON.parse(`${piece('kStart')}7${piece('kRest')}`)), []);
+  const d = JSON.parse(`${piece('kStart')}7${piece('kRest')}`);
+  assert.deepEqual(checkLine(d), []);
+  assert.equal([...ino.matchAll(/^  printReading\(/gm)].length, d.streams[0].channels.length, 'a reading for each channel');
 });
 
 test('sampleBytes is what the README says a device can count on', () => assert.equal(sampleBytes(description().streams[0]), 4));

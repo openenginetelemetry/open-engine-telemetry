@@ -30,7 +30,7 @@
     "./schema/line.schema.json": "./schema/line.schema.json"
   },
   "scripts": {
-    "check": "node tools/check.mjs examples/description.json examples/drive.oet && node --test",
+    "check": "node tools/check.mjs examples/description.json examples/drive.oet examples/extensions.oet && node --test",
     "site": "node tools/site.mjs"
   },
   "devDependencies": {
