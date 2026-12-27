@@ -288,7 +288,7 @@ async def bluetooth(session, done):
         try:
             device = await BleakScanner.find_device_by_filter(lambda _, sent: SERVICE in [u.lower() for u in sent.service_uuids], timeout=5, service_uuids=[SERVICE])
         except (BleakError, OSError) as e:
-            raise Stop(f"Can't use Bluetooth. Check that this computer has it and that it's on.\n{e}")
+            raise Stop(f"Can't use Bluetooth. Check that this computer has it and that it's on.\n{e.args[0] if e.args else e}")
         if device:
             try:
                 await one_connection(device)
@@ -307,8 +307,10 @@ def number(value, reading):
 
 
 def gauge(reading, width):
-    low, high = reading.channel.get("min", reading.low), reading.channel.get("max", reading.high)
-    if reading.now is None or high <= low:
+    low, high = reading.channel.get("min"), reading.channel.get("max")
+    if low is None or high is None or high <= low:
+        return "", ""  # The logger doesn't say what its range is.
+    if reading.now is None:
         return "", "─" * width
     full = round(width * min(1, max(0, (reading.now - low) / (high - low))))
     return "━" * full, "─" * (width - full)
@@ -432,6 +434,7 @@ def main():
     if Path(sys.prefix).resolve() != VENV.resolve():
         code = run([str(set_up()), str(Path(__file__).resolve()), *sys.argv[1:]])
         if sys.platform == "darwin" and code == -6:
+            print("\033[?25h" if sys.stdout.isatty() else "", end="", flush=True)  # The live view had hidden the cursor.
             sys.exit("macOS stopped this, because the app it runs in may not use Bluetooth. Run it in Terminal, and allow Bluetooth when asked, or in System Settings > Privacy & Security > Bluetooth.")
         sys.exit(code)
 
