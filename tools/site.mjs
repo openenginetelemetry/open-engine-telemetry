@@ -31,7 +31,7 @@ function readings(channels) {
   const list = [...groups].map(([name, rows]) => `<section id="${place(name)}"><h2>${escape(name)}</h2><div class="readings">
 ${rows.map((c) => {
     const [value, means] = examples[c.id];
-    return `<article class="reading" id="${escape(c.id)}" data-find="${findable(c)}"><h3><a href="#${escape(c.id)}">${escape(c.name)}</a> <b>${escape(UNITS[c.unit] ?? c.unit)}</b></h3><code class="id">${escape(c.id)}</code><p>${about(c.about)}</p><dl><div><dt>Example</dt><dd><code>${value}</code>, ${escape(means)}</dd></div>${c.obd2 ? `<div><dt>OBD-II</dt><dd>PID ${c.obd2.map(escape).join(' or ')}</dd></div>` : ''}${c.vss ? `<div><dt>VSS</dt><dd><code>${escape(c.vss).replaceAll('.', '.<wbr>')}</code></dd></div>` : ''}</dl></article>`;
+    return `<article class="reading" id="${escape(c.id)}" data-find="${findable(c)}"><h3><a href="#${escape(c.id)}">${escape(c.name)}</a> <b>${escape(UNITS[c.unit] ?? c.unit)}</b></h3><code class="id">${escape(c.id)}</code><p>${about(c.about)}</p><dl><div><dt>Example</dt><dd><code class="json">${value}</code>, ${escape(means)}</dd></div>${c.obd2 ? `<div><dt>OBD-II</dt><dd>PID ${c.obd2.map(escape).join(' or ')}</dd></div>` : ''}${c.vss ? `<div><dt>VSS</dt><dd><code>${escape(c.vss).replaceAll('.', '.<wbr>')}</code></dd></div>` : ''}</dl></article>`;
   }).join('\n')}
 </div></section>`).join('\n');
   return { jump, readings: list };
@@ -44,7 +44,9 @@ const names = (list) => Object.entries(list).map(([name, means]) => `<div><dt><c
 /** The specification's drawings. */
 const DRAWINGS = ['connect', 'connecting', 'lost-sample', 'resuming', 'frame'].map((name) => `site/${name}.svg`);
 
-const isJson = (text) => /^["{[][^]/.test(text);
+const isJson = (text) => /^(["{[][^]|-?\d+(\.\d+)?$|(true|false|null)$)/.test(text);
+/** A button of two icons: site.css shows the check once it has copied. */
+const copy = `<button class="copy live" type="button" aria-label="Copy" title="Copy">${icon('copy')}${icon('check')}</button>`;
 /** Each line in its own block, so one too long for the page wraps under itself. */
 const lines = (text) => text.split('\n').map((line, i, all) => `<span class="line" style="--i:${line.search(/\S|$/)}">${(isJson(text) ? json : escape)(line)}${i < all.length - 1 ? '\n' : ''}</span>`).join('');
 /** Colors what's marked class="json" in a page. It can have tags in it. */
@@ -53,6 +55,11 @@ const colored = (html) => html.replace(/(<(code|pre)\b[^>]*\bclass="json"[^>]*>)
 const JS = /(\/\/.*)|('[^'\n]*')|\b(import|from|const)\b|([a-z]\w*)(?=\()|\b(\d+)\b/gi;
 /** Colors what's marked class="js" in a page, in the same colors as JSON. */
 const script = (html) => html.replace(/(<code class="js">)([\s\S]*?)(?=<\/code>)/g, (_, open, inner) => open + inner.replace(JS, (token, note, string, word, call) => `<span class="j-${note ? 'note' : string ? 'str' : word ? 'word' : call ? 'key' : 'num'}">${token}</span>`));
+
+const SH = /(#.*)|(?<=^\s*)(\w+)|(\S*[./]\S*)/gm;
+/** Colors what's marked class="sh" in a page: the program, and the files it's given. */
+const shell = (html) => html.replace(/(<code class="sh">)([\s\S]*?)(?=<\/code>)/g, (_, open, inner) => open + inner.replace(SH, (token, note, program) => `<span class="j-${note ? 'note' : program ? 'word' : 'str'}">${token}</span>`));
+const paint = (html) => shell(script(colored(html)));
 
 /** SPEC.md as HTML. Headings get the ids GitHub gives them, so a link to a section works in both places. */
 function specification(repo) {
@@ -74,7 +81,7 @@ function specification(repo) {
         const to = /^(#|https?:)/.test(href) ? href : /^(examples\/|oet\.mjs$|registry\.json$)/.test(href) ? `../${href}` : `${repo}/blob/main/${href}`;
         return `<a href="${escape(to)}">${this.parser.parseInline(tokens)}</a>`;
       },
-      code: ({ text, lang }) => `<div class="block"><div>${lang === 'json' ? 'JSON' : 'Log'}</div><pre tabindex="0"><code>${lines(text)}</code></pre></div>\n`,
+      code: ({ text, lang }) => `<div class="block"><div>${lang === 'json' ? 'JSON' : 'Log'}${copy}</div><pre tabindex="0"><code>${lines(text)}</code></pre></div>\n`,
       // Drawings go in the page itself, to use its fonts.
       image: ({ href, text }) => read(href).trim().replace('<svg ', `<svg role="img" aria-label="${escape(text)}" `),
       codespan: ({ text }) => `<code>${(isJson(text) ? json : escape)(text)}</code>`,
@@ -102,7 +109,7 @@ export function build(out) {
   const registry = JSON.parse(read('registry.json')), { channels } = registry;
   const repo = JSON.parse(read('package.json')).repository.url.replace(/^git\+|\.git$/g, '');
   const parts = {
-    repo, version: VERSION, count: channels.length, ...readings(channels), common: common(channels),
+    copy, repo, version: VERSION, count: channels.length, ...readings(channels), common: common(channels),
     units: names(registry.units), parts: names(registry.parts), positions: names(registry.positions), events: names(registry.events), ...specification(repo),
     // Takes the color of the text around it, so one drawing works by day and by night.
     logo: read('site/logo.svg').trim(),
@@ -127,11 +134,11 @@ export function build(out) {
   const around = (path, up) => ({ top: top(path, up, parts), footer: fill(read('site/footer.html'), { up }) });
   mkdirSync(join(out, 'spec'), { recursive: true });
   mkdirSync(join(out, 'schema'), { recursive: true });
-  writeFileSync(join(out, 'index.html'), script(colored(fill(read('site/index.html'), around('', '')))));
+  writeFileSync(join(out, 'index.html'), paint(fill(read('site/index.html'), around('', ''))));
   writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html'), around('spec', '../')));
   for (const [path, page] of Object.entries(PAGES)) {
     mkdirSync(join(out, path), { recursive: true });
-    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, path, ...around(path, '../'), body: fill(read(`site/${path}.html`)) }));
+    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, path, ...around(path, '../'), body: paint(fill(read(`site/${path}.html`))) }));
   }
   writeFileSync(join(out, 'llms.txt'), fill(read('site/llms.txt')));
   for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'readings.js', 'check.js', 'contents.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));

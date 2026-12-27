@@ -1,4 +1,4 @@
-/* A gauge: black, white and grays, with an orange needle. Orange marks links, readings and the choice you've made. Every color is here. */
+/* A gauge: black, white and grays, with an orange needle. Orange marks links, readings and the choice you've made. Code has a few more colors, one for each kind of thing in it. Every color is here. */
 :root{
 color-scheme:light dark;
 --page:light-dark(#fff,#1b1b1b);--ink:light-dark(#1b1b1a,#f3f2ef);--mute:light-dark(#595854,#b8b6b1);--line:light-dark(#dcdbd7,#424140);--accent:light-dark(#b04300,#ff9147);
@@ -8,7 +8,7 @@ color-scheme:light dark;
 --tint:light-dark(#f6f6f4,#2d2d2c);--tint-line:light-dark(#c6c5c0,#5b5a57);--foot:light-dark(#1f1f1e,#121212);--foot-line:#4a4947;
 --dial:light-dark(#fdfdfb,#101010);--dial-ink:light-dark(#1b1b1a,#f6f5f2);--needle:light-dark(#e85a0c,#ff7a1f);
 --rim:light-dark(#dededb,#c9cdd0);--rim-low:light-dark(#9a9a94,#6d7378);--glass:#121212;--unlit:#41291a;--lit:#ff8a33;
---key:light-dark(#1d1d1c,#e8e6e1);--str:light-dark(#55534e,#bdbab3);--num:var(--accent);--word:light-dark(#8f3a12,#f0a884);
+--key:light-dark(#1b5a86,#8cc4ea);--str:light-dark(#38661a,#a5cf7a);--num:var(--accent);--word:light-dark(#9c2459,#f29ac0);
 --head:"Saira Semi Condensed","Arial Narrow",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -28,7 +28,9 @@ a:hover{text-decoration-thickness:3px}
 :where(.path,.band,article,.main) a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--needle);outline-offset:3px}
 code,pre{font-family:var(--mono)}
-code{font-size:.88em;overflow-wrap:anywhere}
+code{color:var(--key);font-size:.88em;overflow-wrap:anywhere}
+:is(pre,a,.json,.code) code,code.json{color:inherit}
+pre code{color:var(--ink)}
 /* JSON */
 .j-key{color:var(--key)}.j-str{color:var(--str)}.j-num{color:var(--num)}.j-word{color:var(--word)}.j-mark,.j-note{color:var(--mute)}
 button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointer}
@@ -70,10 +72,11 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .steps>div{display:flex;flex-direction:column;align-items:flex-start}
 .steps p{margin-block:10px 12px}
 .steps a{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;font-weight:600}
-.path pre{margin:28px 0 0;padding:20px 24px;overflow-x:auto;border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.7}
-.path pre code{font-size:inherit;overflow-wrap:normal}
+.path .block{margin-top:28px}
+.block pre{margin:0;padding:14px 20px 16px;overflow-x:auto;font-size:14px;line-height:1.7}
+.block pre code{font-size:inherit;overflow-wrap:normal}
 .path>p{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
-.path pre+p{padding-top:0;border:0}
+.path .block+p{padding-top:0;border:0}
 
 /* Gauges: four faces on each, one showing. */
 .flow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr);gap:32px}
@@ -116,7 +119,7 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .small{font-size:15px;color:var(--soft)}
 
 .say{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 56px;align-items:start}
-.code{margin:0;padding:14px 22px;border:1px solid var(--line);border-radius:8px;list-style:none}
+.code{margin:0;padding:14px 20px;list-style:none}
 .code li{display:flex;align-items:center;gap:12px;min-height:38px}
 .code li>:first-child:not(.n){flex:none;width:30px}
 .code code{--k:1ch;font-size:15px;white-space:pre-wrap;padding-left:calc(var(--i,0)*var(--k) + 2ch);text-indent:-2ch}
@@ -137,7 +140,7 @@ dd{margin:0}
 .common{columns:3 270px;column-gap:44px;margin:22px 0 0;padding:0;list-style:none}
 .common li{position:relative;break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--tint-line);padding:8px 0;line-height:1.35}
 .common b,.reading b{color:var(--accent);font:600 17px var(--head)}
-.common code,.reading .id{grid-column:1/-1;color:var(--mute);font-size:13px}
+.common code,.reading .id{grid-column:1/-1;font-size:13px}
 .common a::after{content:"";position:absolute;inset:0}
 .all{margin-top:26px}
 .button,.drop button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid var(--btn);border-radius:6px;background:var(--btn);color:var(--btn-ink)!important;font:600 18px var(--head);text-decoration:none;cursor:pointer}
@@ -212,7 +215,6 @@ dd{margin:0}
 .events b{display:inline-block;min-width:64px;font:600 15px var(--mono)}
 details{margin-top:28px}
 summary{min-height:44px;font:600 19px/44px var(--head);cursor:pointer}
-details pre{margin:0;padding:16px 20px;overflow-x:auto;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.7}
 
 .foot{background:var(--foot);color:#f2efe8;padding-block:48px 56px}
 .foot :focus-visible{outline-color:#fff}
@@ -242,11 +244,13 @@ article ul,article ol{padding-left:24px}
 article li{margin-bottom:8px}
 .block{border:1px solid var(--line);border-radius:8px}
 .block>div{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding-left:20px;border-bottom:1px solid var(--line);color:var(--mute);font:600 16px var(--head)}
-.block button{padding:0 20px;border:0;background:none;color:var(--ink);font-size:16px}
-.block button:hover{text-decoration:underline;text-underline-offset:3px}
-article pre{margin:0;padding:14px 20px 16px;overflow-x:auto;font-size:14px;line-height:1.7}
+.main p+.block{margin-top:16px}
+.copy{display:inline-flex;align-items:center;justify-content:center;width:48px;padding:0;border:0;background:none;color:var(--mute)}
+.copy:hover{color:var(--ink)}
+.copy .icon-check,.copy.done .icon-copy{display:none}
+.copy.done{color:var(--str)}
+.copy.done .icon-check{display:block}
 .frame{display:block;width:100%;max-width:500px}
-article pre code{font-size:inherit}
 .line{display:block;min-height:1lh;white-space:pre-wrap;padding-left:calc((var(--i) + 2)*1ch);text-indent:calc((var(--i) + 2)*-1ch)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;text-align:left}
@@ -292,9 +296,8 @@ html:has(.toc){scroll-padding-top:68px}
 .choose strong{font-size:20px}
 .choose span{display:none}
 .path{margin:12px -10px 0;padding:24px 20px}
-.path pre{padding:16px;font-size:14px}
 .steps{grid-template-columns:minmax(0,1fr)}
-.path pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+.block pre code{white-space:pre-wrap;overflow-wrap:anywhere}
 .flow{grid-template-columns:minmax(0,1fr);gap:28px}
 .flow>*+*{padding:24px 0 0;border:0;border-top:1.5px solid color-mix(in srgb,var(--hero-ink) 30%,transparent)}
 .dials{gap:10px}
