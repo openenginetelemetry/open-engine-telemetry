@@ -59,6 +59,7 @@ It checks a device's description or a log against the format, and gives the line
 | [`schema/line.schema.json`](schema/line.schema.json) | JSON Schema for one line of a log |
 | [`oet.mjs`](oet.mjs), [`oet.d.mts`](oet.d.mts) | Reference code, with types |
 | [`examples/`](examples) | A description, three logs, an Arduino sketch |
+| [`guides/`](guides) | How-to guides with code: ESP32, SD card, Python, CSV |
 | [`site/`](site) | The website, openenginetelemetry.org. `npm run site` builds it |
 
 ## Taking part

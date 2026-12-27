@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,6 +12,7 @@ import { build } from '../tools/site.mjs';
 const out = mkdtempSync(join(tmpdir(), 'oet-site-'));
 after(() => rmSync(out, { recursive: true }));
 build(out);
+const guides = readdirSync(new URL('../guides', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 const page = (path) => readFileSync(join(out, path), 'utf8');
 const text = (html) => html.replace(/<[^>]+>/g, '');
 
@@ -93,6 +94,35 @@ test('every block of code has a copy button and colors', () => {
   }
 });
 
+test('search engines get a sitemap, and a title, description and address for each page in it', () => {
+  const urls = [...page('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]), seen = new Set();
+  assert.equal(urls.length, 7 + guides.length);
+  for (const url of urls) {
+    const html = page(`${url.replace('https://openenginetelemetry.org/', '')}index.html`), title = html.match(/<title>(.*?)<\/title>/)[1], about = html.match(/name="description" content="(.*?)"/)[1];
+    assert.equal(html.match(/rel="canonical" href="(.*?)"/)[1], url);
+    assert.ok(about.length > 60 && about.length < 175, `${url}: ${about.length}`);
+    for (const said of [title, about]) { assert.ok(!seen.has(said), said); seen.add(said); }
+    assert.equal(html.match(/<h1/g).length, 1, url);
+    for (const [, data] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) assert.equal(JSON.parse(data)['@context'], 'https://schema.org');
+  }
+  assert.match(page('robots.txt'), /Sitemap: https:\/\/openenginetelemetry\.org\/sitemap\.xml/);
+});
+
+test('a guide shows its code whole, on the page and as Markdown', () => {
+  const plain = (html) => text(html).replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+  let files = 0;
+  for (const name of guides) {
+    const md = page(`guides/${name}.md`), blocks = [...page(`guides/${name}/index.html`).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map((m) => plain(m[1]));
+    for (const [, file] of readFileSync(new URL(`../guides/${name}.md`, import.meta.url), 'utf8').matchAll(/^\[.*\]\((.*\.(?:ino|py))\)$/gm)) {
+      const code = page(`guides/${file}`).trimEnd();
+      assert.ok(blocks.includes(code) && md.includes(code), file);
+      files++;
+    }
+    assert.doesNotMatch(md.replace(/^```[^]*?^```/gm, ''), /\]\((?!https:|#)/, name);
+  }
+  assert.equal(files, 4);
+});
+
 test('each choice on the home page opens a path, and every path has a choice', () => {
   const home = page('index.html'), choices = [...home.match(/id="choose"[^>]*>([\s\S]*?)<\/nav>/)[1].matchAll(/href="#(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(choices, [...home.matchAll(/<section class="path" id="(\w+)"/g)].map((m) => m[1]));
@@ -101,7 +131,7 @@ test('each choice on the home page opens a path, and every path has a choice', (
 });
 
 test('every link within the site goes somewhere', () => {
-  for (const from of ['index.html', ...['spec', 'readings', 'check', 'works-with', 'status'].map((p) => `${p}/index.html`)]) {
+  for (const from of ['index.html', ...['spec', 'readings', 'check', 'works-with', 'status', 'guides', ...guides.map((g) => `guides/${g}`)].map((p) => `${p}/index.html`)]) {
     assert.doesNotMatch(page(from), /\{\{/);
     for (const [, href] of page(from).matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (/^(https|mailto):/.test(href)) continue;

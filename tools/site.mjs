@@ -59,16 +59,79 @@ const script = (html) => html.replace(/(<code class="js">)([\s\S]*?)(?=<\/code>)
 const SH = /(#.*)|(?<=^\s*)(\w+)|(\S*[./]\S*)/gm;
 /** Colors what's marked class="sh" in a page: the program, and the files it's given. */
 const shell = (html) => html.replace(/(<code class="sh">)([\s\S]*?)(?=<\/code>)/g, (_, open, inner) => open + inner.replace(SH, (token, note, program) => `<span class="j-${note ? 'note' : program ? 'word' : 'str'}">${token}</span>`));
-const paint = (html) => shell(script(colored(html)));
+/** Colors words for an agent, or a table of numbers: its headings, addresses and numbers. */
+const wordy = (text) => text.replace(/^(#+ .*)|(https:\/\/[^\s,]*[^\s,.])|(?<![\w./-])(\d+(?:\.\d+)?)(?![\w./-])/gm, (token, head, url) => `<span class="j-${head ? 'word' : url ? 'str' : 'num'}">${token}</span>`);
+const paint = (html) => shell(script(colored(html))).replace(/(<code class="text">)([\s\S]*?)(?=<\/code>)/g, (_, open, inner) => open + wordy(inner));
+
+const WORDS = {
+  cpp: /^(#include|const|volatile|static|unsigned|int|long|float|bool|char|void|if|else|return|true|false|sizeof|File|Preferences|Print|IRAM_ATTR)$/,
+  python: /^(import|from|def|return|yield|for|in|if|else|elif|not|and|or|is|with|as|try|except|continue|lambda|None|True|False)$/,
+};
+const CODE = /(\/\/.*|(?<![\w"'])#(?!include).*)|("{3}[^]*?"{3}|<[\w.]+\.h>|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(#include\b|[A-Za-z_]\w*)(\s*\()?|(\b\d[\w.]*)/g;
+/** Colors a sketch or a Python script, in the same colors as JSON. */
+const program = (text, lang) => {
+  let html = '', done = 0;
+  const add = (kind, token) => { html += kind ? token.split('\n').map((t) => `<span class="j-${kind}">${escape(t)}</span>`).join('\n') : escape(token); };
+  for (const m of text.matchAll(CODE)) {
+    const [token, note, string, name, call = ''] = m;
+    add(null, text.slice(done, m.index));
+    if (name) { add(WORDS[lang].test(name) ? 'word' : call ? 'key' : null, name); add(null, call); } else add(note ? 'note' : string ? 'str' : 'num', token);
+    done = m.index + token.length;
+  }
+  return html + escape(text.slice(done));
+};
+/** A guide's code, by the kind of file it is. */
+const KINDS = { ino: 'cpp', py: 'python' }, LABELS = { cpp: 'Arduino sketch', python: 'Python', sh: 'Terminal', text: 'Text' };
+const block = (text, lang, file) => `<div class="block"><div>${file ? `<a href="../${file}" download>${escape(file.split('/').pop())}</a>` : LABELS[lang]}${copy}</div><pre tabindex="0">${lang === 'sh' ? shell(`<code class="sh">${escape(text)}</code>`) : `<code>${WORDS[lang] ? program(text, lang) : wordy(escape(text))}</code>`}</pre></div>\n`;
+
+/** guides/NAME.md. A link to a sketch or script, alone in a paragraph, brings in the file itself. */
+const GUIDES = {
+  'esp32-engine-data-logger': { title: 'ESP32 engine data logger: RPM and wideband over USB', short: 'Build an ESP32 engine data logger', about: 'An ESP32 sketch that logs engine RPM and a wideband sensor over USB in an open format, with wiring and how to check it.' },
+  'esp32-sd-card-engine-logger': { title: 'Log RPM and wideband to an SD card with an ESP32', short: 'Log RPM and a wideband to an SD card', about: 'An ESP32 sketch that logs engine speed and air-fuel ratio to an SD card and survives the power going off, with wiring.' },
+  'read-engine-log-python': { title: 'Read an engine data log in Python', short: 'Read an engine log in Python', about: 'A short Python script, with nothing to install, that reads an .oet engine log and turns RPM, lambda or any other reading into CSV.' },
+  'convert-csv-engine-log': { title: 'Convert a CSV engine log to an open format', short: 'Convert a CSV log to .oet', about: 'A Python script that turns a CSV engine log from any data logger into an open .oet log, with common unit conversions.' },
+  'coding-agents': { title: 'Engine data logging with AI coding agents', short: 'Use the format with a coding agent', about: 'One line to have an AI coding agent use the Open Engine Telemetry format in your firmware or app, and text for AGENTS.md.' },
+};
+const EMBED = /^\[[^\]]+\]\(([\w/-]+\.(ino|py))\)$/;
+/** The guide as Markdown for an agent: its code in place, and links that work from the site. */
+const plain = (md) => md.split('\n').map((l) => {
+  const [, file, kind] = l.match(EMBED) ?? [];
+  return file ? `\`\`\`${KINDS[kind]}\n${read(`guides/${file}`).trimEnd()}\n\`\`\`` : l.replaceAll('](../SPEC.md', '](https://openenginetelemetry.org/spec.md').replace(/\]\(\.\.\/(registry\.json|examples\/)/g, '](https://openenginetelemetry.org/$1').replace(/\]\((?=[\w-]+\.md)/g, '](https://openenginetelemetry.org/guides/');
+}).join('\n').replaceAll('](../README.md', `](${repository()}/blob/main/README.md`);
+function guide(name) {
+  const slug = slugs();
+  const marked = new Marked({ renderer: {
+    heading({ tokens, depth, text }) { const id = slug(text); return `<h${depth} id="${id}"><a href="#${id}">${this.parser.parseInline(tokens)}</a></h${depth}>\n`; },
+    link({ href, tokens }) {
+      const to = href.startsWith('https://openenginetelemetry.org/') ? href.replace('https://openenginetelemetry.org/', '../../')
+        : /^(#|https?:)/.test(href) ? href
+        : href.startsWith('../SPEC.md') ? href.replace('../SPEC.md', '../../spec/')
+        : href === '../registry.json' ? '../../readings/'
+        : href.startsWith('../examples/') ? `../${href}`
+        : href.startsWith('../') ? `${repository()}/blob/main/${href.slice(3)}`
+        : `../${href.replace(/\.md(?=#|$)/, '/')}`;
+      return `<a href="${escape(to)}">${this.parser.parseInline(tokens)}</a>`;
+    },
+    paragraph({ tokens, raw }) { const [, file, kind] = raw.trim().match(EMBED) ?? []; return file ? block(read(`guides/${file}`).trimEnd(), KINDS[kind], file) : `<p>${this.parser.parseInline(tokens)}</p>\n`; },
+    code: ({ text, lang }) => block(text, lang),
+    codespan: ({ text }) => `<code>${(isJson(text) ? json : escape)(text)}</code>`,
+  } });
+  return marked.parse(read(`guides/${name}.md`).replace(/^# .*\n/, '')).replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
+}
 
 /** SPEC.md as HTML. Headings get the ids GitHub gives them, so a link to a section works in both places. */
-function specification(repo) {
-  const contents = [], used = new Map();
-  const slug = (text) => {
+const repository = () => JSON.parse(read('package.json')).repository.url.replace(/^git\+|\.git$/g, '');
+/** Ids for headings, the way GitHub makes them. */
+function slugs() {
+  const used = new Map();
+  return (text) => {
     const s = text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-'), n = used.get(s) ?? 0;
     used.set(s, n + 1);
     return n ? `${s}-${n}` : s;
   };
+}
+function specification(repo) {
+  const contents = [], slug = slugs();
   const marked = new Marked({
     renderer: {
       heading({ tokens, depth, text }) {
@@ -94,11 +157,14 @@ function specification(repo) {
 
 /** The pages made from site/page.html. Each has its own words in site/NAME.html. */
 const PAGES = {
-  readings: { title: 'Readings', about: 'Every standard reading in Open Engine Telemetry: its name, unit, meaning, an example and its OBD-II code.' },
-  check: { title: 'Check a log', about: 'Open an engine log in your browser to see its readings and whether it follows the Open Engine Telemetry format.' },
-  'works-with': { title: 'Works with', about: 'Devices and apps that use Open Engine Telemetry, and how to add yours.' },
-  status: { title: 'Status', about: 'What in Open Engine Telemetry is written, tested and tried on a real device.' },
+  readings: { title: 'Readings', head: 'Standard names and units for engine sensor readings', about: 'Names, units and OBD-II codes for engine readings, such as RPM, lambda, manifold pressure and oil pressure, with an example of each.' },
+  check: { title: 'Check a log', head: 'Check and chart an engine data log', about: 'Open an engine log in your browser to see its readings and whether it follows the Open Engine Telemetry format.' },
+  'works-with': { title: 'Works with', head: 'Loggers and apps that use the format', about: 'Devices and apps that use Open Engine Telemetry, and how to add yours.' },
+  status: { title: 'Status', head: 'What has been tested so far', about: 'What in Open Engine Telemetry is written, tested and tried on a real device.' },
 };
+/** What a search engine reads about a page. */
+const ld = (data) => `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}</script>`;
+
 /** The top of a page. `at` is that page's address, and `up` leads from it to the home page. */
 const top = (at, up, { repo, logo, theme }) => {
   const to = (path, name) => `<a href="${up}${path}/"${path === at ? ' aria-current="page"' : ''}>${name}</a>`;
@@ -107,7 +173,7 @@ const top = (at, up, { repo, logo, theme }) => {
 
 export function build(out) {
   const registry = JSON.parse(read('registry.json')), { channels } = registry;
-  const repo = JSON.parse(read('package.json')).repository.url.replace(/^git\+|\.git$/g, '');
+  const repo = repository();
   const parts = {
     copy, repo, version: VERSION, count: channels.length, ...readings(channels), common: common(channels),
     units: names(registry.units), parts: names(registry.parts), positions: names(registry.positions), events: names(registry.events), ...specification(repo),
@@ -134,12 +200,34 @@ export function build(out) {
   const around = (path, up) => ({ top: top(path, up, parts), footer: fill(read('site/footer.html'), { up }) });
   mkdirSync(join(out, 'spec'), { recursive: true });
   mkdirSync(join(out, 'schema'), { recursive: true });
-  writeFileSync(join(out, 'index.html'), paint(fill(read('site/index.html'), around('', ''))));
+  const guides = Object.entries(GUIDES);
+  const list = (up) => `<ul class="guides">${guides.map(([name, g]) => `<li><a href="${up}${name}/">${escape(g.short)}</a><p>${escape(g.about)}</p></li>`).join('')}</ul>`;
+  writeFileSync(join(out, 'index.html'), paint(fill(read('site/index.html'), { ...around('', ''), guides: list('guides/'), data: ld({ '@type': 'WebSite', name: 'Open Engine Telemetry', url: 'https://openenginetelemetry.org/' }) })));
   writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html'), around('spec', '../')));
   for (const [path, page] of Object.entries(PAGES)) {
     mkdirSync(join(out, path), { recursive: true });
-    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, path, ...around(path, '../'), body: paint(fill(read(`site/${path}.html`))) }));
+    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, data: '', path, ...around(path, '../'), body: paint(fill(read(`site/${path}.html`))) }));
   }
+  mkdirSync(join(out, 'guides'), { recursive: true });
+  const index = { title: 'Guides', head: 'How to log engine data: ESP32, SD card, Python', about: 'Short how-to guides with code for logging engine data with an ESP32, reading a log in Python and converting CSV.' };
+  writeFileSync(join(out, 'guides/index.html'), fill(read('site/page.html'), { ...index, data: '', path: 'guides', ...around('guides', '../'), body: `<div id="content" class="in main narrow"><p class="intro">Code to start from. Each guide says how to check that it works.</p>${list('')}</div>` }));
+  for (const [name, g] of guides) {
+    const path = `guides/${name}`, url = `https://openenginetelemetry.org/${path}/`;
+    const data = ld({ '@type': 'TechArticle', headline: g.title, description: g.about, url, image: 'https://openenginetelemetry.org/social-preview.png', inLanguage: 'en', publisher: { '@type': 'Organization', name: 'Open Engine Telemetry', url: 'https://openenginetelemetry.org/' } })
+      + ld({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Guides', item: 'https://openenginetelemetry.org/guides/' }, { '@type': 'ListItem', position: 2, name: g.short }] })
+      + `\n<link rel="alternate" type="text/markdown" href="../${name}.md">`;
+    mkdirSync(join(out, path), { recursive: true });
+    const body = `<div id="content" class="in main"><article class="guide">${guide(name)}<p class="after"><a href="../">All guides</a>. Something doesn’t work? <a href="${repo}/issues/new?template=problem.yml">Tell us</a>.</p></article></div>\n<script type="module" src="../../copy.js"></script>`;
+    // Its files are one folder further down than the other pages'.
+    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html').replaceAll('="../', '="../../'), { title: g.short, head: g.title, about: g.about, data, path, ...around('guides', '../../'), body }));
+    writeFileSync(join(out, `${path}.md`), plain(read(`guides/${name}.md`)));
+  }
+  for (const f of ['esp32-usb', 'esp32-sd', 'python']) cpSync(join(root, 'guides', f), join(out, 'guides', f), { recursive: true, filter: (from) => !from.includes('__pycache__') });
+  writeFileSync(join(out, '404.html'), fill(read('site/page.html').replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"').replaceAll('="../', '="/'), { title: 'Page not found', head: 'Page not found', about: 'There is no page at this address.', data: '', path: '404', ...around('404', '/'), body: '<div id="content" class="in main narrow"><p class="intro">There’s no page at this address. Try the <a href="/">home page</a>, the <a href="/spec/">specification</a> or the <a href="/guides/">guides</a>.</p></div>' }).replace(/\n<link rel="canonical"[^>]*>/, ''));
+  // What a search engine should find.
+  const pages = ['', 'spec', ...Object.keys(PAGES), 'guides', ...guides.map(([name]) => `guides/${name}`)];
+  writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>https://openenginetelemetry.org/${p && `${p}/`}</loc></url>`).join('\n')}\n</urlset>\n`);
+  writeFileSync(join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://openenginetelemetry.org/sitemap.xml\n');
   writeFileSync(join(out, 'llms.txt'), fill(read('site/llms.txt')));
   for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'readings.js', 'check.js', 'contents.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
   cpSync(join(root, 'site/icons/LICENSE'), join(out, 'icons-license.txt'));
