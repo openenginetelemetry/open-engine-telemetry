@@ -8,7 +8,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - A starter project for an ESP32 logger board, in `starter/`: firmware for USB, Bluetooth and an SD card, what the board needs around the chip, and an `AGENTS.md` for coding agents. Its demo has run on a real ESP32 over USB, and over Bluetooth to a Mac, not yet with a phone or a card.
 - Two fixes to the starter from that first run: the ESP32's own error messages stay out of the log, and a saved log starts at a whole description.
 - `starter/tools/logger.py` shows a logger's readings live over USB or Bluetooth, and saves them, on Windows, Mac, WSL and Linux.
-- The checker's results are in color in a terminal.
+- The checker's results are in color in a terminal, and the tests run on Windows and Mac too. The guide's `read_oet.py` no longer leaves a blank line after each row on Windows.
 - The home page has a short video about why a shared format helps, with captions.
 - The library and the starter have repositories of their own, copied from here, and each says where to report a problem or send a fix. The starter's docs check a log on the site or with this repository's checker, because the npm package isn't published yet.
 - The site points to the library and the starter, and its status page says how far each has been tested.
