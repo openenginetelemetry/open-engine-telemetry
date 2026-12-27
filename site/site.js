@@ -1,4 +1,4 @@
-// The home page: one made-up engine as sensor signals, a log and gauges, the choice of what you're making, and the sensor search. The page reads without it.
+// The home page: one made-up engine as sensor signals, a log and gauges, and the choice of what you're making. The page reads without it.
 import { json } from './json.js';
 
 const $ = (id) => document.getElementById(id);
@@ -183,15 +183,3 @@ $('choose').addEventListener('click', (e) => {
 });
 addEventListener('hashchange', mark);
 mark();
-
-// ---- Finding a sensor ----
-
-const list = $('list'), rows = [...list.querySelectorAll('li')];
-$('more').addEventListener('click', () => list.classList.remove('short'));
-$('find').addEventListener('input', (e) => {
-  const words = e.target.value.trim().toLowerCase();
-  list.classList.toggle('short', !words);
-  for (const r of rows) r.hidden = !r.dataset.find.includes(words);
-  for (const s of list.querySelectorAll('section')) s.hidden = !s.querySelector('li:not([hidden])');
-  $('none').textContent = rows.some((r) => !r.hidden) ? '' : 'No standard name for that yet. Use one under your own domain.';
-});

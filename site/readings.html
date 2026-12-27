@@ -1,0 +1,16 @@
+<div class="in main">
+  <div class="find">
+    <p>These {{count}} names are standard. Each always has the same unit, so an app knows what it’s getting. For anything else, use a name under a web domain you own, such as <code>example.com/knock_level</code>. <a href="../spec/#extending-the-format">How to add your own</a></p>
+    <div class="live"><label for="find">Find a reading</label><input id="find" type="search" placeholder="oil, vacuum, V, 0C…" autocomplete="off"></div>
+  </div>
+  <p id="none" role="status"></p>
+  <div id="list">
+{{readings}}
+  </div>
+  <section class="names" id="units"><h2>Units</h2><dl>{{units}}</dl></section>
+  <section class="names" id="parts"><h2>Carburetor parts</h2><p>For the setup in a log.</p><dl>{{parts}}</dl></section>
+  <section class="names" id="positions"><h2>Positions</h2><p>To say which one a sensor or part is. They can be combined, as in <code>front primary</code>.</p><dl>{{positions}}</dl></section>
+  <section class="names" id="events"><h2>Events</h2><p>Things that happen during a drive.</p><dl>{{events}}</dl></section>
+  <p class="after">All of this is in one file, for code to read: <a href="../registry.json">registry.json</a>. If several makers would measure something that’s missing, <a href="{{repo}}/issues/new?template=channel.yml">propose it</a>.</p>
+</div>
+<script type="module" src="../readings.js"></script>

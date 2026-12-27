@@ -13,6 +13,11 @@ Changes to the format and its reference code. Dates are year-month-day.
 - Types for `Result`, `sampleBytes` and `problems` in the reference code.
 - The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
 - The home page says how a device connects.
+- The site has a page for every standard reading's name, unit, meaning, OBD-II code and an example value. Each reading has its own link, such as `readings/#engine.rpm`.
+- The site can open and check a log in the browser, and draw its readings. The file isn't sent anywhere. There's a made-up drive to try it with, `examples/made-up-drive.oet`.
+- The site has two more pages: what works with the format, and what has been tested or tried on a real device.
+- The specification says what the format is and isn't, and has a glossary and four more pictures: how everything connects, an app connecting, a lost sample and a stored drive that resumes after a dropped link. No rule changed.
+- The checker reports a mistake in a description once, not again for each sample after it.
 - The site takes its colors from a gauge, in light and in dark: black, white and grays, with orange. It was yellow by day and black by night.
 - The site links to the project's other pages and gives an email address. Its icons are from Lucide.
 - The home page shows the same readings three ways side by side: as sensor signals, as a log and on small gauges. It replaces the row of large gauges.

@@ -1,0 +1,47 @@
+<svg class="frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 323">
+<style>
+:root{color-scheme:light dark}
+.frame{--in:light-dark(#fff,#2d2d2c);--edge:light-dark(#75736e,#85837e);--text:light-dark(#1b1b1a,#f3f2ef);--quiet:light-dark(#595854,#b8b6b1);--on:light-dark(#fdeadd,#4a2a14);--on-edge:light-dark(#b04300,#ff9147)}
+.frame text{font:14px Archivo,Arial,sans-serif;fill:var(--text);text-anchor:middle}
+.frame .name{font-weight:600}
+.frame .byte{font:600 19px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.frame .at{fill:var(--quiet);text-anchor:start}
+.frame rect{fill:var(--in);stroke:var(--edge);stroke-width:1.5}
+.frame .on{fill:var(--on);stroke:var(--on-edge)}
+.frame .way{fill:none;stroke:var(--edge);stroke-width:1.5}
+.frame .send{fill:none;stroke:var(--on-edge);stroke-width:2}
+.frame .tip{fill:var(--edge)}.frame .send-tip{fill:var(--on-edge)}
+.frame .lost{stroke-dasharray:4 5}
+.frame .note{fill:var(--quiet)}
+</style>
+<rect x="2" y="2" width="124" height="40" rx="5"/>
+<text class="name" x="64" y="27">Tach</text>
+<rect x="138" y="2" width="124" height="40" rx="5"/>
+<text class="name" x="200" y="27">Air-fuel</text>
+<rect x="274" y="2" width="124" height="40" rx="5"/>
+<text class="name" x="336" y="27">Any sensor</text>
+<path class="way" d="M64 43V65"/><path class="tip" d="M59 64h10l-5 8z"/>
+<path class="way" d="M200 43V65"/><path class="tip" d="M195 64h10l-5 8z"/>
+<path class="way" d="M336 43V65"/><path class="tip" d="M331 64h10l-5 8z"/>
+<rect x="2" y="73" width="396" height="62" rx="5"/>
+<text class="name" x="200" y="99">A logger</text>
+<text x="200" y="120">says what it measures, then sends numbers</text>
+<path class="way" d="M64 136V158"/><path class="tip" d="M59 157h10l-5 8z"/>
+<path class="way" d="M200 136V158"/><path class="tip" d="M195 157h10l-5 8z"/>
+<path class="way" d="M336 136V158"/><path class="tip" d="M331 157h10l-5 8z"/>
+<rect class="on" x="2" y="166" width="124" height="62" rx="5"/>
+<text class="name" x="64" y="192">A file</text>
+<text x="64" y="213">.oet, to keep</text>
+<rect class="on" x="138" y="166" width="124" height="62" rx="5"/>
+<text class="name" x="200" y="192">USB</text>
+<text x="200" y="213">to a computer</text>
+<rect class="on" x="274" y="166" width="124" height="62" rx="5"/>
+<text class="name" x="336" y="192">Bluetooth</text>
+<text x="336" y="213">to a phone</text>
+<path class="way" d="M64 229V251"/><path class="tip" d="M59 250h10l-5 8z"/>
+<path class="way" d="M200 229V251"/><path class="tip" d="M195 250h10l-5 8z"/>
+<path class="way" d="M336 229V251"/><path class="tip" d="M331 250h10l-5 8z"/>
+<rect x="2" y="259" width="396" height="62" rx="5"/>
+<text class="name" x="200" y="285">Any app</text>
+<text x="200" y="306">gauges, charts and tuning tools</text>
+</svg>

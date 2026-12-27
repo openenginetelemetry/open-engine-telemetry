@@ -48,7 +48,7 @@ npm ci
 node tools/check.mjs my-device.json my-drive.oet
 ```
 
-It checks a device's description or a log against the format, and gives the line of each problem. `npm run check` runs the examples and tests.
+It checks a device's description or a log against the format, and gives the line of each problem. The website's "Check a log" page does the same in a browser, without sending the file anywhere. `npm run check` runs the examples and tests.
 
 ## What's here
 
@@ -58,7 +58,7 @@ It checks a device's description or a log against the format, and gives the line
 | [`registry.json`](registry.json) | Standard channels, units, positions, events and carburetor parts |
 | [`schema/line.schema.json`](schema/line.schema.json) | JSON Schema for one line of a log |
 | [`oet.mjs`](oet.mjs), [`oet.d.mts`](oet.d.mts) | Reference code, with types |
-| [`examples/`](examples) | A description, two logs, an Arduino sketch |
+| [`examples/`](examples) | A description, three logs, an Arduino sketch |
 | [`site/`](site) | The website, openenginetelemetry.org. `npm run site` builds it |
 
 ## Taking part

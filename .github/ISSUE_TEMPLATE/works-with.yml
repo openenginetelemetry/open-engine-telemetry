@@ -1,0 +1,20 @@
+name: Works with
+description: List a device or app that uses the format on openenginetelemetry.org
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Its name, and a link
+    validations: { required: true }
+  - type: textarea
+    id: does
+    attributes:
+      label: What does it do with the format?
+      placeholder: Sends live readings over USB. Opens logs from any maker.
+    validations: { required: true }
+  - type: textarea
+    id: state
+    attributes:
+      label: How far along is it, and what have you tried it on?
+      description: Unfinished is fine. This is what the list will say.
+    validations: { required: true }
