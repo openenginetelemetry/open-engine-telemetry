@@ -11,6 +11,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - The checker's results are in color in a terminal, and the tests run on Windows and Mac too. The guide's `read_oet.py` no longer leaves a blank line after each row on Windows.
 - The home page has a short video about why a shared format helps, with captions.
 - The library and the starter have repositories of their own, copied from here, and each says where to report a problem or send a fix. The starter's docs check a log on the site or with this repository's checker, because the npm package isn't published yet.
+- The site says that a real ESP32 has sent simulated readings, and that the CarbScope app has shown them live.
 - The site points to the library and the starter, and its status page says how far each has been tested.
 - The reference code can be packed for npm as `open-engine-telemetry`, with the checker as a command. It isn't published yet.
 - "Extending the format" in the specification gathers the rules for data of your own, with an example of each kind, and `examples/extensions.oet` has them all in one log. The format is the same: the schema and reference code already worked this way. Two things they did weren't written down: where `ext` can go, and that a later setup line replaces only the `ext` domains in it.
