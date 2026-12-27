@@ -37,6 +37,7 @@ TYPES = {"u8": ("B", 0xFF), "i8": ("b", -0x80), "u16": ("H", 0xFFFF), "i16": ("h
 WAIT = {"usb": 15, "bluetooth": 45}  # seconds for the first description
 
 ORANGE = "dark_orange"
+WIDEST = 112  # columns
 
 
 # ---- What arrives
@@ -320,7 +321,7 @@ def graph(reading, width):
     values = list(reading.recent)
     values = [values[i] for i in range(len(values) - 1, -1, -max(1, reading.recent.maxlen // width))][::-1]
     span = (reading.high or 0) - (reading.low or 0)
-    return "".join(" " if v is None else "▁▂▃▄▅▆▇█"[round(7 * (v - reading.low) / span) if span else 3] for v in values[-width:])
+    return "".join(" " if v is None else "▁▂▃▄▅▆▇█"[round(7 * (v - reading.low) / span) if span else 3] for v in values[-width:]).rjust(width)
 
 
 def view(session, console):
@@ -329,25 +330,27 @@ def view(session, console):
     from rich.table import Table
     from rich.text import Text
 
+    # Every width but the names' is fixed, and the names don't change, so nothing moves as the numbers do.
+    width = min(console.width, WIDEST)
+    wide = width >= 106
+    readings = list(session.readings.values())
     table = Table(box=None, expand=True, header_style="dim", padding=(0, 1))
-    wide = console.width >= 90
-    table.add_column("Reading", no_wrap=True, overflow="ellipsis")
-    table.add_column("Now", justify="right", no_wrap=True)
-    table.add_column("", no_wrap=True)
+    table.add_column("Reading", no_wrap=True, overflow="ellipsis", ratio=1)
+    table.add_column("Now", justify="right", no_wrap=True, width=8)
+    table.add_column("", no_wrap=True, width=min(12, max([len(clean(r.channel["unit"])) for r in readings], default=0)))
+    table.add_column("", no_wrap=True, width=16 if wide else 10)
     if wide:
-        table.add_column("Lowest to highest", justify="right", no_wrap=True)
-        table.add_column("Lately", no_wrap=True)
-    for reading in list(session.readings.values()):
+        table.add_column("Lowest to highest", justify="right", no_wrap=True, width=20)
+        table.add_column("Lately", no_wrap=True, width=24)
+    for reading in readings:
         c = reading.channel
-        full, empty = gauge(reading, 20 if wide else 10)
-        now = Text(number(reading.now, reading), style="bold")
-        now.append(f" {clean(c['unit'])}", style="dim")
+        full, empty = gauge(reading, 16 if wide else 10)
         spread = "" if reading.low is None else f"{number(reading.low, reading)} to {number(reading.high, reading)}"
-        row = [Text(clean(c.get("name") or c["id"])), now, Text.assemble((full, ORANGE), (empty, "bright_black"))]
+        row = [Text(clean(c.get("name") or c["id"])), Text(number(reading.now, reading), style="bold"), Text(clean(c["unit"]), style="dim"), Text.assemble((full, ORANGE), (empty, "bright_black"))]
         table.add_row(*row, *([Text(spread, style="dim"), Text(graph(reading, 24), style=ORANGE)] if wide else []))
     if not session.description:
         body = Text(session.status or "Waiting for the logger…")
-        return Panel(body, title="Open Engine Telemetry", title_align="left", border_style=ORANGE, box=box.ROUNDED)
+        return Panel(body, title="Open Engine Telemetry", title_align="left", border_style=ORANGE, box=box.ROUNDED, width=width)
     device = session.description.get("device", {})
     title = Text(" ".join(clean(device[k]) for k in ("make", "model", "firmware") if k in device) or "Logger", style="bold")
     if session.description.get("simulated"):
@@ -356,7 +359,7 @@ def view(session, console):
     foot.append(f"{session.lost:,} lost", style="yellow" if session.lost else "dim")
     if session.path:
         foot.append(f"   saving {Path(session.path).name}", style="dim")
-    return Panel(table, title=title, subtitle=foot, title_align="left", subtitle_align="left", border_style=ORANGE, box=box.ROUNDED)
+    return Panel(table, title=title, subtitle=foot, title_align="left", subtitle_align="left", border_style=ORANGE, box=box.ROUNDED, width=width)
 
 
 def result(session, console):
