@@ -151,6 +151,7 @@ dd{margin:0}
 .watch h2{font-size:28px;margin-bottom:8px}
 .film{display:block;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--box);color:var(--box-ink);text-decoration:none}
 .film img{display:block;width:100%;height:auto}
+video.film{width:100%;height:auto}
 .film>span{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;font-weight:600}
 .film .icon{fill:currentColor;color:var(--btn)}
 .film>span>span{margin-left:auto;font-weight:400}

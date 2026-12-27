@@ -1,0 +1,130 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:03.318
+Say you build a box
+that reads your engine:
+
+2
+00:00:03.318 --> 00:00:06.699
+its speed, its vacuum,
+and its air-fuel ratio.
+
+3
+00:00:06.849 --> 00:00:11.315
+It works great. But the numbers only
+make sense to the app you wrote for it.
+
+4
+00:00:11.565 --> 00:00:14.707
+Now somebody else builds a
+gauge you'd love to use.
+
+5
+00:00:14.757 --> 00:00:18.652
+It can't read your box, because it
+doesn't know what your numbers mean.
+
+6
+00:00:18.952 --> 00:00:21.004
+So one of you writes more code.
+
+7
+00:00:21.054 --> 00:00:24.074
+And so does the next person,
+and the one after that.
+
+8
+00:00:24.574 --> 00:00:29.062
+Open Engine Telemetry is a shared
+way to write those numbers down.
+
+9
+00:00:29.362 --> 00:00:32.891
+First, your box says what it
+measures, and in what units.
+
+10
+00:00:32.991 --> 00:00:36.405
+Then it sends the readings,
+one short line at a time.
+
+11
+00:00:36.705 --> 00:00:39.491
+Now any app that knows
+the format can show them:
+
+12
+00:00:39.541 --> 00:00:43.604
+on a gauge, on a chart, or from
+a file you saved last summer.
+
+13
+00:00:44.204 --> 00:00:47.501
+So if you make a logger, you
+don't have to make an app too.
+
+14
+00:00:47.651 --> 00:00:51.285
+And if you make an app, it can
+read boxes you've never seen.
+
+15
+00:00:51.785 --> 00:00:54.679
+Forty-six readings already
+have standard names,
+
+16
+00:00:54.679 --> 00:00:58.304
+like engine speed, oil
+pressure, and air temperature.
+
+17
+00:00:58.454 --> 00:01:02.465
+If yours isn't on the list, name
+it under a web address you own.
+
+18
+00:01:02.515 --> 00:01:04.262
+You don't have to ask anyone.
+
+19
+00:01:04.762 --> 00:01:07.773
+You can save the readings
+to a plain text file,
+
+20
+00:01:07.773 --> 00:01:10.764
+or send them live, over USB or Bluetooth.
+
+21
+00:01:11.264 --> 00:01:13.423
+Got a log? Open it on the site.
+
+22
+00:01:13.473 --> 00:01:16.653
+You'll see what's in it, and
+anything that needs fixing.
+
+23
+00:01:17.253 --> 00:01:20.084
+It's still a draft, so
+there's room to change it.
+
+24
+00:01:20.184 --> 00:01:22.720
+And it's free, even in something you sell.
+
+25
+00:01:23.220 --> 00:01:27.258
+There's code for Arduino, and a
+starter project to build from.
+
+26
+00:01:27.458 --> 00:01:31.036
+If you're building something, try
+it, and tell us what's missing.
+
+27
+00:01:31.336 --> 00:01:34.442
+It's all at openenginetelemetry.org.

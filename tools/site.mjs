@@ -231,7 +231,7 @@ export function build(out) {
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>https://openenginetelemetry.org/${p && `${p}/`}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://openenginetelemetry.org/sitemap.xml\n');
   writeFileSync(join(out, 'llms.txt'), fill(read('site/llms.txt')));
-  for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'readings.js', 'check.js', 'contents.js', 'icon.svg', 'favicon.ico', 'video.jpg', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
+  for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'readings.js', 'check.js', 'contents.js', 'icon.svg', 'favicon.ico', 'explainer.mp4', 'explainer.jpg', 'explainer.vtt', 'video.js', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
   cpSync(join(root, 'site/icons/LICENSE'), join(out, 'icons-license.txt'));
   cpSync(join(root, 'brand/social-preview.png'), join(out, 'social-preview.png'));
   mkdirSync(join(out, 'tools'), { recursive: true });
