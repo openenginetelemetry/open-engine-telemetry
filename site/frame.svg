@@ -1,7 +1,7 @@
 <svg class="frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284">
 <style>
 :root{color-scheme:light dark}
-.frame{--in:light-dark(#fff,#26282b);--edge:light-dark(#77766f,#7c7d7d);--text:light-dark(#17181a,#ecebe6);--quiet:light-dark(#55565a,#b3b2ac);--on:light-dark(#fff1c2,#443c1c);--on-edge:light-dark(#a98a2c,#ffc91f)}
+.frame{--in:light-dark(#fff,#313439);--edge:light-dark(#73787f,#7d828a);--text:light-dark(#23262b,#eeeff1);--quiet:light-dark(#595e66,#b4b8bf);--on:light-dark(#e3edf6,#2f4254);--on-edge:light-dark(#2f5f8f,#a4c6e6)}
 .frame text{font:14px Archivo,Arial,sans-serif;fill:var(--text);text-anchor:middle}
 .frame .name{font-weight:600}
 .frame .byte{font:600 19px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}

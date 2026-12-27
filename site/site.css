@@ -1,14 +1,14 @@
-/* Shop manual yellow by day, Night drive in the dark. Every color is here. */
+/* Soft gray, with steel blue for what you can press and the newest data. Every color is here. */
 :root{
 color-scheme:light dark;
---page:light-dark(#fff,#1b1d1f);--ink:light-dark(#17181a,#ecebe6);--mute:light-dark(#55565a,#b3b2ac);--line:light-dark(#d3d2cb,#3d4044);--unit:light-dark(#b52a14,#ff8a72);
---hero:light-dark(#ffc91f,#141517);--hero-ink:light-dark(#17181a,#f2efe8);--btn:light-dark(#17181a,#f2efe8);--btn-ink:light-dark(#fff,#141517);
---panel:light-dark(#17181a,#26282b);--panel-ink:light-dark(#fff,#f2efe8);--soft:light-dark(#cfcdc4,#bdbbb4);--stem:light-dark(#8b8a83,#7c7d7d);
---box:light-dark(#fff,#0c0d0e);--box-ink:light-dark(#17181a,#f2efe8);--dot:light-dark(#ffc91f,#f0583c);--dot-ink:light-dark(#17181a,#140402);
---tint:light-dark(#fff1c2,#26282b);--tint-line:light-dark(#dcc06a,#4b4e52);--foot:light-dark(#17181a,#0b0c0d);--foot-line:light-dark(#45464a,#3d4044);
---dial:light-dark(#fbfcfa,#0b0c0d);--dial-ink:light-dark(#17181a,#f2efe8);--sweep:light-dark(#101112,#f1ead6);--sweep-ink:light-dark(#f1ead6,#17181a);--needle:light-dark(#d2301a,#f0583c);--sweep-needle:light-dark(#ff6a4d,#c92b16);
---rim:light-dark(#e4e4e0,#c9cdd0);--rim-low:light-dark(#9a9a94,#6d7378);--glass:#0d0e0f;--unlit:#3a3626;--lit:#ffc91f;
---key:light-dark(#0a56a3,#86c5ff);--str:light-dark(#1c6b32,#9ad38b);--num:light-dark(#9a4500,#ffc91f);--word:light-dark(#7b3aa3,#d3a8ff);
+--page:light-dark(#fff,#25272b);--ink:light-dark(#23262b,#eeeff1);--mute:light-dark(#595e66,#b4b8bf);--line:light-dark(#dddfe3,#44484f);--accent:light-dark(#2f5f8f,#a4c6e6);
+--hero:light-dark(#eeeff1,#2e3136);--hero-ink:var(--ink);--btn:var(--accent);--btn-ink:light-dark(#fff,#10202f);
+--panel:light-dark(#343a43,#212327);--panel-ink:light-dark(#f6f5f2,#eeeff1);--soft:light-dark(#cdd0d0,#b4b8bf);--stem:light-dark(#8d9292,#5a5f68);
+--box:light-dark(#fff,#1b1d20);--box-ink:var(--ink);--dot:light-dark(#a9c8e6,#a4c6e6);--dot-ink:#10202f;
+--tint:light-dark(#f7f7f8,#313439);--tint-line:light-dark(#c9cdd4,#5a5f68);--foot:light-dark(#2a2f36,#18191c);--foot-line:light-dark(#4d545e,#3b3f45);
+--dial:light-dark(#fbfcfa,#1b1d20);--dial-ink:light-dark(#17181a,#f2efe8);--sweep:light-dark(#101112,#f1ead6);--sweep-ink:light-dark(#f1ead6,#17181a);--needle:light-dark(#c8371f,#e8705a);--sweep-needle:light-dark(#ff6a4d,#c92b16);
+--rim:light-dark(#e4e4e0,#c9cdd0);--rim-low:light-dark(#9a9a94,#6d7378);--glass:#1b1d20;--unlit:#303840;--lit:#a9c8e6;
+--key:light-dark(#0a56a3,#9cc7ea);--str:light-dark(#1c6b32,#a9cfa0);--num:light-dark(#8a4200,#e3c07a);--word:light-dark(#7b3aa3,#cdb4e6);
 --head:"Saira Semi Condensed","Arial Narrow",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -25,6 +25,7 @@ h3{font-size:22px;font-weight:600;line-height:1.15}
 p{margin:0}
 a{color:inherit;text-underline-offset:3px}
 a:hover{text-decoration-thickness:3px}
+:where(.path,.band,article) a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--needle);outline-offset:3px}
 code,pre{font-family:var(--mono)}
 code{font-size:.88em;overflow-wrap:anywhere}
@@ -74,8 +75,9 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .flow h2{margin-bottom:14px;font-size:20px;font-weight:600;line-height:1.2}
 .traces>div{position:relative;display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;height:48px;font-size:15px}
 .traces svg{display:block;width:100%;height:34px;overflow:visible}
-.traces path{fill:none;stroke:var(--hero-ink);stroke-width:2;vector-effect:non-scaling-stroke}
-.traces i{position:absolute;right:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--needle)}
+.traces path{fill:none;stroke:var(--trace,var(--hero-ink));stroke-width:2;vector-effect:non-scaling-stroke}
+.traces>:nth-child(1){--trace:var(--accent)}.traces>:nth-child(3){--trace:var(--mute)}
+.traces i{position:absolute;right:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--trace,var(--hero-ink))}
 .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:center}
 .dial>strong{display:block;margin-top:6px;font:600 16px/1.2 var(--head)}
 .faces{position:relative;container-type:inline-size;aspect-ratio:1;font:600 16px/1 var(--head)}
@@ -94,8 +96,7 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .panel h2{font-size:19px;font-weight:600;line-height:1.2}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .bar button{flex:none;min-width:92px;border:2px solid var(--panel-ink);background:none;color:var(--panel-ink)}
-/* Darker than other code, because it sits on the yellow. */
-#tape{--num:light-dark(#7a2e00,#ffc91f);--mute:light-dark(#4a4636,#b3b2ac);margin:0;overflow-x:auto;font-size:16px;line-height:30px}
+#tape{--num:var(--accent);margin:0;overflow-x:auto;font-size:16px;line-height:30px}
 #tape b{font-weight:600}
 .parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start;margin:12px 0 20px;padding:0;list-style:none}
 .parts li{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -132,7 +133,7 @@ dd{margin:0}
 .cols ul{margin:0;padding:0;list-style:none}
 .cols li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--line);padding:6px 0;line-height:1.35}
 .cols li[hidden],.cols section[hidden]{display:none}
-.cols li b{color:var(--unit);font:600 17px var(--head)}
+.cols li b{color:var(--accent);font:600 17px var(--head)}
 .cols li code{grid-column:1/-1;color:var(--mute);font-size:13px}
 .more{display:none;width:100%;min-height:48px;margin-top:12px;border:2px solid var(--ink);background:none;color:var(--ink);font-size:18px}
 
@@ -155,7 +156,7 @@ article>*{margin:0 0 16px}
 article h2{margin-top:56px;font-size:38px}
 article>:first-child{margin-top:0}
 article h3{margin-top:32px;font-size:26px}
-article h2 a,article h3 a{text-decoration:none}
+article h2 a,article h3 a{color:inherit;text-decoration:none}
 article h2 a:hover,article h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
 article ul,article ol{padding-left:24px}
 article li{margin-bottom:8px}

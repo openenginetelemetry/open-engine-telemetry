@@ -13,6 +13,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - Types for `Result`, `sampleBytes` and `problems` in the reference code.
 - The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
 - The home page says how a device connects.
+- The site is soft gray with steel blue, in light and in dark. It was yellow by day and black by night.
 - The site links to the project's other pages and gives an email address. Its icons are from Lucide.
 - The home page shows the same readings three ways side by side: as sensor signals, as a log and on small gauges. It replaces the row of large gauges.
 - The home page colors its JavaScript as well as its JSON.
