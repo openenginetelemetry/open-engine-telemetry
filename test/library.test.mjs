@@ -16,7 +16,7 @@ describe('the Arduino library', { skip: compiler || process.env.CI ? false : 'no
   let dir;
   before(() => {
     dir = mkdtempSync(join(tmpdir(), 'oet-'));
-    execFileSync(compiler, ['-std=c++11', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-sanitize-recover', `-I${root}test/arduino`, `-I${root}arduino/src`, `${root}test/arduino/run.cpp`, `${root}arduino/src/OpenEngineTelemetry.cpp`, '-o', join(dir, 'run')], { stdio: 'inherit' });
+    execFileSync(compiler, ['-std=c++11', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-sanitize-recover', `-I${root}test/library`, `-I${root}arduino/src`, `${root}test/library/run.cpp`, `${root}arduino/src/OpenEngineTelemetry.cpp`, '-o', join(dir, 'run')], { stdio: 'inherit' });
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 

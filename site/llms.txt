@@ -1,6 +1,6 @@
 # Open Engine Telemetry
 
-> An open format for the readings you tune a carbureted or older engine by: RPM, lambda, manifold pressure, battery, and any sensor you add. A device describes what it measures, then sends numbers. Logs are text, one JSON value a line (`.oet`). Live readings are packed frames over Bluetooth Low Energy. Version {{version}}, a draft: anything can change until 1.0.
+> An open format for engine readings: RPM, lambda, manifold pressure, battery, and any sensor you add. It works for any engine, and it's especially useful on carbureted and older ones, where there's no engine computer to ask. There are no standard names for fuel-injection readings, such as injector timing, yet. A device describes what it measures, then sends numbers. Logs are text, one JSON value a line (`.oet`). Live readings are packed frames over Bluetooth Low Energy. Version {{version}}, a draft: anything can change until 1.0.
 
 Read the specification before writing a logger, an app or a converter. These are easy to get wrong:
 
@@ -25,6 +25,16 @@ Read the specification before writing a logger, an app or a converter. These are
 - [Example of extensions](https://openenginetelemetry.org/examples/extensions.oet): a log with a maker's own channels, unit, position, part, event, line and `ext`
 - [Made-up drive](https://openenginetelemetry.org/examples/made-up-drive.oet): a minute of simulated readings in two streams, with events and a sensor that drops out
 - [Arduino example](https://openenginetelemetry.org/examples/arduino/arduino.ino): a logger over USB, with one channel of its maker's own
+
+## Guides
+
+Each has its code in it, ready to change. The sketches compile for an ESP32 but haven't run on a real board yet:
+
+- [ESP32 logger over USB](https://openenginetelemetry.org/guides/esp32-engine-data-logger.md): engine speed from a tach and a wideband's voltage, with wiring
+- [ESP32 logger to an SD card](https://openenginetelemetry.org/guides/esp32-sd-card-engine-logger.md): the same, to a new file at each start
+- [Read a log in Python](https://openenginetelemetry.org/guides/read-engine-log-python.md)
+- [Convert CSV to .oet](https://openenginetelemetry.org/guides/convert-csv-engine-log.md)
+- [For a project's AGENTS.md](https://openenginetelemetry.org/guides/coding-agents.md)
 
 ## Optional
 

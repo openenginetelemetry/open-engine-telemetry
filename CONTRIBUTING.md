@@ -43,6 +43,7 @@ Read each of these, not just the file you changed, and fix what is no longer tru
 - `site/status.html`, `site/works-with.html`, `site/check.html` and `site/readings.html`, with the examples in `site/readings.json`
 - The drawings in `site/` (`connect`, `connecting`, `lost-sample`, `resuming` and `frame.svg`), and the text that describes each in `SPEC.md`
 - `examples/`, with the comments in the Arduino sketch
+- `guides/`, with the comments in their sketches and scripts. The tests run that code, the sketches on a pretend ESP32 in `test/arduino/`. A new guide also goes in `GUIDES` in `tools/site.mjs`
 - `schema/line.schema.json`, `registry.json` and `oet.d.mts`, with their descriptions
 - `arduino/` and `starter/`, with their READMEs, `starter/AGENTS.md` and `starter/HARDWARE.md`
 - `.github/`, for the issue forms and the pull request checklist

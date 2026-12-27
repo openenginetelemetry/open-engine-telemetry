@@ -132,7 +132,7 @@ function showLog(name, text, found, names) {
 ${facts([['Title', log.info?.title], ['Device', device && [device.make, device.model, device.firmware].filter(Boolean).join(' ')], ['Length', ends.length ? clock(Math.max(...ends) - Math.min(...ends)) : ''], ['Samples', samples.toLocaleString()], ['Started', part.clock && ends.length ? new Date(Date.parse(part.clock.utc) + Math.min(...ends) - part.clock.t).toLocaleString() : '']])}
 <div id="charts"></div>
 ${part.events.length ? `<h2>Events</h2><ul class="events">${part.events.slice(0, 200).map((e) => `<li><b>${ends.length ? clock(e.t - Math.min(...ends)) : ''}</b> ${escape(e.type)}${e.durationMs ? `, ${number(e.durationMs / 1000)} s` : ''}${e.text ? `: ${escape(e.text)}` : ''}</li>`).join('')}</ul>` : ''}
-${setup && Object.keys(setup).length ? `<details><summary>The car’s setup</summary><pre tabindex="0"><code>${json(JSON.stringify(setup, null, 2))}</code></pre></details>` : ''}`;
+${setup && Object.keys(setup).length ? `<details><summary>The car’s setup</summary><div class="block"><div>JSON${$('copy').innerHTML}</div><pre tabindex="0"><code>${json(JSON.stringify(setup, null, 2))}</code></pre></div></details>` : ''}`;
     charts(part, names, $('charts'));
   };
   $('run')?.addEventListener('change', (e) => open(Number(e.target.value)));

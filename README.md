@@ -5,7 +5,7 @@
 
 # Open Engine Telemetry
 
-An open format for the readings you tune an engine by: RPM, lambda, manifold pressure, battery, and any sensor you add. It's meant to let any logger feed any app, and any app open any log, without knowing the other's maker.
+An open format for the readings you tune an engine by: RPM, lambda, manifold pressure, battery, and any sensor you add. It works for any engine, and it's especially useful on carbureted and older ones, where there's no engine computer to ask. It's meant to let any logger feed any app, and any app open any log, without knowing the other's maker.
 
 **Version 0.3, a draft.** Anything can change until 1.0. Try it and tell us what's missing, but don't ship a product on it yet.
 
@@ -64,6 +64,7 @@ It checks a device's description or a log against the format, and gives the line
 | [`arduino/`](arduino) | A library for Arduino boards and the ESP32 |
 | [`starter/`](starter) | A logger's firmware to build on, for an ESP32. `npm run release` makes a copy of each that stands alone |
 | [`examples/`](examples) | A description, three logs, an Arduino sketch |
+| [`guides/`](guides) | How-to guides with code: ESP32, SD card, Python, CSV |
 | [`site/`](site) | The website, openenginetelemetry.org. `npm run site` builds it |
 
 ## Taking part
