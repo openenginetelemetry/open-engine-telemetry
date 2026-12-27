@@ -1,6 +1,6 @@
 # Open Engine Telemetry: the specification
 
-**Version 0.3, draft.** How a device saves and sends the readings you tune a carbureted or older engine by, so that an app can use them without knowing who made the device.
+**Version 0.3, draft.** How a device saves and sends an engine's readings, so that an app can use them without knowing who made the device. It works for any engine, and it's especially useful on carbureted and older ones, where there's no engine computer to ask.
 
 | You make | Start from |
 | --- | --- |
