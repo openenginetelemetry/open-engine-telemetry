@@ -120,7 +120,7 @@ test('a guide shows its code whole, on the page and as Markdown', () => {
     }
     assert.doesNotMatch(md.replace(/^```[^]*?^```/gm, ''), /\]\((?!https:|#)/, name);
   }
-  assert.equal(files, 4);
+  assert.equal(files, 5);
 });
 
 test('each choice on the home page opens a path, and every path has a choice', () => {

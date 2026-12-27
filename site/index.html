@@ -43,11 +43,11 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre></di
     </section>
     <section class="path" id="board" aria-label="A board">
       <div class="steps">
-        <div><h3>1. Load the Arduino example</h3><p>It’s for an Uno or Nano, and sends three readings over USB.</p><a href="examples/arduino/arduino.ino" download>Download arduino.ino</a></div>
-        <div><h3>2. Put in your sensors</h3><p>Add your tach reading, then change the other two to what you have. Use a standard name where there is one.</p><a href="readings/">Find a sensor’s name</a></div>
+        <div><h3>1. Start from a project</h3><p>The starter is ESP32 firmware for USB, Bluetooth and an SD card. Its demo needs nothing wired.</p><a href="{{repo}}/tree/main/starter">Open the starter project</a></div>
+        <div><h3>2. Put in your sensors</h3><p>Set your pins, then add what you measure. Use a standard name where there is one.</p><a href="readings/">Find a sensor’s name</a></div>
         <div><h3>3. Check what it sends</h3><p>Save the output to a file ending in .oet, then open it here to see its readings and the line of each problem.</p><a href="check/">Check a log</a></div>
       </div>
-      <p>For a phone app, you’ll want Bluetooth Low Energy: see <a href="spec/#part-3-streaming">streaming</a> and an <a href="examples/description.json">example description</a>. For an ESP32, start from <a href="guides/esp32-engine-data-logger/">this guide</a>.</p>
+      <p>Have a sketch already? Add <a href="{{repo}}/tree/main/arduino">the Arduino library</a>, for an ESP32 or an Uno. For an Uno or Nano there’s also <a href="examples/arduino/arduino.ino" download>an example that needs no library</a>. <a href="status/#code">None of this has been tried on a real board yet</a>.</p>
     </section>
     <section class="path" id="product" aria-label="A product">
       <div class="steps">
