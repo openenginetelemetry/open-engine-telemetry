@@ -108,6 +108,15 @@ test('search engines get a sitemap, and a title, description and address for eac
   assert.match(page('robots.txt'), /Sitemap: https:\/\/openenginetelemetry\.org\/sitemap\.xml/);
 });
 
+test('the video is there, with a picture, captions and its real length on the button', () => {
+  const [, href, picture, length] = page('index.html').match(/class="film" href="([^"]+)"><img src="([^"]+)"[^]*?<span>(\d:\d\d)<\/span>/);
+  assert.ok(existsSync(join(out, href)) && existsSync(join(out, picture)));
+  const film = readFileSync(join(out, href)), at = film.indexOf('mvhd') + 16, seconds = film.readUInt32BE(at + 4) / film.readUInt32BE(at);
+  assert.equal(`${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`, length);
+  const times = [...page('explainer.vtt').matchAll(/^00:(\d\d):(\d\d\.\d{3}) --> 00:(\d\d):(\d\d\.\d{3})$/gm)].map(([, a, b, c, d]) => [a * 60 + +b, c * 60 + +d]);
+  assert.ok(times.length > 20 && times.every(([from, to]) => from < to && to <= seconds));
+});
+
 test('a guide shows its code whole, on the page and as Markdown', () => {
   const plain = (html) => text(html).replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
   let files = 0;

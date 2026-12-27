@@ -6,6 +6,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 
 - A library for Arduino boards and the ESP32, in `arduino/`. It writes the text form for USB or a file, and streams over Bluetooth Low Energy from an ESP32. Not tried on a real board yet.
 - A starter project for an ESP32 logger board, in `starter/`: firmware for USB, Bluetooth and an SD card, what the board needs around the chip, and an `AGENTS.md` for coding agents. Not tried on a real board yet.
+- The home page has a short video about why a shared format helps, with captions.
 - The site points to the library and the starter, and its status page says how far each has been tested.
 - The reference code can be packed for npm as `open-engine-telemetry`, with the checker as a command. It isn't published yet.
 - "Extending the format" in the specification gathers the rules for data of your own, with an example of each kind, and `examples/extensions.oet` has them all in one log. The format is the same: the schema and reference code already worked this way. Two things they did weren't written down: where `ext` can go, and that a later setup line replaces only the `ext` domains in it.
