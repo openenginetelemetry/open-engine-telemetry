@@ -24,7 +24,7 @@ It isn't in the Arduino IDE's Library Manager yet, so copy it in:
 
 If the sketch is too big for your board, choose "Huge APP" under Tools > Partition Scheme.
 
-**Not tried on a real board or with a phone yet.** It compiles for an ESP32, and tests on a computer read what the library sends. If you run it, [tell us how it went](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
+**Not tried with a phone yet.** This sketch compiles for an ESP32. The library it uses has sent simulated readings from a real one to a Mac. If you run it, [tell us how it went](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
 
 ## Check it
 

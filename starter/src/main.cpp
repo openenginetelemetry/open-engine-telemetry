@@ -3,6 +3,7 @@
 #include <OetBle.h>
 #include <OetRun.h>
 #include <OpenEngineTelemetry.h>
+#include <esp_log.h>
 
 #include "board.h"
 #include "card.h"
@@ -30,6 +31,8 @@ void checkMarkButton(uint32_t now) {
 }
 
 void setup() {
+  // The chip's own messages go to the port that carries the log, so keep them out. platformio.ini does the same for Arduino's.
+  esp_log_level_set("*", ESP_LOG_NONE);
   // Room for the whole description, so that a computer that stops reading can't hold up the sensors.
   Serial.setTxBufferSize(4096);
   Serial.begin(115200);

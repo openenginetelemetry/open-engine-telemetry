@@ -4,8 +4,9 @@ Changes to the format and its reference code. Dates are year-month-day.
 
 ## Unreleased
 
-- A library for Arduino boards and the ESP32, in `arduino/`. It writes the text form for USB or a file, and streams over Bluetooth Low Energy from an ESP32. Not tried on a real board yet.
-- A starter project for an ESP32 logger board, in `starter/`: firmware for USB, Bluetooth and an SD card, what the board needs around the chip, and an `AGENTS.md` for coding agents. Not tried on a real board yet.
+- A library for Arduino boards and the ESP32, in `arduino/`. It writes the text form for USB or a file, and streams over Bluetooth Low Energy from an ESP32. Tried on a real ESP32 over USB, and over Bluetooth to a Mac, not yet with a phone or a card.
+- A starter project for an ESP32 logger board, in `starter/`: firmware for USB, Bluetooth and an SD card, what the board needs around the chip, and an `AGENTS.md` for coding agents. Its demo has run on a real ESP32 over USB, and over Bluetooth to a Mac, not yet with a phone or a card.
+- Two fixes to the starter from that first run: the ESP32's own error messages stay out of the log, and `tools/capture.py` starts at a whole description.
 - The home page has a short video about why a shared format helps, with captions.
 - The library and the starter have repositories of their own, copied from here, and each says where to report a problem or send a fix. The starter's docs check a log on the site or with this repository's checker, because the npm package isn't published yet.
 - The site points to the library and the starter, and its status page says how far each has been tested.
