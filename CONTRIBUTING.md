@@ -29,7 +29,8 @@ npm run check
 - The website is built from `site/`, `SPEC.md` and `registry.json`: `npm run site` writes it to `_site/`. A new channel appears there once it has an example in `site/readings.json`.
 - Any addition to the registry raises its `revision`.
 - Add a line to `CHANGELOG.md` under "Unreleased".
-- `oet.mjs` has no dependencies. Please keep it that way.
+- `oet.mjs` has no dependencies. Please keep it that way. The same goes for the Arduino library, which must also fit an Uno.
+- `npm run check` tests the Arduino library if there is a C++ compiler. GitHub compiles it and the starter for real boards.
 - Don't include a recording with a location, a serial number or anyone's name.
 
 ### What to check after a change
@@ -44,6 +45,7 @@ Read each of these, not just the file you changed, and fix what is no longer tru
 - `examples/`, with the comments in the Arduino sketch
 - `guides/`, with the comments in their sketches and scripts. The tests run that code, the sketches on a pretend ESP32 in `test/arduino/`. A new guide also goes in `GUIDES` in `tools/site.mjs`
 - `schema/line.schema.json`, `registry.json` and `oet.d.mts`, with their descriptions
+- `arduino/` and `starter/`, with their READMEs, `starter/AGENTS.md` and `starter/HARDWARE.md`
 - `.github/`, for the issue forms and the pull request checklist
 
 Examples that were there before a new rule have to follow it too. The tests check that the examples are valid. They can't tell whether the words are true, so passing tests don't replace the reading.
