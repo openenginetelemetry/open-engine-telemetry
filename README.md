@@ -23,8 +23,9 @@ That is a complete log, and also what a device prints over USB. Classic Bluetoot
 
 | You make | Start from |
 | --- | --- |
-| A logger on USB or an SD card | [`examples/arduino/arduino.ino`](examples/arduino/arduino.ino) |
-| A Bluetooth logger | [Streaming](SPEC.md#part-3-streaming), [`examples/description.json`](examples/description.json) |
+| A logger board of your own | [`starter/`](starter), ESP32 firmware for USB, Bluetooth and an SD card, with instructions for a coding agent |
+| Something on an Arduino or ESP32 | [`arduino/`](arduino), a library. [`examples/arduino/arduino.ino`](examples/arduino/arduino.ino) does without one |
+| A Bluetooth logger on another chip | [Streaming](SPEC.md#part-3-streaming), [`examples/description.json`](examples/description.json) |
 | An app or an analysis tool | [`oet.mjs`](oet.mjs), [`examples/drive.oet`](examples/drive.oet) |
 | Something the format has no name for | [Extending the format](SPEC.md#extending-the-format), [`examples/extensions.oet`](examples/extensions.oet) |
 | Support for a device that already exists | [Devices that already exist](SPEC.md#devices-that-already-exist) |
@@ -38,6 +39,8 @@ import { channel, readLog } from './oet.mjs';
 const log = readLog(readFileSync('examples/drive.oet', 'utf8'));
 const { timeMs, values } = channel(log.parts[0], 'engine.rpm');
 ```
+
+This repository is also the npm package `open-engine-telemetry`, which isn't published yet. `npm pack` makes a file you can install. Then import from `'open-engine-telemetry'`, and check a log with `npx open-engine-telemetry my-drive.oet`.
 
 ## Check your work
 
@@ -58,6 +61,8 @@ It checks a device's description or a log against the format, and gives the line
 | [`registry.json`](registry.json) | Standard channels, units, positions, events and carburetor parts |
 | [`schema/line.schema.json`](schema/line.schema.json) | JSON Schema for one line of a log |
 | [`oet.mjs`](oet.mjs), [`oet.d.mts`](oet.d.mts) | Reference code, with types |
+| [`arduino/`](arduino) | A library for Arduino boards and the ESP32 |
+| [`starter/`](starter) | A logger's firmware to build on, for an ESP32. `npm run release` makes a copy of each that stands alone |
 | [`examples/`](examples) | A description, three logs, an Arduino sketch |
 | [`site/`](site) | The website, openenginetelemetry.org. `npm run site` builds it |
 

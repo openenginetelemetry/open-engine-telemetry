@@ -1,0 +1,46 @@
+name: Boards
+
+on:
+  push:
+    branches: [main]
+    paths: &paths [arduino/**, starter/**, tools/release.mjs, .github/workflows/boards.yml]
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tools/release.mjs
+      - uses: arduino/arduino-lint-action@v2
+        with:
+          path: _release/arduino
+          compliance: strict
+          library-manager: submit
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli core install esp32:esp32@4.0.0
+      - run: arduino-cli compile --warnings all -b arduino:avr:uno --library _release/arduino _release/arduino/examples/UsbLogger
+      - run: |
+          for example in UsbLogger CardLogger BluetoothLogger; do
+            arduino-cli compile --warnings all -b esp32:esp32:esp32:PartitionScheme=huge_app --library _release/arduino "_release/arduino/examples/$example"
+          done
+
+  starter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node tools/release.mjs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install platformio
+      - run: pio run -d _release/starter -e demo -e esp32 -e esp32-s3
