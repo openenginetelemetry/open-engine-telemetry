@@ -15,6 +15,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - The home page says how a device connects.
 - The site has a page for every standard reading's name, unit, meaning, OBD-II code and an example value. Each reading has its own link, such as `readings/#engine.rpm`.
 - The site can open and check a log in the browser, and draw its readings. The file isn't sent anywhere. There's a made-up drive to try it with, `examples/made-up-drive.oet`.
+- The site is easier to get around on a phone: the menu fits one row on most phones, the specification's contents stay at the top, the search on the readings page does too, and tables stack. The specification marks the section you're in and links its example files.
 - The site has two more pages: what works with the format, and what has been tested or tried on a real device.
 - The specification says what the format is and isn't, and has a glossary and four more pictures: how everything connects, an app connecting, a lost sample and a stored drive that resumes after a dropped link. No rule changed.
 - The checker reports a mistake in a description once, not again for each sample after it.

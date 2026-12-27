@@ -1,15 +1,15 @@
-<div class="in main narrow">
+<div id="content" class="in main narrow">
   <p class="intro">Version {{version}} is a draft, so anything can change until 1.0. This is how far each part has got. “Automatic tests” means that the project’s own tests cover it.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Part</th><th>Written down</th><th>Automatic tests</th><th>Tried on a real device</th></tr></thead>
-    <tbody>
-      <tr><td><a href="../spec/#part-1-the-description">Description</a></td><td>Yes</td><td>Yes</td><td>Not yet</td></tr>
-      <tr><td><a href="../spec/#part-2-logging">Log files</a></td><td>Yes</td><td>Yes</td><td>Real drives, converted from another format</td></tr>
-      <tr><td><a href="../spec/#over-usb">USB</a></td><td>Yes</td><td>Yes</td><td>Not yet</td></tr>
-      <tr><td><a href="../spec/#part-3-streaming">Bluetooth Low Energy, live</a></td><td>Yes</td><td>Yes</td><td>Not yet</td></tr>
-      <tr><td><a href="../spec/#stored-drives">Bluetooth Low Energy, stored drives</a></td><td>Yes</td><td>In part</td><td>Not yet</td></tr>
-      <tr><td><a href="../spec/#over-classic-bluetooth-or-wi-fi">Classic Bluetooth and Wi-Fi</a></td><td>In part</td><td>No</td><td>Not yet</td></tr>
-      <tr><td><a href="../spec/#extending-the-format">Adding your own data</a></td><td>Yes</td><td>Yes</td><td>Not yet</td></tr>
+  <div class="scroll"><table class="cards" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader">Part</th><th role="columnheader">Written down</th><th role="columnheader">Automatic tests</th><th role="columnheader">Tried on a real device</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td role="cell"><a href="../spec/#part-1-the-description">Description</a></td><td role="cell" data-label="Written down">Yes</td><td role="cell" data-label="Automatic tests">Yes</td><td role="cell" data-label="Tried on a real device">Not yet</td></tr>
+      <tr role="row"><td role="cell"><a href="../spec/#part-2-logging">Log files</a></td><td role="cell" data-label="Written down">Yes</td><td role="cell" data-label="Automatic tests">Yes</td><td role="cell" data-label="Tried on a real device">Real drives, converted from another format</td></tr>
+      <tr role="row"><td role="cell"><a href="../spec/#over-usb">USB</a></td><td role="cell" data-label="Written down">Yes</td><td role="cell" data-label="Automatic tests">Yes</td><td role="cell" data-label="Tried on a real device">Not yet</td></tr>
+      <tr role="row"><td role="cell"><a href="../spec/#part-3-streaming">Bluetooth Low Energy, live</a></td><td role="cell" data-label="Written down">Yes</td><td role="cell" data-label="Automatic tests">Yes</td><td role="cell" data-label="Tried on a real device">Not yet</td></tr>
+      <tr role="row"><td role="cell"><a href="../spec/#stored-drives">Bluetooth Low Energy, stored drives</a></td><td role="cell" data-label="Written down">Yes</td><td role="cell" data-label="Automatic tests">In part</td><td role="cell" data-label="Tried on a real device">Not yet</td></tr>
+      <tr role="row"><td role="cell"><a href="../spec/#over-classic-bluetooth-or-wi-fi">Classic Bluetooth and Wi-Fi</a></td><td role="cell" data-label="Written down">In part</td><td role="cell" data-label="Automatic tests">No</td><td role="cell" data-label="Tried on a real device">Not yet</td></tr>
+      <tr role="row"><td role="cell"><a href="../spec/#extending-the-format">Adding your own data</a></td><td role="cell" data-label="Written down">Yes</td><td role="cell" data-label="Automatic tests">Yes</td><td role="cell" data-label="Tried on a real device">Not yet</td></tr>
     </tbody>
   </table></div>
   <p>If you try any of it on real hardware, <a href="{{repo}}/discussions">tell us what happened</a>, good or bad.</p>

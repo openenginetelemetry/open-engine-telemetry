@@ -39,14 +39,20 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .hero :focus-visible{outline-color:var(--hero-ink)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding-top:14px}
 .top a{display:inline-flex;align-items:center;min-height:44px}
+.top nav{display:flex;flex-wrap:wrap;gap:0 28px}
 .top .brand{margin-right:auto}
+.github{gap:8px}
+.top .github .icon{display:none}
+.skip{position:absolute;left:24px;top:-60px;z-index:3;padding:12px 18px;border-radius:0 0 6px 6px;background:var(--btn);color:var(--btn-ink);font-weight:600}
+.skip:focus{top:0}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .brand svg{height:54px;max-width:100%}
 .theme{display:inline-flex;align-items:center;justify-content:center;width:44px;margin-right:-10px;padding:0;border:0;background:none}
 .theme:hover{background:color-mix(in srgb,var(--hero-ink) 14%,transparent)}
 .theme .icon{position:absolute;width:24px;height:24px}
 .icon-moon{color:light-dark(var(--hero-ink),transparent)}
 .icon-sun{color:light-dark(transparent,var(--hero-ink))}
-.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:16px 56px;padding-block:40px 52px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:16px 56px;padding-block:40px 52px}
 .lead p{font-size:19px}
 
 /* What are you making? The address says which path shows, so each has a link of its own. With none, it's the first. */
@@ -122,14 +128,17 @@ dt{font:600 19px var(--head)}
 dd{margin:0}
 .links dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 32px}
 
-.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:16px 56px;margin-top:12px}
-.find label{display:block;margin-bottom:6px;font:600 19px var(--head)}
-.find input{width:100%;height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:var(--page);color:var(--ink);font:inherit}
-.find input::placeholder{color:var(--mute);opacity:1}
+/* Stays at the top of a long page. */
+.search{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-inline:-6px;padding:8px 6px;background:var(--page)}
+.search label{font:600 19px var(--head)}
+.search p{margin:0!important;font-size:16px}
+.search input{flex:0 1 420px;height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:var(--page);color:var(--ink);font:inherit}
+.search input::placeholder{color:var(--mute);opacity:1}
 .common{columns:3 270px;column-gap:44px;margin:22px 0 0;padding:0;list-style:none}
-.common li{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--tint-line);padding:8px 0;line-height:1.35}
+.common li{position:relative;break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;border-top:1px solid var(--tint-line);padding:8px 0;line-height:1.35}
 .common b,.reading b{color:var(--accent);font:600 17px var(--head)}
 .common code,.reading .id{grid-column:1/-1;color:var(--mute);font-size:13px}
+.common a::after{content:"";position:absolute;inset:0}
 .all{margin-top:26px}
 .button,.drop button{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid var(--btn);border-radius:6px;background:var(--btn);color:var(--btn-ink)!important;font:600 18px var(--head);text-decoration:none;cursor:pointer}
 .button:hover,.drop button:hover{text-decoration:underline;text-underline-offset:4px}
@@ -142,21 +151,26 @@ dd{margin:0}
 .main :is(p,.scroll)+p{margin-top:16px}
 .narrow>*{max-width:900px}
 .intro{max-width:68ch;margin-bottom:28px!important;font-size:19px}
+.after,.foot .fine{max-width:80ch}
 .after{margin-top:48px!important;padding-top:20px;border-top:1px solid var(--line)}
 .top [aria-current]{font-weight:600;text-decoration-thickness:3px}
 
 /* Readings */
-.main .find{margin-top:0}
-.readings{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:0 44px}
-.reading{padding:18px 0 22px;border-top:1px solid var(--line);scroll-margin-top:20px}
+.jump{display:flex;flex-wrap:wrap;gap:0 24px;margin-bottom:12px}
+.jump a{display:inline-flex;align-items:center;min-height:44px}
+.jump[hidden]{display:none}
+#list>*,.names{scroll-margin-top:60px}
+#list h2{margin-top:32px}
+.readings{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 44px}
+.reading{padding:18px 0 22px;border-top:1px solid var(--line);scroll-margin-top:76px}
 .reading:target{border-top:3px solid var(--accent);padding-top:16px}
 .reading h3{display:flex;justify-content:space-between;gap:12px}
-.reading h3 a{color:inherit;text-decoration:none}
+.reading h3 a{display:inline-flex;align-items:center;min-height:32px;color:inherit;text-decoration:none}
 .reading h3 a:hover{text-decoration:underline}
 .reading p{margin:8px 0 10px;font-size:16px;line-height:1.5}
 .reading dl div,.names dl div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:2px 0;border:0;font-size:15px}
 .reading dt{color:var(--mute);font:inherit}
-.reading [hidden],.reading[hidden],#list>[hidden]{display:none}
+.reading [hidden],.reading[hidden],.names[hidden],#list>[hidden]{display:none}
 .names>p{margin-bottom:12px}
 .names dl{columns:2 340px;column-gap:44px}
 .names dl div{grid-template-columns:190px minmax(0,1fr);break-inside:avoid;padding:7px 0;border-top:1px solid var(--line)}
@@ -182,14 +196,14 @@ dd{margin:0}
 .run,.scrub{display:flex;align-items:center;gap:12px;margin:20px 0;font:600 17px var(--head)}
 .run select{min-height:44px;max-width:100%;padding:0 12px;border:2px solid var(--ink);border-radius:6px;background:var(--page);color:var(--ink);font:inherit}
 .scrub{position:sticky;top:0;z-index:1;padding-block:6px;background:var(--page)}
-.scrub input{flex:1;height:32px;accent-color:var(--accent)}
+.scrub input{flex:1;height:44px;margin:0;accent-color:var(--accent)}
 .scrub output{min-width:62px;text-align:right;font:600 16px var(--mono)}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:20px 40px}
 .chart{margin:0}
 .chart figcaption{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;font-size:15px;color:var(--mute)}
 .chart strong{color:var(--ink);font:600 18px var(--head)}
 .chart output{margin-left:auto;color:var(--ink);font:600 16px var(--mono);white-space:nowrap}
-.plot{position:relative;border-block:1px solid var(--line);cursor:crosshair}
+.plot{position:relative;touch-action:pan-y;border-block:1px solid var(--line);cursor:crosshair}
 .plot svg{display:block;width:100%;height:96px}
 .plot path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .plot i{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);pointer-events:none}
@@ -211,7 +225,10 @@ details pre{margin:0;padding:16px 20px;overflow-x:auto;border:1px solid var(--li
 
 /* The specification */
 .doc{display:grid;grid-template-columns:240px minmax(0,780px);gap:32px 64px;padding-block:44px 72px}
-.toc{align-self:start;position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:20px 4px 20px 0;display:flex;flex-direction:column}
+.toc{align-self:start;position:sticky;top:0}
+.toc>div{max-height:100vh;overflow-y:auto;padding:20px 4px 20px 0;display:flex;flex-direction:column}
+.toc button{display:none}
+.toc [aria-current]{color:var(--accent)!important;font-weight:600}
 .toc a{flex:none;display:flex;align-items:center;min-height:36px;padding:4px 0;border-top:1px solid var(--line);text-decoration:none;line-height:1.25}
 .toc .sub{min-height:28px;padding-left:14px;border:0;color:var(--mute);font-size:15px}
 .toc a:hover{text-decoration:underline}
@@ -244,16 +261,31 @@ td code{overflow-wrap:break-word}
 }
 @media(max-width:900px){
 .doc{grid-template-columns:minmax(0,1fr)}
-.toc{position:static;max-height:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 20px}
-.toc a{min-height:44px}
-.toc .sub{display:none}
+.toc{z-index:2;margin-inline:-24px;background:var(--page);border-bottom:1px solid var(--line)}
+.toc button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 24px;border:0;background:none;color:var(--ink);text-align:left}
+.toc button::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 auto;border:solid;border-width:0 2px 2px 0;rotate:45deg}
+.toc.open button::after{margin-top:5px;rotate:225deg}
+.toc span{overflow:hidden;color:var(--mute);font:400 15px Archivo,Arial,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.toc>div{max-height:none;padding:0 24px 12px}
+.toc a,.toc .sub{min-height:44px}
+.doc{padding-top:0}
+html:has(.toc){scroll-padding-top:68px}
 .say{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:960px){
+.top .brand{flex:1 1 180px}
+.top nav{order:1;flex:1 0 100%}
+.top .github{justify-content:center;width:44px}
+.top .github .icon{display:block;width:24px;height:24px}
+.github span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(max-width:700px){
 .band{padding-block:48px}
-.top .brand{flex:1 0 calc(100% - 72px);order:-2}
-.theme{order:-1}
-.lead,.find{grid-template-columns:minmax(0,1fr)}
+.top{column-gap:4px}
+.top nav{justify-content:space-between;gap:0 8px;font-size:clamp(14px,3.9vw,16px)}
+.search label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.search input{flex:1 1 200px}
+.lead{grid-template-columns:minmax(0,1fr)}
 .lead{padding-block:28px 36px}
 .choose{gap:8px}
 .choose a{align-items:center;min-height:56px;padding:6px}
@@ -279,6 +311,21 @@ td code{overflow-wrap:break-word}
 .names dl div{grid-template-columns:150px minmax(0,1fr)}
 article h2{font-size:32px}
 table{font-size:15px}
+/* Tables of a few words a cell: each row is a block, and each cell says its column. */
+.cards,.cards tbody,.cards tr,.cards td{display:block}
+.cards{font-size:16px}
+.cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cards tr{padding:14px 0;border-top:1px solid var(--line)}
+.cards td{padding:3px 0;border:0}
+.cards td:first-child{font-weight:600}
+.cards [data-label]{display:grid;grid-template-columns:154px minmax(0,1fr);gap:12px}
+.cards [data-label]::before{content:attr(data-label);color:var(--mute);font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){.face{transition:none}}
+/* On a small screen the contents open from a bar at the top. */
+@media(max-width:900px) and (scripting:enabled){
+.toc>div{display:none;position:absolute;inset:100% 0 auto;max-height:min(70vh,560px);overscroll-behavior:contain;background:var(--page);border-bottom:1px solid var(--line);box-shadow:0 12px 20px #0003}
+.toc.open>div{display:flex}
+}
+@media(max-width:900px) and (scripting:none){.toc{position:static}}
 @media(scripting:none){.flow{display:block}.flow>*+*{padding:0;border:0}}

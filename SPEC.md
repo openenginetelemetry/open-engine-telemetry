@@ -4,10 +4,10 @@
 
 | You make | Start from |
 | --- | --- |
-| A logger on USB or an SD card | `examples/arduino/arduino.ino` |
-| A Bluetooth logger | [Streaming](#part-3-streaming), `examples/description.json` |
-| An app or an analysis tool | `oet.mjs`, both formats with no dependencies; `examples/drive.oet` |
-| Something the format has no name for | [Extending the format](#extending-the-format), `examples/extensions.oet` |
+| A logger on USB or an SD card | [`examples/arduino/arduino.ino`](examples/arduino/arduino.ino) |
+| A Bluetooth logger | [Streaming](#part-3-streaming), [`examples/description.json`](examples/description.json) |
+| An app or an analysis tool | [`oet.mjs`](oet.mjs), both formats with no dependencies; [`examples/drive.oet`](examples/drive.oet) |
+| Something the format has no name for | [Extending the format](#extending-the-format), [`examples/extensions.oet`](examples/extensions.oet) |
 | Support for a device that already exists | [Devices that already exist](#devices-that-already-exist) |
 
 ![Sensors, such as a tach, an air-fuel sensor or any other, feed a logger. The logger says what it measures, then sends numbers. They go three ways: to a file ending in .oet, to keep; over USB, to a computer; or over Bluetooth, to a phone. Any app can use them, for gauges, charts and tuning tools.](site/connect.svg)
