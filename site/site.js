@@ -85,15 +85,15 @@ ${svg('<path class="move" d="M97.4 118L98.8 30L100 24L101.2 30L102.6 118Z" fill=
   { // Sixties: a sweep from a pivot low on the face
     draw(d) {
       const s = scale(d, 158, 100, 108, 97, 102, 84);
-      return `${svg(`<rect x="6" y="32" width="192" height="142" rx="16" fill="var(--panel)"/><rect x="4" y="28" width="192" height="142" rx="16" fill="var(--rim)"/><path d="M4 120V154A16 16 0 0 0 20 170H180A16 16 0 0 0 196 154V120Z" fill="var(--rim-low)"/><rect x="11" y="35" width="178" height="128" rx="10" fill="var(--sweep)"/>${s.marks('var(--sweep-ink)')}`)}
-<div style="color:var(--sweep-ink)">${s.text}${label(100, 120, 7, d.times ?? '')}</div>
-${svg('<path class="move" d="M98 158L99.2 62L100 56L100.8 62L102 158Z" fill="var(--sweep-needle)"/><path d="M11 136H189V153A10 10 0 0 1 179 163H21A10 10 0 0 1 11 153Z" fill="var(--rim)"/>')}
+      return `${svg(`<rect x="6" y="32" width="192" height="142" rx="16" fill="var(--panel)"/><rect x="4" y="28" width="192" height="142" rx="16" fill="var(--rim)"/><path d="M4 120V154A16 16 0 0 0 20 170H180A16 16 0 0 0 196 154V120Z" fill="var(--rim-low)"/><rect x="11" y="35" width="178" height="128" rx="10" fill="var(--dial)"/>${s.marks('var(--dial-ink)')}`)}
+<div style="color:var(--dial-ink)">${s.text}${label(100, 120, 7, d.times ?? '')}</div>
+${svg('<path class="move" d="M98 158L99.2 62L100 56L100.8 62L102 158Z" fill="var(--needle)"/><path d="M11 136H189V153A10 10 0 0 1 179 163H21A10 10 0 0 1 11 153Z" fill="var(--rim)"/>')}
 <div style="color:#17181a">${value(149.2, 12)}</div>`;
     },
     move: (el, k) => turn(el.querySelector('.move'), 100 * (k - 0.5), 158),
   },
   { // Modern: a ring that fills
-    draw: (d) => `${svg(`<circle cx="102" cy="104" r="95" fill="var(--panel)"/><circle cx="100" cy="100" r="96" fill="var(--glass)"/><path d="${ARC}" stroke="var(--unlit)" stroke-width="14"/><path class="fill" d="${ARC}" stroke="var(--lit)" stroke-width="14"/><path class="move" d="M100 8V32" stroke="#ff6a4d" stroke-width="5"/>`)}
+    draw: (d) => `${svg(`<circle cx="102" cy="104" r="95" fill="var(--panel)"/><circle cx="100" cy="100" r="96" fill="var(--glass)"/><path d="${ARC}" stroke="var(--unlit)" stroke-width="14"/><path class="fill" d="${ARC}" stroke="var(--lit)" stroke-width="14"/><path class="move" d="M100 8V32" stroke="#fff" stroke-width="5"/>`)}
 <div style="color:#fff">${value(100, 24)}${label(58, 174, 8.4, d.min)}${label(d.times ? 132 : 142, 174, 8.4, d.times ? d.max * 100 : d.max)}</div>`,
     move(el, k) {
       el.querySelector('.fill').setAttribute('stroke-dasharray', `${(k * ARC_LENGTH).toFixed(1)} 600`);
