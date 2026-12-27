@@ -5,7 +5,7 @@
 
 # Open Engine Telemetry
 
-An open format for the readings you tune an engine by: RPM, lambda, manifold pressure, battery, and any sensor you add. It's meant to let any logger feed any app, and any app open any log, without knowing the other's maker.
+An open format for the readings you tune an engine by: RPM, lambda, manifold pressure, battery, and any sensor you add. It works for any engine, and it's especially useful on carbureted and older ones, where there's no engine computer to ask. It's meant to let any logger feed any app, and any app open any log, without knowing the other's maker.
 
 **Version 0.3, a draft.** Anything can change until 1.0. Try it and tell us what's missing, but don't ship a product on it yet.
 
