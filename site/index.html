@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Open Engine Telemetry</title>
-<meta name="description" content="A draft open format for engine data, meant to let any logger feed any app and any app open any log.">
+<title>Open Engine Telemetry: an open format for engine data loggers</title>
+<meta name="description" content="An open format for logging and streaming engine data, such as RPM, air-fuel ratio and vacuum, so any logger can work with any app. With code for ESP32, Arduino and Python.">
 <link rel="canonical" href="https://openenginetelemetry.org/">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Open Engine Telemetry">
-<meta property="og:description" content="A draft open format for engine data, meant to let any logger feed any app and any app open any log.">
+<meta property="og:description" content="An open format for logging and streaming engine data, such as RPM, air-fuel ratio and vacuum, so any logger can work with any app. With code for ESP32, Arduino and Python.">
 <meta property="og:url" content="https://openenginetelemetry.org/">
-{{preview}}
+{{preview}}{{data}}
 {{fonts}}
 <script src="theme.js"></script>
 <link rel="stylesheet" href="site.css">
@@ -47,7 +47,7 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre></di
         <div><h3>2. Put in your sensors</h3><p>Add your tach reading, then change the other two to what you have. Use a standard name where there is one.</p><a href="readings/">Find a sensor’s name</a></div>
         <div><h3>3. Check what it sends</h3><p>Save the output to a file ending in .oet, then open it here to see its readings and the line of each problem.</p><a href="check/">Check a log</a></div>
       </div>
-      <p>For a phone app, you’ll want Bluetooth Low Energy: see <a href="spec/#part-3-streaming">streaming</a> and an <a href="examples/description.json">example description</a>.</p>
+      <p>For a phone app, you’ll want Bluetooth Low Energy: see <a href="spec/#part-3-streaming">streaming</a> and an <a href="examples/description.json">example description</a>. For an ESP32, start from <a href="guides/esp32-engine-data-logger/">this guide</a>.</p>
     </section>
     <section class="path" id="product" aria-label="A product">
       <div class="steps">
@@ -57,6 +57,10 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre></di
       </div>
       <p>If your product already has its own format, it can stay as it is. <a href="spec/#devices-that-already-exist">An app can convert its readings</a>.</p>
     </section>
+  </div>
+  <div class="agent">
+    <div><h2>Building with an AI agent?</h2><p>Paste this into your request. <a href="guides/coding-agents/">More about agents</a></p></div>
+    <div class="block"><div>Text{{copy}}</div><pre tabindex="0"><code class="text">Log and stream the engine data in Open Engine Telemetry format. Read https://openenginetelemetry.org/llms.txt first.</code></pre></div>
   </div>
   <div class="flow">
     <div class="live"><h2>What the sensors send</h2>
@@ -117,6 +121,11 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre></di
     <div><dt>Bluetooth Low Energy</dt><dd>For phones. Packets are small, and numbered so an app can tell when one is lost.</dd></div>
     <div><dt>Classic Bluetooth and Wi-Fi</dt><dd>The same lines as USB. Nobody has tried either on a real device yet, and iPhone apps generally can’t use classic Bluetooth.</dd></div>
   </dl>
+</div></div>
+
+<div class="band"><div class="in">
+  <h2>Guides with code</h2>
+  {{guides}}
 </div></div>
 
 <div class="band"><div class="in say">
