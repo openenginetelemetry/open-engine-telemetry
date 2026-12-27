@@ -47,7 +47,7 @@ Each start makes a new file on the card, `drive-0001.oet` and so on. Press the B
 
 ## What has been tried
 
-The tests compile it for an ESP32 and an ESP32-S3. The demo has also run on a simulated ESP32, without Bluetooth or a card, and what it sent over USB passed the format's checker. **It hasn't been tried on a real board, over Bluetooth, with a card or in a car yet.** If you do, [tell us what happened](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
+The tests compile it for an ESP32 and an ESP32-S3. The demo has also run on a real ESP32 with nothing wired, and what it sent over USB passed the format's checker. **It hasn't been tried over Bluetooth, with a card, with real sensors or in a car yet.** If you do, [tell us what happened](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
 
 ## Taking part
 

@@ -83,7 +83,7 @@ const OetCalculated kCalculated[] = {OetCalculated("mixture.lambda", "lambda", "
 
 ## What has been tried
 
-The tests run the library on a computer and read what it sends with the format's reference code. The USB example compiles for an Uno, and all three for an ESP32. **It hasn't been tried on a real board or with a phone yet.** If you do, [tell us what happened](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
+The tests run the library on a computer and read what it sends with the format's reference code. The USB example compiles for an Uno, and all three for an ESP32. On a real ESP32 it has sent readings over USB, in the starter project's demo. **It hasn't been tried on a real Uno, with a card or with a phone yet.** If you do, [tell us what happened](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
 
 ## Taking part
 

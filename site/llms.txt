@@ -28,7 +28,7 @@ Read the specification before writing a logger, an app or a converter. These are
 - [Logger starter]({{repo}}/tree/main/starter): PlatformIO firmware for an ESP32 logger board, over USB, Bluetooth and to an SD card, with an `AGENTS.md` and what the board needs in `HARDWARE.md`. Start here for a new logger
 - [Arduino example](https://openenginetelemetry.org/examples/arduino/arduino.ino): a logger over USB, with one channel of its maker's own, without the library
 
-The library and the starter compile and pass tests on a computer, but haven't run on a real board yet. Nothing is on npm yet either: download `oet.mjs`.
+The library and the starter pass tests on a computer, and the starter's demo has run on a real ESP32 over USB. Bluetooth, SD cards and real sensors haven't been tried yet. Nothing is on npm yet either: download `oet.mjs`.
 
 ## Guides
 
