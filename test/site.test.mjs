@@ -16,7 +16,7 @@ const page = (path) => readFileSync(join(out, path), 'utf8');
 const text = (html) => html.replace(/<[^>]+>/g, '');
 
 test('the readings page has every standard channel, each with an example and an address of its own', () => {
-  const rows = [...page('readings/index.html').matchAll(/<article class="reading" id="([^"]+)".*?<dt>Example<\/dt><dd><code>(.*?)<\/code>/g)];
+  const rows = [...page('readings/index.html').matchAll(/<article class="reading" id="([^"]+)".*?<dt>Example<\/dt><dd><code class="json">(.*?)<\/code>/g)].map((m) => [m[0], m[1], text(m[2])]);
   assert.deepEqual(rows.map((m) => m[1]).sort(), registry.channels.map((c) => c.id).sort());
   for (const [, id, value] of rows) assert.ok(Number.isFinite(Number(value)), id);
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(new URL('../site/readings.json', import.meta.url), 'utf8'))).sort(), registry.channels.map((c) => c.id).sort());
@@ -83,6 +83,14 @@ test("the home page's JavaScript is colored, and its text never changes", () => 
   const built = page('index.html').match(/<code class="js">([\s\S]*?)<\/code>/)[1];
   assert.equal(text(built), source);
   for (const kind of ['word', 'key', 'str', 'num', 'note']) assert.ok(built.includes(`class="j-${kind}"`), kind);
+});
+
+test('every block of code has a copy button and colors', () => {
+  for (const path of ['index.html', 'spec/index.html', 'check/index.html']) {
+    const blocks = page(path).split('<div class="block').slice(1).map((s) => s.slice(0, s.search(/<\/(pre|ol)>/)));
+    assert.ok(blocks.length, path);
+    for (const block of blocks) assert.match(block, /class="copy [^]*class="j-/, path);
+  }
 });
 
 test('each choice on the home page opens a path, and every path has a choice', () => {

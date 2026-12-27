@@ -35,10 +35,10 @@
         <div><h3>2. Read it</h3><p>One JavaScript file does it, with nothing to install. In another language, read each line as JSON.</p><a href="oet.mjs" download>Download oet.mjs</a></div>
         <div><h3>3. Add live readings</h3><p>Over Bluetooth, your app asks the device what it measures, then listens.</p><a href="spec/#part-3-streaming">How streaming works</a></div>
       </div>
-      <pre tabindex="0"><code class="js">import { readLog, channel } from './oet.mjs';
+      <div class="block"><div>JavaScript{{copy}}</div><pre tabindex="0"><code class="js">import { readLog, channel } from './oet.mjs';
 
 const log = readLog(text); // the text of drive.oet
-const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre>
+const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre></div>
       <p>Before you release it, go through the five <a href="spec/#rules-for-readers">rules for readers</a>.</p>
     </section>
     <section class="path" id="board" aria-label="A board">
@@ -97,6 +97,7 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre>
     <p>An app reads this list, so it doesn’t have to be written for one particular device.</p>
     <p>A missing reading is <code class="json">null</code>, never zero.</p>
   </div>
+  <div class="block"><div>JSON{{copy}}</div>
   <ol class="code" id="description">
     <li><span></span><code class="json">{ "oet": "{{version}}", "run": 41,</code></li>
     <li><span class="n">1</span><code class="json" style="--i:2">"streams": [ { "id": 1, "everyMs": 200,</code></li>
@@ -105,7 +106,7 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre>
     <li><span class="n">4</span><code class="json" style="--i:6">{ "id": "intake.map", "unit": "kPa" },</code></li>
     <li><span class="n">5</span><code class="json" style="--i:6">{ "id": "mixture.lambda", "unit": "lambda" }</code></li>
     <li><span></span><code class="json">] } ] }</code></li>
-  </ol>
+  </ol></div>
 </div></div>
 
 <div class="band tint"><div class="in links">
@@ -143,5 +144,6 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre>
 </main>
 {{footer}}
 <script type="module" src="site.js"></script>
+<script type="module" src="copy.js"></script>
 </body>
 </html>

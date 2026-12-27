@@ -8,6 +8,12 @@
   </div>
   <p class="unseen" id="said" role="status"></p>
   <div id="result"></div>
-  <p class="after">The same checks run <a href="{{repo}}#check-your-work">on the command line</a>. To try the page with your own logger, save what it prints over USB to a file ending in .oet.</p>
+  <h2>On the command line</h2>
+  <p>The same checks run in a copy of <a href="{{repo}}">the project’s files</a>, with Node 22 or later.</p>
+  <div class="block sh"><div>Terminal{{copy}}</div><pre tabindex="0"><code class="sh">npm ci
+node tools/check.mjs my-device.json my-drive.oet</code></pre></div>
+  <p class="after">To try the page with your own logger, save what it prints over USB to a file ending in .oet.</p>
+  <template id="copy">{{copy}}</template>
 </div>
 <script type="module" src="../check.js"></script>
+<script type="module" src="../copy.js"></script>
