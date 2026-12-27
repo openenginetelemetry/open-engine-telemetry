@@ -71,6 +71,10 @@ const OetCalculated kCalculated[] = {OetCalculated("mixture.lambda", "lambda", "
 
 `OetWriter` also writes `event(now, "mark")`, `clock(now, "2026-12-22T01:00:00Z")`, and any other line you have as JSON with `line()`.
 
+## See it live
+
+The starter project has [`logger.py`](https://github.com/openenginetelemetry/open-engine-telemetry-starter/blob/main/tools/logger.py), which shows what your board sends as live gauges in a terminal, over USB or Bluetooth, and can save it as a log. It runs on Mac, Windows, Linux and WSL. There's [a picture](https://github.com/openenginetelemetry/open-engine-telemetry-starter#logger-starter) on the starter's page.
+
 ## Good to know
 
 - **No reading is `NAN`, never 0.** Infinity, and anything beyond ±4,294,967,040, is written as no reading too.

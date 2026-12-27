@@ -4,6 +4,10 @@ Firmware for an engine data logger on an ESP32, to build your own board and sens
 
 What it sends is [Open Engine Telemetry](https://openenginetelemetry.org), an open format, so you don't have to design one or write an app for it. The format is version 0.3, a draft that can still change.
 
+![A terminal showing the starter's demo over Bluetooth: engine speed, wideband output, battery and lambda, each with its value now, a bar, its lowest and highest, and a small graph of the last few seconds.](tools/logger.png)
+
+*Its live view, `tools/logger.py`, runs on Mac, Windows, Linux and WSL. These are the demo's made-up readings.*
+
 ## Try it with nothing wired
 
 You need [PlatformIO](https://platformio.org/install) and any ESP32 dev board. The demo makes its readings up, and says so.
@@ -22,7 +26,7 @@ You'll see a line that says what it measures, then a line for each sample:
 [1,711,1911,3.006]
 ```
 
-That text is already a log. `tools/logger.py` shows it as live gauges and can save it. It needs Python 3.9 or later, and gets the rest itself the first time. Close the monitor first, because only one program can use the port.
+That text is already a log. `tools/logger.py` shows it as live gauges, over USB or Bluetooth, and can save it. The same tool works on Mac, Windows, Linux and WSL. It needs Python 3.9 or later, and gets the rest itself the first time. Close the monitor first, because only one program can use the port.
 
 ```bash
 python3 tools/logger.py usb --seconds 10 --save check.oet
