@@ -10,6 +10,8 @@
 | Something the format has no name for | [Extending the format](#extending-the-format), `examples/extensions.oet` |
 | Support for a device that already exists | [Devices that already exist](#devices-that-already-exist) |
 
+![Sensors, such as a tach, an air-fuel sensor or any other, feed a logger. The logger says what it measures, then sends numbers. They go three ways: to a file ending in .oet, to keep; over USB, to a computer; or over Bluetooth, to a phone. Any app can use them, for gauges, charts and tuning tools.](site/connect.svg)
+
 A device first sends [a description](#part-1-the-description) of what it measures, then the numbers. There are two formats for the numbers, and both use the same description:
 
 | | Streaming | Logging |
@@ -22,7 +24,17 @@ A device first sends [a description](#part-1-the-description) of what it measure
 
 **You can support just one.** A device or app conforms to streaming, to logging, or to both, and should say which. Both need [the description](#part-1-the-description); neither needs the other.
 
-The formats carry readings and the car's setup. They don't carry tuning advice, and can't control an engine or change a device's settings. "Must" marks what a conforming device or app has to do.
+"Must" marks what a conforming device or app has to do. The [glossary](#glossary) explains the words used here.
+
+## What it is, and what it isn't
+
+**It is** a way to write down an engine's readings and the car's setup, so that devices and apps from different makers can share them.
+
+**It isn't:**
+
+- an app, a logger or a cloud service. It is the format between them
+- tuning advice. It carries what was measured, not what to do about it
+- a way to control an engine or change a device's settings
 
 ## Part 1: The description
 
@@ -254,6 +266,8 @@ Streaming sends live readings over Bluetooth Low Energy, which iPhone apps, Andr
 
 An app asks for the description on [Control](#control), then subscribes to Live. Samples then arrive in [frames](#frames).
 
+![The app asks the device: What do you measure? The device answers with the description, in chunks. The app asks: Send me live readings. The device sends sample 1, sample 2, sample 3, and so on.](site/connecting.svg)
+
 ### Frames
 
 A frame is one notification: 8 bytes, then the stream's channels in order with nothing between them. For Bluetooth, the description also has a `layout` number, and says how each channel is packed:
@@ -282,6 +296,8 @@ The sample `[1,61000,820,2.5]` as a frame of 12 bytes, with both channels `u16` 
 - **One number in each type means no reading:** the largest for `u8`, `u16` and `u32`, the smallest for `i8`, `i16` and `i32`, and NaN for `f32`.
 - **A stream with a number type you don't know can't be unpacked.** Leave that stream out and read the others.
 - **A gap in the sequence is lost samples.** An app logs what arrived.
+
+![The device sends samples 41, 42, 43 and 44, but sample 43 never arrives. The app gets 42, then 44, so it knows one is missing.](site/lost-sample.svg)
 
 ### Sending frames
 
@@ -324,6 +340,8 @@ An app writes commands to Control, and the device answers there. A command is 9 
 **A stored drive is played back as a stream:** the same frames, on Playback, as fast as the link takes them. How a device stores a drive is its own business, and none of it has to be published or fixed forever.
 
 If the link drops, play again from the earliest of your streams' last times, and drop the samples you already have in each stream.
+
+![The app asks: What did drive 7 measure? The device sends its description. The app asks: Play it from the start. The device sends the samples up to 61,000 ms. The link drops, then the app reconnects. It asks what drive 7 measured and gets its description again, then asks: Play it from 61,000 ms. The device sends the rest of the samples, then: Done.](site/resuming.svg)
 
 ### Pairing
 
@@ -473,3 +491,19 @@ Not in 0.3: changing a device's settings, deleting its stored drives, and crank-
 Good formats already exist for live data and for logs. We didn't find one that covers live readings, saved recordings and a carburetor's setup together, that a small microcontroller can write, and that anyone can extend without asking.
 
 It doesn't have to replace what you use. A device or app can support this beside another format, and an app can [convert](#devices-that-already-exist) what an existing device sends.
+
+## Glossary
+
+| Word | Means |
+| --- | --- |
+| Channel | One thing measured, such as engine speed |
+| Description | What a device says about itself first: its channels and their units |
+| Frame | One Bluetooth message, with one or more samples packed in it |
+| Lambda | Air-fuel ratio divided by the ratio that burns all the fuel with all the air. 1 is exactly that, below 1 is rich, above 1 is lean |
+| Layout | A number that changes when a Bluetooth device's description does |
+| Log | A file of readings, usually one drive |
+| Registry | The list of standard names and units, `registry.json` |
+| Run | One start of a device, from power on to power off |
+| Sample | One reading of every channel in a stream, at one time |
+| Setup | What the car was: its engine, fuel, jets and warning limits |
+| Stream | Channels that are read together, at the same pace |

@@ -1,0 +1,34 @@
+<svg class="frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288">
+<style>
+:root{color-scheme:light dark}
+.frame{--in:light-dark(#fff,#2d2d2c);--edge:light-dark(#75736e,#85837e);--text:light-dark(#1b1b1a,#f3f2ef);--quiet:light-dark(#595854,#b8b6b1);--on:light-dark(#fdeadd,#4a2a14);--on-edge:light-dark(#b04300,#ff9147)}
+.frame text{font:14px Archivo,Arial,sans-serif;fill:var(--text);text-anchor:middle}
+.frame .name{font-weight:600}
+.frame .byte{font:600 19px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.frame .at{fill:var(--quiet);text-anchor:start}
+.frame rect{fill:var(--in);stroke:var(--edge);stroke-width:1.5}
+.frame .on{fill:var(--on);stroke:var(--on-edge)}
+.frame .way{fill:none;stroke:var(--edge);stroke-width:1.5}
+.frame .send{fill:none;stroke:var(--on-edge);stroke-width:2}
+.frame .tip{fill:var(--edge)}.frame .send-tip{fill:var(--on-edge)}
+.frame .lost{stroke-dasharray:4 5}
+.frame .note{fill:var(--quiet)}
+</style>
+<path class="way" d="M62 32V286M338 32V286"/>
+<rect x="2" y="2" width="120" height="30" rx="5"/>
+<text class="name" x="62" y="22">App</text>
+<rect x="278" y="2" width="120" height="30" rx="5"/>
+<text class="name" x="338" y="22">Device</text>
+<text x="200" y="52">What do you measure?</text>
+<path class="way" d="M62 63H330"/><path class="tip" d="M330 58l8 5l-8 5z"/>
+<text x="200" y="92">The description, in chunks</text>
+<path class="send" d="M338 103H70"/><path class="send-tip" d="M70 98l-8 5l8 5z"/>
+<text x="200" y="132">Send me live readings</text>
+<path class="way" d="M62 143H330"/><path class="tip" d="M330 138l8 5l-8 5z"/>
+<text x="200" y="172">Sample 1</text>
+<path class="send" d="M338 183H70"/><path class="send-tip" d="M70 178l-8 5l8 5z"/>
+<text x="200" y="212">Sample 2</text>
+<path class="send" d="M338 223H70"/><path class="send-tip" d="M70 218l-8 5l8 5z"/>
+<text x="200" y="252">Sample 3, and so on</text>
+<path class="send" d="M338 263H70"/><path class="send-tip" d="M70 258l-8 5l8 5z"/>
+</svg>

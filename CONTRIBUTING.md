@@ -26,7 +26,7 @@ npm run check
 
 - Keep the spec, `schema/line.schema.json`, `oet.mjs` and its types in `oet.d.mts` in step, with a test for new behaviour.
 - After a change to the format or a technical detail, [check everything that describes it](#what-to-check-after-a-change).
-- The website is built from `site/`, `SPEC.md` and `registry.json`: `npm run site` writes it to `_site/`. A new channel appears there by itself.
+- The website is built from `site/`, `SPEC.md` and `registry.json`: `npm run site` writes it to `_site/`. A new channel appears there once it has an example in `site/readings.json`.
 - Any addition to the registry raises its `revision`.
 - Add a line to `CHANGELOG.md` under "Unreleased".
 - `oet.mjs` has no dependencies. Please keep it that way.
@@ -39,7 +39,8 @@ Read each of these, not just the file you changed, and fix what is no longer tru
 - `SPEC.md`, including its tables, examples and links between sections
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and `brand/README.md`
 - `site/index.html`, `site/footer.html` and `site/llms.txt`
-- `site/frame.svg`, and the text that describes it in `SPEC.md`
+- `site/status.html`, `site/works-with.html`, `site/check.html` and `site/readings.html`, with the examples in `site/readings.json`
+- The drawings in `site/` (`connect`, `connecting`, `lost-sample`, `resuming` and `frame.svg`), and the text that describes each in `SPEC.md`
 - `examples/`, with the comments in the Arduino sketch
 - `schema/line.schema.json`, `registry.json` and `oet.d.mts`, with their descriptions
 - `.github/`, for the issue forms and the pull request checklist

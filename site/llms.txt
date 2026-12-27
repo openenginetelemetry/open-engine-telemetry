@@ -23,8 +23,12 @@ Read the specification before writing a logger, an app or a converter. These are
 - [Example description](https://openenginetelemetry.org/examples/description.json): a device with two streams, packed for Bluetooth
 - [Example log](https://openenginetelemetry.org/examples/drive.oet): a short drive, with the car's setup
 - [Example of extensions](https://openenginetelemetry.org/examples/extensions.oet): a log with a maker's own channels, unit, position, part, event, line and `ext`
+- [Made-up drive](https://openenginetelemetry.org/examples/made-up-drive.oet): a minute of simulated readings in two streams, with events and a sensor that drops out
 - [Arduino example](https://openenginetelemetry.org/examples/arduino/arduino.ino): a logger over USB, with one channel of its maker's own
 
 ## Optional
 
+- [Status](https://openenginetelemetry.org/status/): what has been tested, and tried on a real device
+- [Works with](https://openenginetelemetry.org/works-with/): devices and apps that use the format
+- [Check a log](https://openenginetelemetry.org/check/): for a person, in a browser. An agent should run the checker in the repository
 - [Source repository]({{repo}}): the checker, the tests and how to propose a change

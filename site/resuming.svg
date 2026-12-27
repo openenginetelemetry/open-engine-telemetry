@@ -1,0 +1,41 @@
+<svg class="frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 450">
+<style>
+:root{color-scheme:light dark}
+.frame{--in:light-dark(#fff,#2d2d2c);--edge:light-dark(#75736e,#85837e);--text:light-dark(#1b1b1a,#f3f2ef);--quiet:light-dark(#595854,#b8b6b1);--on:light-dark(#fdeadd,#4a2a14);--on-edge:light-dark(#b04300,#ff9147)}
+.frame text{font:14px Archivo,Arial,sans-serif;fill:var(--text);text-anchor:middle}
+.frame .name{font-weight:600}
+.frame .byte{font:600 19px "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.frame .at{fill:var(--quiet);text-anchor:start}
+.frame rect{fill:var(--in);stroke:var(--edge);stroke-width:1.5}
+.frame .on{fill:var(--on);stroke:var(--on-edge)}
+.frame .way{fill:none;stroke:var(--edge);stroke-width:1.5}
+.frame .send{fill:none;stroke:var(--on-edge);stroke-width:2}
+.frame .tip{fill:var(--edge)}.frame .send-tip{fill:var(--on-edge)}
+.frame .lost{stroke-dasharray:4 5}
+.frame .note{fill:var(--quiet)}
+</style>
+<path class="way" d="M62 32V448M338 32V448"/>
+<rect x="2" y="2" width="120" height="30" rx="5"/>
+<text class="name" x="62" y="22">App</text>
+<rect x="278" y="2" width="120" height="30" rx="5"/>
+<text class="name" x="338" y="22">Device</text>
+<text x="200" y="52">What did drive 7 measure?</text>
+<path class="way" d="M62 63H330"/><path class="tip" d="M330 58l8 5l-8 5z"/>
+<text x="200" y="92">Its description</text>
+<path class="send" d="M338 103H70"/><path class="send-tip" d="M70 98l-8 5l8 5z"/>
+<text x="200" y="132">Play it from the start</text>
+<path class="way" d="M62 143H330"/><path class="tip" d="M330 138l8 5l-8 5z"/>
+<text x="200" y="172">Samples up to 61,000 ms</text>
+<path class="send" d="M338 183H70"/><path class="send-tip" d="M70 178l-8 5l8 5z"/>
+<rect x="2" y="198" width="396" height="32" rx="5"/><text class="note" x="200" y="219">The link drops, then the app reconnects</text>
+<text x="200" y="254">What did drive 7 measure?</text>
+<path class="way" d="M62 265H330"/><path class="tip" d="M330 260l8 5l-8 5z"/>
+<text x="200" y="294">Its description</text>
+<path class="send" d="M338 305H70"/><path class="send-tip" d="M70 300l-8 5l8 5z"/>
+<text x="200" y="334">Play it from 61,000 ms</text>
+<path class="way" d="M62 345H330"/><path class="tip" d="M330 340l8 5l-8 5z"/>
+<text x="200" y="374">The rest of the samples</text>
+<path class="send" d="M338 385H70"/><path class="send-tip" d="M70 380l-8 5l8 5z"/>
+<text x="200" y="414">Done</text>
+<path class="send" d="M338 425H70"/><path class="send-tip" d="M70 420l-8 5l8 5z"/>
+</svg>

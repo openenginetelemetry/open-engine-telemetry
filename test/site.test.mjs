@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
 import { checkLine, checkLog, registry } from '../tools/schema.mjs';
 import { decodeFrame } from '../oet.mjs';
@@ -14,9 +15,28 @@ build(out);
 const page = (path) => readFileSync(join(out, path), 'utf8');
 const text = (html) => html.replace(/<[^>]+>/g, '');
 
-test('the home page lists every standard channel', () => {
-  const ids = [...page('index.html').matchAll(/<li data-find=.*<code>(.*)<\/code><\/li>/g)].map((m) => m[1]);
-  assert.deepEqual(ids.sort(), registry.channels.map((c) => c.id).sort());
+test('the readings page has every standard channel, each with an example and an address of its own', () => {
+  const rows = [...page('readings/index.html').matchAll(/<article class="reading" id="([^"]+)".*?<dt>Example<\/dt><dd><code>(.*?)<\/code>/g)];
+  assert.deepEqual(rows.map((m) => m[1]).sort(), registry.channels.map((c) => c.id).sort());
+  for (const [, id, value] of rows) assert.ok(Number.isFinite(Number(value)), id);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(new URL('../site/readings.json', import.meta.url), 'utf8'))).sort(), registry.channels.map((c) => c.id).sort());
+  assert.doesNotMatch(page('readings/index.html'), /SPEC\.md/);
+});
+
+test('the checker in the browser finds what the one on the command line does', async () => {
+  const at = (path) => import(pathToFileURL(join(out, path)));
+  const [{ checker }, { default: validate }] = [await at('tools/checker.mjs'), await at('tools/validate.js')];
+  const browser = checker(validate, JSON.parse(page('registry.json')));
+  for (const name of ['drive.oet', 'extensions.oet', 'made-up-drive.oet']) {
+    const log = page(`examples/${name}`);
+    assert.deepEqual(browser.checkLog(log), [], name);
+    for (const broken of [log.replace('"unit":"rpm"', '"unit":"rps"'), log.replace(/\n\[1,/, '\n["1",'), log.slice(0, -4), log.slice(log.indexOf('\n') + 1), '', 'time,rpm\n0,820\n']) assert.deepEqual(browser.checkLog(broken), checkLog(broken), name);
+  }
+});
+
+test('a mistake in a description is reported once, not for each sample after it', () => {
+  const found = checkLog(page('examples/made-up-drive.oet').replace('"unit":"rpm"', '"unit":"rps"'));
+  assert.ok(found.length >= 1 && found.length <= 3, found.join('\n'));
 });
 
 test("the home page's description and log lines conform", () => {
@@ -47,7 +67,7 @@ test('the picture of a frame is a real one', () => {
   const [sample] = decodeFrame(description, bytes);
   assert.deepEqual([sample.stream, sample.timeMs, ...sample.values], [1, 61000, 820, 2.5]);
   assert.deepEqual(all(/class="name"[^>]*>([\w.]+)</g).slice(4), description.streams[0].channels.map((c) => c.id));
-  const alt = page('spec/index.html').match(/<svg role="img" aria-label="([^"]+)"/)[1];
+  const alt = [...page('spec/index.html').matchAll(/<svg role="img" aria-label="([^"]+)"/g)].map((m) => m[1]).find((s) => s.startsWith('Bytes'));
   for (const said of all(/<text[^>]*>([^<]+)<\/text>/g).filter((t) => /[=.]|ms|rpm/.test(t))) assert.ok(alt.includes(said), said);
 });
 
@@ -73,7 +93,7 @@ test('each choice on the home page opens a path, and every path has a choice', (
 });
 
 test('every link within the site goes somewhere', () => {
-  for (const from of ['index.html', 'spec/index.html']) {
+  for (const from of ['index.html', ...['spec', 'readings', 'check', 'works-with', 'status'].map((p) => `${p}/index.html`)]) {
     assert.doesNotMatch(page(from), /\{\{/);
     for (const [, href] of page(from).matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (/^(https|mailto):/.test(href)) continue;

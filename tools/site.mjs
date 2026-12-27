@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
 import { VERSION } from '../oet.mjs';
 import { escape, json } from '../site/json.js';
+import { browserValidator } from './schema.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -18,12 +19,27 @@ const UNITS = { degC: '°C', lambda: 'λ', bool: 'on/off', deg: '°', 'deg/s': '
 /** Words people search for that aren't in the name. */
 const ALSO = { 'intake.map': 'vacuum', 'mixture.lambda': 'afr air-fuel wideband' };
 
-function sensors(channels) {
+const findable = (c) => escape(`${c.id} ${c.name} ${c.unit} ${(c.obd2 ?? []).join(' ')} ${ALSO[c.id] ?? ''}`.toLowerCase());
+
+/** Every standard channel, each with an address of its own: /readings/#engine.rpm. */
+function readings(channels) {
+  const examples = JSON.parse(read('site/readings.json'));
+  const about = (text) => escape(text).replace('see Location in SPEC.md', '<a href="../spec/#location">see Location</a>').replace('see SPEC.md', '<a href="../spec/#vacuum-lambda-and-throttle">see why</a>');
   const groups = Map.groupBy(channels, (c) => { const kind = c.id.split('.')[0]; return GROUPS[kind] ?? kind; });
-  return [...groups].map(([name, rows]) => `<section><h3>${escape(name)}</h3><ul>
-${rows.map((c) => `<li data-find="${escape(`${c.id} ${c.name} ${c.unit} ${ALSO[c.id] ?? ''}`.toLowerCase())}"><span>${escape(c.name)}</span><b>${escape(UNITS[c.unit] ?? c.unit)}</b><code>${escape(c.id)}</code></li>`).join('\n')}
-</ul></section>`).join('\n');
+  return [...groups].map(([name, rows]) => `<section><h2>${escape(name)}</h2><div class="readings">
+${rows.map((c) => {
+    const [value, means] = examples[c.id];
+    return `<article class="reading" id="${escape(c.id)}" data-find="${findable(c)}"><h3><a href="#${escape(c.id)}">${escape(c.name)}</a> <b>${escape(UNITS[c.unit] ?? c.unit)}</b></h3><code class="id">${escape(c.id)}</code><p>${about(c.about)}</p><dl><div><dt>Example</dt><dd><code>${value}</code>, ${escape(means)}</dd></div>${c.obd2 ? `<div><dt>OBD-II</dt><dd>PID ${c.obd2.map(escape).join(' or ')}</dd></div>` : ''}${c.vss ? `<div><dt>VSS</dt><dd><code>${escape(c.vss).replaceAll('.', '.<wbr>')}</code></dd></div>` : ''}</dl></article>`;
+  }).join('\n')}
+</div></section>`).join('\n');
 }
+/** The ones most loggers have, for the home page. */
+const COMMON = ['engine.rpm', 'mixture.lambda', 'intake.map', 'engine.coolant_temp', 'engine.oil_pressure', 'fuel.pressure', 'electrical.battery', 'vehicle.speed', 'engine.timing_advance'];
+const common = (channels) => COMMON.map((id) => channels.find((c) => c.id === id)).map((c) => `<li><a href="readings/#${c.id}">${escape(c.name)}</a><b>${escape(UNITS[c.unit] ?? c.unit)}</b><code>${c.id}</code></li>`).join('\n');
+const names = (list) => Object.entries(list).map(([name, means]) => `<div><dt><code>${escape(name)}</code></dt><dd>${escape(means)}</dd></div>`).join('');
+
+/** The specification's drawings. */
+const DRAWINGS = ['connect', 'connecting', 'lost-sample', 'resuming', 'frame'].map((name) => `site/${name}.svg`);
 
 const isJson = (text) => /^["{[][^]/.test(text);
 /** Each line in its own block, so one too long for the page wraps under itself. */
@@ -65,11 +81,25 @@ function specification(repo) {
   return { spec, contents: contents.join('\n') };
 }
 
+/** The pages made from site/page.html. Each has its own words in site/NAME.html. */
+const PAGES = {
+  readings: { title: 'Readings', about: 'Every standard reading in Open Engine Telemetry: its name, unit, meaning, an example and its OBD-II code.' },
+  check: { title: 'Check a log', about: 'Open an engine log in your browser to see its readings and whether it follows the Open Engine Telemetry format.' },
+  'works-with': { title: 'Works with', about: 'Devices and apps that use Open Engine Telemetry, and how to add yours.' },
+  status: { title: 'Status', about: 'What in Open Engine Telemetry is written, tested and tried on a real device.' },
+};
+/** The top of a page. `at` is that page's address, and `up` leads from it to the home page. */
+const top = (at, up, { repo, logo, theme }) => {
+  const to = (path, name) => `<a href="${up}${path}/"${path === at ? ' aria-current="page"' : ''}>${name}</a>`;
+  return `<header class="top"><a class="brand" href="${up || './'}">${logo}</a>${to('spec', 'Specification')}${to('readings', 'Readings')}${to('check', 'Check a log')}${to('works-with', 'Works with')}<a href="${repo}">GitHub</a>${theme}</header>`;
+};
+
 export function build(out) {
-  const { channels } = JSON.parse(read('registry.json'));
+  const registry = JSON.parse(read('registry.json')), { channels } = registry;
   const repo = JSON.parse(read('package.json')).repository.url.replace(/^git\+|\.git$/g, '');
   const parts = {
-    repo, version: VERSION, count: channels.length, sensors: sensors(channels), ...specification(repo),
+    repo, version: VERSION, count: channels.length, readings: readings(channels), common: common(channels),
+    units: names(registry.units), parts: names(registry.parts), positions: names(registry.positions), events: names(registry.events), ...specification(repo),
     // Takes the color of the text around it, so one drawing works by day and by night.
     logo: read('site/logo.svg').trim(),
     // A moon by day and a sun by night: site.css colors in only one.
@@ -85,21 +115,28 @@ export function build(out) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&amp;family=JetBrains+Mono:wght@400;600&amp;family=Saira+Semi+Condensed:wght@600;700&amp;display=swap">`,
   };
-  const fill = (html) => html.replace(/\{\{icon ([\w-]+)\}\}/g, (_, name) => icon(name)).replace(/\{\{(\w+)\}\}/g, (_, name) => {
-    if (!(name in parts)) throw new Error(`site: nothing to put in {{${name}}}`);
-    return parts[name];
+  const fill = (html, own = {}) => html.replace(/\{\{icon ([\w-]+)\}\}/g, (_, name) => icon(name)).replace(/\{\{(\w+)\}\}/g, (_, name) => {
+    const from = name in own ? own : parts;
+    if (!(name in from)) throw new Error(`site: nothing to put in {{${name}}}`);
+    return from[name];
   });
-  parts.footer = fill(read('site/footer.html'));
+  const around = (path, up) => ({ top: top(path, up, parts), footer: fill(read('site/footer.html'), { up }) });
   mkdirSync(join(out, 'spec'), { recursive: true });
   mkdirSync(join(out, 'schema'), { recursive: true });
-  writeFileSync(join(out, 'index.html'), script(colored(fill(read('site/index.html')))));
-  writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html')));
+  writeFileSync(join(out, 'index.html'), script(colored(fill(read('site/index.html'), around('', '')))));
+  writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html'), around('spec', '../')));
+  for (const [path, page] of Object.entries(PAGES)) {
+    mkdirSync(join(out, path), { recursive: true });
+    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, path, ...around(path, '../'), body: fill(read(`site/${path}.html`)) }));
+  }
   writeFileSync(join(out, 'llms.txt'), fill(read('site/llms.txt')));
-  for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
+  for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'readings.js', 'check.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
   cpSync(join(root, 'site/icons/LICENSE'), join(out, 'icons-license.txt'));
   cpSync(join(root, 'brand/social-preview.png'), join(out, 'social-preview.png'));
+  mkdirSync(join(out, 'tools'), { recursive: true });
+  writeFileSync(join(out, 'tools/validate.js'), browserValidator());
   // The files themselves, at addresses a tool can fetch. SPEC.md's own links to them work too.
-  for (const f of ['oet.mjs', 'oet.d.mts', 'examples', 'site/frame.svg']) cpSync(join(root, f), join(out, f), { recursive: true });
+  for (const f of ['oet.mjs', 'oet.d.mts', 'examples', 'tools/checker.mjs', ...DRAWINGS]) cpSync(join(root, f), join(out, f), { recursive: true });
   for (const [from, to] of [['SPEC.md', 'spec.md'], ['registry.json', 'registry.json'], ['schema/line.schema.json', 'schema/line.schema.json']]) cpSync(join(root, from), join(out, to));
 }
 

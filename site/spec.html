@@ -22,8 +22,9 @@
 <body>
 <main>
 <div class="hero"><div class="in" style="padding-bottom:36px">
-  <header class="top"><a class="brand" href="../">{{logo}}</a><a href="../#sensors">Sensors</a><a href="../spec.md">Plain Markdown (for agents)</a><a href="{{repo}}">GitHub</a>{{theme}}</header>
+  {{top}}
   <h1 style="margin-top:30px">The specification</h1>
+  <p style="margin-top:12px"><a href="../spec.md">Plain Markdown, for agents</a></p>
 </div></div>
 <div class="in doc">
 <nav class="toc" aria-label="Contents">
@@ -31,6 +32,7 @@
 </nav>
 <article>
 {{spec}}
+<p class="after">Something unclear or wrong? <a href="{{repo}}/issues/new?template=problem.yml">Tell us</a>.</p>
 </article>
 </div>
 </main>
