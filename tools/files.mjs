@@ -1,6 +1,7 @@
 // Checks the files named on the command line, for tools/check.mjs and for the npm package's command.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { green, red } from './color.mjs';
 
 /** `usage` is the command as typed. */
 export function checkFiles({ checkLine, checkLog }, usage) {
@@ -19,6 +20,6 @@ export function checkFiles({ checkLine, checkLog }, usage) {
       found = [e.message];
     }
     if (found.length) process.exitCode = 1;
-    console.log(found.length ? `FAIL ${file}\n${found.slice(0, 20).map((p) => `  ${p}`).join('\n')}` : `ok   ${file}`);
+    console.log(found.length ? `${red('FAIL')} ${file}\n${found.slice(0, 20).map((p) => `  ${p}`).join('\n')}` : `${green('ok')}   ${file}`);
   }
 }

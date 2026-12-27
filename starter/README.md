@@ -22,12 +22,19 @@ You'll see a line that says what it measures, then a line for each sample:
 [1,711,1911,3.006]
 ```
 
-That text is already a log. To save some and check it, with Python installed:
+That text is already a log. `tools/logger.py` shows it as live gauges and can save it. It needs Python 3.9 or later, and gets the rest itself the first time. Close the monitor first, because only one program can use the port.
 
 ```bash
-pip install pyserial
-python tools/capture.py /dev/ttyUSB0 10 check.oet
+python3 tools/logger.py usb --seconds 10 --save check.oet
+python3 tools/logger.py bluetooth
 ```
+
+| On | What to know |
+| --- | --- |
+| Windows | Type `py` in place of `python3` |
+| Mac | Bluetooth works only from an app that is allowed to use it. Terminal asks the first time |
+| WSL | WSL can't reach USB or Bluetooth, so the tool runs itself with Windows' Python. Install that from [python.org](https://www.python.org/downloads/). Load the firmware from Windows too |
+| Linux | To use the port, your user may have to be in the `dialout` group |
 
 Then open `check.oet` on the format's [Check a log](https://openenginetelemetry.org/check/) page. It reads the file in your browser and doesn't send it anywhere.
 

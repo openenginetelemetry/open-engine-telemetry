@@ -9,6 +9,7 @@ This is the firmware for an engine data logger on an ESP32. It writes Open Engin
 | `src/readings.cpp` | What is measured, and how each sensor is read. Most changes are here only |
 | `src/board.h` | Pins, dividers and tach pulses per turn |
 | `src/main.cpp`, `src/card.cpp` | Sending to USB, Bluetooth and the SD card. A new sensor needs no change here |
+| `tools/logger.py` | Shows and saves what the board sends, over USB or Bluetooth |
 | `HARDWARE.md` | What the board has to have around the ESP32. Read it before drawing a schematic |
 | `lib/OpenEngineTelemetry/` | The library. Its README has every call. Don't edit it here |
 
@@ -41,8 +42,10 @@ With a board connected, save ten seconds of what it sends and check it against t
 
 ```bash
 pio run -e demo -t upload
-python tools/capture.py /dev/ttyUSB0 10 check.oet
+python3 tools/logger.py usb --seconds 10 --save check.oet
 ```
+
+On Windows it's `py`, not `python3`. It ends with how many samples came and how many were lost. To test Bluetooth, use `bluetooth` in place of `usb`. On a Mac a person has to run that in Terminal, because macOS keeps Bluetooth from most programs an agent starts.
 
 The checker is in the format's repository and needs Node 22 or later. Get it once, outside this project, then run it:
 
