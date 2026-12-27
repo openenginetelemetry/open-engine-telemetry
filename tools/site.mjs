@@ -14,7 +14,7 @@ const icon = (name) => read(`site/icons/${name}.svg`).replace(/<!--.*?-->|<title
   .replace(/<svg[^>]*>/, (tag) => `<svg class="icon icon-${name}" viewBox="0 0 24 24" ${/stroke=/.test(tag) ? 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' : 'fill="currentColor"'} aria-hidden="true">`)
   .replace(/\s*\n\s*/g, '');
 
-const GROUPS = { engine: 'Engine', intake: 'Intake and air', ambient: 'Intake and air', mixture: 'Mixture and exhaust', exhaust: 'Mixture and exhaust', fuel: 'Fuel', carburetor: 'Carburetor', electrical: 'Car', vehicle: 'Car', position: 'Position', input: 'Raw inputs' };
+const GROUPS = { engine: 'Engine', intake: 'Intake and air', ambient: 'Intake and air', mixture: 'Mixture and exhaust', exhaust: 'Mixture and exhaust', fuel: 'Fuel', carburetor: 'Carburetor', electrical: 'Car', vehicle: 'Car', position: 'Location', input: 'Raw inputs' };
 const UNITS = { degC: '°C', lambda: 'λ', bool: 'on/off', deg: '°', 'deg/s': '°/s', count: 'number' };
 /** Words people search for that aren't in the name. */
 const ALSO = { 'intake.map': 'vacuum', 'mixture.lambda': 'afr air-fuel wideband' };
@@ -23,15 +23,18 @@ const findable = (c) => escape(`${c.id} ${c.name} ${c.unit} ${(c.obd2 ?? []).joi
 
 /** Every standard channel, each with an address of its own: /readings/#engine.rpm. */
 function readings(channels) {
+  const place = (name) => name.toLowerCase().replace(/[^a-z]+/g, '-');
   const examples = JSON.parse(read('site/readings.json'));
   const about = (text) => escape(text).replace('see Location in SPEC.md', '<a href="../spec/#location">see Location</a>').replace('see SPEC.md', '<a href="../spec/#vacuum-lambda-and-throttle">see why</a>');
   const groups = Map.groupBy(channels, (c) => { const kind = c.id.split('.')[0]; return GROUPS[kind] ?? kind; });
-  return [...groups].map(([name, rows]) => `<section><h2>${escape(name)}</h2><div class="readings">
+  const jump = [...groups.keys()].map((name) => `<a href="#${place(name)}">${escape(name)}</a>`).join('');
+  const list = [...groups].map(([name, rows]) => `<section id="${place(name)}"><h2>${escape(name)}</h2><div class="readings">
 ${rows.map((c) => {
     const [value, means] = examples[c.id];
     return `<article class="reading" id="${escape(c.id)}" data-find="${findable(c)}"><h3><a href="#${escape(c.id)}">${escape(c.name)}</a> <b>${escape(UNITS[c.unit] ?? c.unit)}</b></h3><code class="id">${escape(c.id)}</code><p>${about(c.about)}</p><dl><div><dt>Example</dt><dd><code>${value}</code>, ${escape(means)}</dd></div>${c.obd2 ? `<div><dt>OBD-II</dt><dd>PID ${c.obd2.map(escape).join(' or ')}</dd></div>` : ''}${c.vss ? `<div><dt>VSS</dt><dd><code>${escape(c.vss).replaceAll('.', '.<wbr>')}</code></dd></div>` : ''}</dl></article>`;
   }).join('\n')}
 </div></section>`).join('\n');
+  return { jump, readings: list };
 }
 /** The ones most loggers have, for the home page. */
 const COMMON = ['engine.rpm', 'mixture.lambda', 'intake.map', 'engine.coolant_temp', 'engine.oil_pressure', 'fuel.pressure', 'electrical.battery', 'vehicle.speed', 'engine.timing_advance'];
@@ -67,7 +70,8 @@ function specification(repo) {
         return `<h${depth} id="${id}"><a href="#${id}">${html}</a></h${depth}>\n`;
       },
       link({ href, tokens }) {
-        const to = /^(#|https?:)/.test(href) ? href : `${repo}/blob/main/${href}`;
+        // The site has its own copy of some files.
+        const to = /^(#|https?:)/.test(href) ? href : /^(examples\/|oet\.mjs$|registry\.json$)/.test(href) ? `../${href}` : `${repo}/blob/main/${href}`;
         return `<a href="${escape(to)}">${this.parser.parseInline(tokens)}</a>`;
       },
       code: ({ text, lang }) => `<div class="block"><div>${lang === 'json' ? 'JSON' : 'Log'}</div><pre tabindex="0"><code>${lines(text)}</code></pre></div>\n`,
@@ -91,14 +95,14 @@ const PAGES = {
 /** The top of a page. `at` is that page's address, and `up` leads from it to the home page. */
 const top = (at, up, { repo, logo, theme }) => {
   const to = (path, name) => `<a href="${up}${path}/"${path === at ? ' aria-current="page"' : ''}>${name}</a>`;
-  return `<header class="top"><a class="brand" href="${up || './'}">${logo}</a>${to('spec', 'Specification')}${to('readings', 'Readings')}${to('check', 'Check a log')}${to('works-with', 'Works with')}<a href="${repo}">GitHub</a>${theme}</header>`;
+  return `<a class="skip" href="#content">Skip to the content</a><header class="top"><a class="brand" href="${up || './'}">${logo}</a><nav aria-label="Main">${to('spec', 'Specification')}${to('readings', 'Readings')}${to('check', 'Check a log')}${to('works-with', 'Works with')}</nav><a class="github" href="${repo}">${icon('github')}<span>GitHub</span></a>${theme}</header>`;
 };
 
 export function build(out) {
   const registry = JSON.parse(read('registry.json')), { channels } = registry;
   const repo = JSON.parse(read('package.json')).repository.url.replace(/^git\+|\.git$/g, '');
   const parts = {
-    repo, version: VERSION, count: channels.length, readings: readings(channels), common: common(channels),
+    repo, version: VERSION, count: channels.length, ...readings(channels), common: common(channels),
     units: names(registry.units), parts: names(registry.parts), positions: names(registry.positions), events: names(registry.events), ...specification(repo),
     // Takes the color of the text around it, so one drawing works by day and by night.
     logo: read('site/logo.svg').trim(),
@@ -130,7 +134,7 @@ export function build(out) {
     writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, path, ...around(path, '../'), body: fill(read(`site/${path}.html`)) }));
   }
   writeFileSync(join(out, 'llms.txt'), fill(read('site/llms.txt')));
-  for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'readings.js', 'check.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
+  for (const f of ['site.css', 'site.js', 'json.js', 'copy.js', 'theme.js', 'readings.js', 'check.js', 'contents.js', 'icon.svg', 'favicon.ico', 'apple-touch-icon.png']) cpSync(join(root, 'site', f), join(out, f));
   cpSync(join(root, 'site/icons/LICENSE'), join(out, 'icons-license.txt'));
   cpSync(join(root, 'brand/social-preview.png'), join(out, 'social-preview.png'));
   mkdirSync(join(out, 'tools'), { recursive: true });

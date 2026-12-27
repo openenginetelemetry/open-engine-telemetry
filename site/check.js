@@ -99,13 +99,14 @@ function charts(part, names, into) {
     });
   };
   slider.addEventListener('input', read);
-  into.querySelector('.charts').addEventListener('pointermove', (e) => {
+  const point = (e) => {
     const plot = e.target.closest('.plot');
     if (!plot) return;
     const box = plot.getBoundingClientRect();
     slider.value = from + Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * (to - from);
     read();
-  });
+  };
+  for (const kind of ['pointerdown', 'pointermove']) into.querySelector('.charts').addEventListener(kind, point);
   read();
 }
 
@@ -143,13 +144,17 @@ async function show(name, get) {
   const mine = ++latest;
   result.innerHTML = '<p>Checking…</p>';
   try {
+    $('said').textContent = 'Checking';
     const [{ checkLine, checkLog, names }, text] = await Promise.all([load(), get()]);
     if (mine !== latest) return;
     if (/\.json$/i.test(name)) {
       const doc = JSON.parse(text), found = doc?.oet ? checkLine(doc) : ['This isn’t a device’s description: it has no "oet".'];
       result.innerHTML = `${verdict(name, found)}${found.length ? '' : `<ul class="events">${doc.streams.flatMap((s) => s.channels).map((c) => `<li><b>${escape(c.id)}</b> ${escape(c.unit)}</li>`).join('')}</ul>`}`;
     } else showLog(name, text, checkLog(text), names);
+    // Only the outcome is read out: the charts' numbers change with every move of the slider.
+    $('said').textContent = `${name}: ${result.querySelector('h2').textContent}`;
   } catch (e) {
+    if (mine === latest) $('said').textContent = `That didn’t open. ${e.message}`;
     if (mine === latest) result.innerHTML = `<div class="verdict bad"><h2>That didn’t open</h2><p>${escape(e.message)}</p></div>`;
   }
 }

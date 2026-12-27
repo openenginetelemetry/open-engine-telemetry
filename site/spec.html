@@ -17,7 +17,7 @@
 {{fonts}}
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../site.css">
-<noscript><style>.theme{display:none!important}</style></noscript>
+<noscript><style>.live,.theme{display:none!important}</style></noscript>
 </head>
 <body>
 <main>
@@ -28,9 +28,12 @@
 </div></div>
 <div class="in doc">
 <nav class="toc" aria-label="Contents">
+<button class="live" type="button" aria-expanded="false" aria-controls="contents">Contents <span></span></button>
+<div id="contents">
 {{contents}}
+</div>
 </nav>
-<article>
+<article id="content">
 {{spec}}
 <p class="after">Something unclear or wrong? <a href="{{repo}}/issues/new?template=problem.yml">Tell us</a>.</p>
 </article>
@@ -38,5 +41,6 @@
 </main>
 {{footer}}
 <script type="module" src="../copy.js"></script>
+<script type="module" src="../contents.js"></script>
 </body>
 </html>
