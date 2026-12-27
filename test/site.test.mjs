@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, test } from 'node:test';
 import { checkLine, checkLog, registry } from '../tools/schema.mjs';
@@ -145,8 +145,8 @@ test('every link within the site goes somewhere', () => {
     for (const [, href] of page(from).matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (/^(https|mailto):/.test(href)) continue;
       const [path, id] = href.split('#');
-      let to = path ? join(dirname(from), path) : from;
-      if (!path.length || to.endsWith('/') || to === '.') to = path ? join(to, 'index.html') : from;
+      let to = path ? posix.join(posix.dirname(from), path) : from;
+      if (!path.length || to.endsWith('/') || to === '.') to = path ? posix.join(to, 'index.html') : from;
       assert.ok(existsSync(join(out, to)), `${from}: ${href}`);
       if (id) assert.ok(page(to).includes(`id="${id}"`), `${from}: ${href}`);
     }

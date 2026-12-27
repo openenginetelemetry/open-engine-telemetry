@@ -3,6 +3,7 @@
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { green } from './color.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = join(root, '_release');
@@ -10,7 +11,7 @@ const skip = new Set(['.pio', '.vscode', '__pycache__', '.DS_Store']);
 
 function copy(from, to) {
   mkdirSync(to, { recursive: true });
-  cpSync(join(root, from), to, { recursive: true, filter: (path) => !skip.has(basename(path)) });
+  cpSync(join(root, from), to, { recursive: true, filter: (path) => !skip.has(basename(path)) && !basename(path).startsWith('.venv') });
   cpSync(join(root, 'LICENSE'), join(to, 'LICENSE'));
 }
 
@@ -18,4 +19,4 @@ rmSync(out, { recursive: true, force: true });
 copy('arduino', join(out, 'arduino'));
 copy('starter', join(out, 'starter'));
 copy('arduino', join(out, 'starter/lib/OpenEngineTelemetry'));
-console.log('_release/arduino and _release/starter are ready');
+console.log(`${green('✓')} _release/arduino and _release/starter are ready`);

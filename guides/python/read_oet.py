@@ -61,7 +61,7 @@ if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     path, *wanted = sys.argv[1:]
-    out = csv.writer(sys.stdout)
+    out = csv.writer(sys.stdout, lineterminator="\n")
     out.writerow(["run", "ms", *wanted])
     for run, time, readings in read(path):
         if any(id in readings for id in wanted):

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
 import { VERSION } from '../oet.mjs';
 import { escape, json } from '../site/json.js';
+import { green } from './color.mjs';
 import { browserValidator } from './schema.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -245,5 +246,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const out = resolve(process.argv[2] ?? join(root, '_site'));
   if (!process.argv[2]) rmSync(out, { recursive: true, force: true });
   build(out);
-  console.log(`built ${out}`);
+  console.log(`${green('✓')} built ${out}`);
 }

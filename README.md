@@ -42,6 +42,18 @@ const { timeMs, values } = channel(log.parts[0], 'engine.rpm');
 
 This repository is also the npm package `open-engine-telemetry`, which isn't published yet. `npm pack` makes a file you can install. Then import from `'open-engine-telemetry'`, and check a log with `npx open-engine-telemetry my-drive.oet`.
 
+## See it live
+
+![A terminal showing the starter's demo over Bluetooth: engine speed, wideband output, battery and lambda, each with its value now, a bar, its lowest and highest, and a small graph of the last few seconds.](starter/tools/logger.png)
+
+[`starter/tools/logger.py`](starter/tools/logger.py) shows what a logger sends, live in a terminal, and can save it as a log. It runs on **Mac, Windows, Linux and WSL**, over USB or Bluetooth Low Energy. It needs Python 3.9 or later and gets the rest itself:
+
+```bash
+python3 starter/tools/logger.py
+```
+
+On Windows, type `py` in place of `python3`. It should work with any logger that sends this format: over USB as text at 115200 baud, or over Bluetooth Low Energy. The picture shows the made-up readings of the [starter's](starter) demo.
+
 ## Check your work
 
 You need Node 22 or later.

@@ -10,20 +10,22 @@ import { channel, decodeFrame, decodeNote, DocumentReader, Op, readLog, Result }
 import { checkLine, checkLog } from '../tools/schema.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+// The compiler that Windows usually has comes without these.
+const sanitize = process.platform === 'win32' ? [] : ['-fsanitize=address,undefined', '-fno-sanitize-recover'];
 const compiler = ['g++', 'clang++'].find((c) => spawnSync(c, ['--version']).status === 0);
 
 describe('the Arduino library', { skip: compiler || process.env.CI ? false : 'no C++ compiler here' }, () => {
   let dir;
   before(() => {
     dir = mkdtempSync(join(tmpdir(), 'oet-'));
-    execFileSync(compiler, ['-std=c++11', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined', '-fno-sanitize-recover', `-I${root}test/library`, `-I${root}arduino/src`, `${root}test/library/run.cpp`, `${root}arduino/src/OpenEngineTelemetry.cpp`, '-o', join(dir, 'run')], { stdio: 'inherit' });
+    execFileSync(compiler, ['-std=c++11', '-Wall', '-Wextra', '-Werror', ...sanitize, `-I${root}test/library`, `-I${root}arduino/src`, `${root}test/library/run.cpp`, `${root}arduino/src/OpenEngineTelemetry.cpp`, '-o', join(dir, 'run')], { stdio: 'inherit' });
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   const run = (...args) => {
     const { status, stdout, stderr } = spawnSync(join(dir, 'run'), args, { encoding: 'utf8' });
     assert.equal(status, 0, stderr);
-    return { out: stdout, err: stderr };
+    return { out: stdout.replaceAll('\r\n', '\n'), err: stderr };
   };
   const good = (text) => {
     assert.deepEqual(checkLog(text), []);
