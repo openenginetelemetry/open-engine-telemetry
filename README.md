@@ -62,7 +62,7 @@ It checks a device's description or a log against the format, and gives the line
 | [`schema/line.schema.json`](schema/line.schema.json) | JSON Schema for one line of a log |
 | [`oet.mjs`](oet.mjs), [`oet.d.mts`](oet.d.mts) | Reference code, with types |
 | [`arduino/`](arduino) | A library for Arduino boards and the ESP32 |
-| [`starter/`](starter) | A logger's firmware to build on, for an ESP32. `npm run release` makes a copy of each that stands alone |
+| [`starter/`](starter) | A logger's firmware to build on, for an ESP32. `npm run release` writes this and the library as projects that stand alone, for [the starter's](https://github.com/openenginetelemetry/open-engine-telemetry-starter) and [the library's](https://github.com/openenginetelemetry/open-engine-telemetry-arduino) own repositories |
 | [`examples/`](examples) | A description, three logs, an Arduino sketch |
 | [`guides/`](guides) | How-to guides with code: ESP32, SD card, Bluetooth, Python, CSV |
 | [`site/`](site) | The website, openenginetelemetry.org. `npm run site` builds it |

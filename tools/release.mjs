@@ -11,7 +11,7 @@ const skip = new Set(['.pio', '.vscode', '__pycache__', '.DS_Store']);
 function copy(from, to) {
   mkdirSync(to, { recursive: true });
   cpSync(join(root, from), to, { recursive: true, filter: (path) => !skip.has(basename(path)) });
-  for (const f of ['LICENSE', 'NOTICE']) cpSync(join(root, f), join(to, f));
+  cpSync(join(root, 'LICENSE'), join(to, 'LICENSE'));
 }
 
 rmSync(out, { recursive: true, force: true });
