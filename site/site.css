@@ -1,14 +1,14 @@
-/* Soft gray, with steel blue for what you can press and the newest data. Every color is here. */
+/* A gauge: black, white and grays, with an orange needle. Orange marks links, readings and the choice you've made. Every color is here. */
 :root{
 color-scheme:light dark;
---page:light-dark(#fff,#25272b);--ink:light-dark(#23262b,#eeeff1);--mute:light-dark(#595e66,#b4b8bf);--line:light-dark(#dddfe3,#44484f);--accent:light-dark(#2f5f8f,#a4c6e6);
---hero:light-dark(#eeeff1,#2e3136);--hero-ink:var(--ink);--btn:var(--accent);--btn-ink:light-dark(#fff,#10202f);
---panel:light-dark(#343a43,#212327);--panel-ink:light-dark(#f6f5f2,#eeeff1);--soft:light-dark(#cdd0d0,#b4b8bf);--stem:light-dark(#8d9292,#5a5f68);
---box:light-dark(#fff,#1b1d20);--box-ink:var(--ink);--dot:light-dark(#a9c8e6,#a4c6e6);--dot-ink:#10202f;
---tint:light-dark(#f7f7f8,#313439);--tint-line:light-dark(#c9cdd4,#5a5f68);--foot:light-dark(#2a2f36,#18191c);--foot-line:light-dark(#4d545e,#3b3f45);
---dial:light-dark(#fbfcfa,#1b1d20);--dial-ink:light-dark(#17181a,#f2efe8);--sweep:light-dark(#101112,#f1ead6);--sweep-ink:light-dark(#f1ead6,#17181a);--needle:light-dark(#c8371f,#e8705a);--sweep-needle:light-dark(#ff6a4d,#c92b16);
---rim:light-dark(#e4e4e0,#c9cdd0);--rim-low:light-dark(#9a9a94,#6d7378);--glass:#1b1d20;--unlit:#303840;--lit:#a9c8e6;
---key:light-dark(#0a56a3,#9cc7ea);--str:light-dark(#1c6b32,#a9cfa0);--num:light-dark(#8a4200,#e3c07a);--word:light-dark(#7b3aa3,#cdb4e6);
+--page:light-dark(#fff,#1b1b1b);--ink:light-dark(#1b1b1a,#f3f2ef);--mute:light-dark(#595854,#b8b6b1);--line:light-dark(#dcdbd7,#424140);--accent:light-dark(#b04300,#ff9147);
+--hero:light-dark(#ececea,#262626);--hero-ink:var(--ink);--btn:light-dark(#b84700,#ff8a33);--btn-ink:light-dark(#fff,#1b1005);
+--panel:light-dark(#2a2a29,#181818);--panel-ink:#f4f3f0;--soft:light-dark(#cfcdc8,#b8b6b1);--stem:#85837e;
+--box:light-dark(#fff,#101010);--box-ink:var(--ink);--dot:#ff8a33;--dot-ink:#1b1005;
+--tint:light-dark(#f6f6f4,#2d2d2c);--tint-line:light-dark(#c6c5c0,#5b5a57);--foot:light-dark(#1f1f1e,#121212);--foot-line:#4a4947;
+--dial:light-dark(#fdfdfb,#101010);--dial-ink:light-dark(#1b1b1a,#f6f5f2);--needle:light-dark(#e85a0c,#ff7a1f);
+--rim:light-dark(#dededb,#c9cdd0);--rim-low:light-dark(#9a9a94,#6d7378);--glass:#121212;--unlit:#41291a;--lit:#ff8a33;
+--key:light-dark(#1d1d1c,#e8e6e1);--str:light-dark(#55534e,#bdbab3);--num:var(--accent);--word:light-dark(#8f3a12,#f0a884);
 --head:"Saira Semi Condensed","Arial Narrow",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -96,7 +96,7 @@ button{font:600 17px var(--head);min-height:44px;border-radius:6px;cursor:pointe
 .panel h2{font-size:19px;font-weight:600;line-height:1.2}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .bar button{flex:none;min-width:92px;border:2px solid var(--panel-ink);background:none;color:var(--panel-ink)}
-#tape{--num:var(--accent);margin:0;overflow-x:auto;font-size:16px;line-height:30px}
+#tape{margin:0;overflow-x:auto;font-size:16px;line-height:30px}
 #tape b{font-weight:600}
 .parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;align-items:start;margin:12px 0 20px;padding:0;list-style:none}
 .parts li{display:flex;flex-direction:column;align-items:center;text-align:center}
