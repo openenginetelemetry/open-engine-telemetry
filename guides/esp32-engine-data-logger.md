@@ -45,4 +45,4 @@ A line such as `[1,61000,820,2.5]` is stream 1, at 61,000 ms, with 820 rpm and 2
 
 - [Log to an SD card instead](esp32-sd-card-engine-logger.md)
 - [Read the log in Python](read-engine-log-python.md)
-- [How to send readings to a phone over Bluetooth](../SPEC.md#part-3-streaming)
+- [Send readings over Bluetooth](esp32-bluetooth-engine-data.md)

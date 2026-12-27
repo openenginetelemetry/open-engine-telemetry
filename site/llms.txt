@@ -24,7 +24,11 @@ Read the specification before writing a logger, an app or a converter. These are
 - [Example log](https://openenginetelemetry.org/examples/drive.oet): a short drive, with the car's setup
 - [Example of extensions](https://openenginetelemetry.org/examples/extensions.oet): a log with a maker's own channels, unit, position, part, event, line and `ext`
 - [Made-up drive](https://openenginetelemetry.org/examples/made-up-drive.oet): a minute of simulated readings in two streams, with events and a sensor that drops out
-- [Arduino example](https://openenginetelemetry.org/examples/arduino/arduino.ino): a logger over USB, with one channel of its maker's own
+- [Arduino and ESP32 library]({{repo}}/tree/main/arduino): writes a log to USB or a file, and streams over Bluetooth Low Energy from an ESP32. Use it rather than writing the packets yourself. Its README has every call. Copy the folder into the project: it isn't in the Library Manager or PlatformIO's registry yet
+- [Logger starter]({{repo}}/tree/main/starter): PlatformIO firmware for an ESP32 logger board, over USB, Bluetooth and to an SD card, with an `AGENTS.md` and what the board needs in `HARDWARE.md`. Start here for a new logger
+- [Arduino example](https://openenginetelemetry.org/examples/arduino/arduino.ino): a logger over USB, with one channel of its maker's own, without the library
+
+The library and the starter compile and pass tests on a computer, but haven't run on a real board yet. Nothing is on npm yet either: download `oet.mjs`.
 
 ## Guides
 
@@ -32,6 +36,7 @@ Each has its code in it, ready to change. The sketches compile for an ESP32 but 
 
 - [ESP32 logger over USB](https://openenginetelemetry.org/guides/esp32-engine-data-logger.md): engine speed from a tach and a wideband's voltage, with wiring
 - [ESP32 logger to an SD card](https://openenginetelemetry.org/guides/esp32-sd-card-engine-logger.md): the same, to a new file at each start
+- [ESP32 to a phone over Bluetooth](https://openenginetelemetry.org/guides/esp32-bluetooth-engine-data.md): made-up readings, with the library
 - [Read a log in Python](https://openenginetelemetry.org/guides/read-engine-log-python.md)
 - [Convert CSV to .oet](https://openenginetelemetry.org/guides/convert-csv-engine-log.md)
 - [For a project's AGENTS.md](https://openenginetelemetry.org/guides/coding-agents.md)

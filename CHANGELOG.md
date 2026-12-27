@@ -6,6 +6,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 
 - A library for Arduino boards and the ESP32, in `arduino/`. It writes the text form for USB or a file, and streams over Bluetooth Low Energy from an ESP32. Not tried on a real board yet.
 - A starter project for an ESP32 logger board, in `starter/`: firmware for USB, Bluetooth and an SD card, what the board needs around the chip, and an `AGENTS.md` for coding agents. Not tried on a real board yet.
+- The site points to the library and the starter, and its status page says how far each has been tested.
 - The reference code can be packed for npm as `open-engine-telemetry`, with the checker as a command. It isn't published yet.
 - "Extending the format" in the specification gathers the rules for data of your own, with an example of each kind, and `examples/extensions.oet` has them all in one log. The format is the same: the schema and reference code already worked this way. Two things they did weren't written down: where `ext` can go, and that a later setup line replaces only the `ext` domains in it.
 - The Arduino example sends a channel of its own.
@@ -18,7 +19,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
 - The home page says how a device connects.
 - The site has a page for every standard reading's name, unit, meaning, OBD-II code and an example value. Each reading has its own link, such as `readings/#engine.rpm`.
-- Guides with code: an ESP32 logger over USB, one that writes to an SD card, reading a log in Python, converting a CSV log, and using the format with a coding agent. The home page has a line to give an agent.
+- Guides with code: an ESP32 logger over USB, one that writes to an SD card, one that sends over Bluetooth, reading a log in Python, converting a CSV log, and using the format with a coding agent. The home page has a line to give an agent.
 - The site is ready for search engines: a sitemap, a title and description for each page, and a page for wrong addresses.
 - Code on the site has more colors, one for each kind of thing in it, and every block has a copy icon.
 - The site can open and check a log in the browser, and draw its readings. The file isn't sent anywhere. There's a made-up drive to try it with, `examples/made-up-drive.oet`.

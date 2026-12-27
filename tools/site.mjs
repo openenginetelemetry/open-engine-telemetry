@@ -88,16 +88,17 @@ const block = (text, lang, file) => `<div class="block"><div>${file ? `<a href="
 const GUIDES = {
   'esp32-engine-data-logger': { title: 'ESP32 engine data logger: RPM and wideband over USB', short: 'Build an ESP32 engine data logger', about: 'An ESP32 sketch that logs engine RPM and a wideband sensor over USB in an open format, with wiring and how to check it.' },
   'esp32-sd-card-engine-logger': { title: 'Log RPM and wideband to an SD card with an ESP32', short: 'Log RPM and a wideband to an SD card', about: 'An ESP32 sketch that logs engine speed and air-fuel ratio to an SD card and survives the power going off, with wiring.' },
+  'esp32-bluetooth-engine-data': { title: 'Send engine data over Bluetooth from an ESP32', short: 'Send readings over Bluetooth', about: 'An ESP32 sketch that streams engine RPM and manifold pressure to a phone over Bluetooth Low Energy in an open format, and how to check it.' },
   'read-engine-log-python': { title: 'Read an engine data log in Python', short: 'Read an engine log in Python', about: 'A short Python script, with nothing to install, that reads an .oet engine log and turns RPM, lambda or any other reading into CSV.' },
   'convert-csv-engine-log': { title: 'Convert a CSV engine log to an open format', short: 'Convert a CSV log to .oet', about: 'A Python script that turns a CSV engine log from any data logger into an open .oet log, with common unit conversions.' },
   'coding-agents': { title: 'Engine data logging with AI coding agents', short: 'Use the format with a coding agent', about: 'One line to have an AI coding agent use the Open Engine Telemetry format in your firmware or app, and text for AGENTS.md.' },
 };
-const EMBED = /^\[[^\]]+\]\(([\w/-]+\.(ino|py))\)$/;
+const EMBED = /^\[[^\]]+\]\(((?:\.\.\/)?[\w/-]+\.(ino|py))\)$/;
 /** The guide as Markdown for an agent: its code in place, and links that work from the site. */
 const plain = (md) => md.split('\n').map((l) => {
   const [, file, kind] = l.match(EMBED) ?? [];
   return file ? `\`\`\`${KINDS[kind]}\n${read(`guides/${file}`).trimEnd()}\n\`\`\`` : l.replaceAll('](../SPEC.md', '](https://openenginetelemetry.org/spec.md').replace(/\]\(\.\.\/(registry\.json|examples\/)/g, '](https://openenginetelemetry.org/$1').replace(/\]\((?=[\w-]+\.md)/g, '](https://openenginetelemetry.org/guides/');
-}).join('\n').replaceAll('](../README.md', `](${repository()}/blob/main/README.md`);
+}).join('\n').replaceAll('](../', `](${repository()}/blob/main/`);
 function guide(name) {
   const slug = slugs();
   const marked = new Marked({ renderer: {
@@ -223,6 +224,7 @@ export function build(out) {
     writeFileSync(join(out, `${path}.md`), plain(read(`guides/${name}.md`)));
   }
   for (const f of ['esp32-usb', 'esp32-sd', 'python']) cpSync(join(root, 'guides', f), join(out, 'guides', f), { recursive: true, filter: (from) => !from.includes('__pycache__') });
+  cpSync(join(root, 'arduino/examples'), join(out, 'arduino/examples'), { recursive: true });
   writeFileSync(join(out, '404.html'), fill(read('site/page.html').replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"').replaceAll('="../', '="/'), { title: 'Page not found', head: 'Page not found', about: 'There is no page at this address.', data: '', path: '404', ...around('404', '/'), body: '<div id="content" class="in main narrow"><p class="intro">There’s no page at this address. Try the <a href="/">home page</a>, the <a href="/spec/">specification</a> or the <a href="/guides/">guides</a>.</p></div>' }).replace(/\n<link rel="canonical"[^>]*>/, ''));
   // What a search engine should find.
   const pages = ['', 'spec', ...Object.keys(PAGES), 'guides', ...guides.map(([name]) => `guides/${name}`)];

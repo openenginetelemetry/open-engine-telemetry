@@ -64,7 +64,7 @@ It checks a device's description or a log against the format, and gives the line
 | [`arduino/`](arduino) | A library for Arduino boards and the ESP32 |
 | [`starter/`](starter) | A logger's firmware to build on, for an ESP32. `npm run release` makes a copy of each that stands alone |
 | [`examples/`](examples) | A description, three logs, an Arduino sketch |
-| [`guides/`](guides) | How-to guides with code: ESP32, SD card, Python, CSV |
+| [`guides/`](guides) | How-to guides with code: ESP32, SD card, Bluetooth, Python, CSV |
 | [`site/`](site) | The website, openenginetelemetry.org. `npm run site` builds it |
 
 ## Taking part
