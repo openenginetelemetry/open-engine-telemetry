@@ -151,12 +151,22 @@ test('every link within the site goes somewhere', () => {
   for (const from of ['index.html', ...['spec', 'readings', 'check', 'works-with', 'status', 'guides', ...guides.map((g) => `guides/${g}`)].map((p) => `${p}/index.html`)]) {
     assert.doesNotMatch(page(from), /\{\{/);
     for (const [, href] of page(from).matchAll(/(?:href|src)="([^"]*)"/g)) {
-      if (/^(https|mailto):/.test(href)) continue;
+      // Vercel serves the visit counter itself, so it isn't in the build.
+      if (/^(https|mailto):|^\/_vercel\//.test(href)) continue;
       const [path, id] = href.split('#');
       let to = path ? posix.join(posix.dirname(from), path) : from;
       if (!path.length || to.endsWith('/') || to === '.') to = path ? posix.join(to, 'index.html') : from;
       assert.ok(existsSync(join(out, to)), `${from}: ${href}`);
       if (id) assert.ok(page(to).includes(`id="${id}"`), `${from}: ${href}`);
     }
+  }
+});
+
+test('every page counts visits once, and says so', () => {
+  const pages = readdirSync(out, { recursive: true }).map(String).filter((f) => f.endsWith('.html'));
+  assert.ok(pages.length > 10);
+  for (const f of pages) {
+    assert.equal(page(f).split('/_vercel/insights/script.js').length, 2, f);
+    assert.match(page(f), /counts visits with/, f);
   }
 });

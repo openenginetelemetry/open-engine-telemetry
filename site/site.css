@@ -263,6 +263,7 @@ summary{min-height:44px;font:600 19px/44px var(--head);cursor:pointer}
 .foot .touch a{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px;overflow-wrap:anywhere}
 .foot .follow{display:flex;flex-wrap:wrap;gap:0 28px;margin:0;padding:0;list-style:none}
 .foot .fine{margin-top:24px;padding-top:20px;border-top:1px solid var(--foot-line);font-size:15px}
+.foot .fine+.fine{margin-top:12px;padding-top:0;border-top:0}
 
 /* The specification */
 .doc{display:grid;grid-template-columns:240px minmax(0,780px);gap:32px 64px;padding-block:44px 72px}
