@@ -132,6 +132,14 @@ test('a guide shows its code whole, on the page and as Markdown', () => {
   assert.equal(files, 5);
 });
 
+test('a page with words to change links to the file they are in', () => {
+  const file = (path) => page(path).match(/\/edit\/main\/([^"]+)"/)?.[1];
+  assert.equal(file('spec/index.html'), 'SPEC.md');
+  assert.equal(file('readings/index.html'), 'registry.json');
+  for (const path of ['check', 'works-with', 'status']) assert.equal(file(`${path}/index.html`), `site/${path}.html`);
+  for (const name of guides) assert.equal(file(`guides/${name}/index.html`), `guides/${name}.md`);
+  for (const path of ['index.html', 'guides/index.html', '404.html']) assert.equal(file(path), undefined, path);
+});
 test('each choice on the home page opens a path, and every path has a choice', () => {
   const home = page('index.html'), choices = [...home.match(/id="choose"[^>]*>([\s\S]*?)<\/nav>/)[1].matchAll(/href="#(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(choices, [...home.matchAll(/<section class="path" id="(\w+)"/g)].map((m) => m[1]));

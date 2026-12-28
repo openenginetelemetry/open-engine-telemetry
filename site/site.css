@@ -184,6 +184,8 @@ video.film{width:100%;height:auto}
 .intro{max-width:68ch;margin-bottom:28px!important;font-size:19px}
 .after,.foot .fine{max-width:80ch}
 .after{margin-top:48px!important;padding-top:20px;border-top:1px solid var(--line)}
+.edit{margin-top:-40px;padding-bottom:40px}
+.edit a{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px}
 .top [aria-current]{font-weight:600;text-decoration-thickness:3px}
 
 /* Readings */
