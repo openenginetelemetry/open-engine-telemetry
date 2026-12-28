@@ -1,0 +1,628 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Engine Telemetry 0.3: one line of a log or a device's text",
+  "description": "A description line is also what a device sends over Bluetooth.",
+  "if": {
+    "type": "array"
+  },
+  "then": {
+    "$ref": "#/$defs/sample"
+  },
+  "else": {
+    "type": "object",
+    "if": {
+      "required": [
+        "oet"
+      ]
+    },
+    "then": {
+      "$ref": "#/$defs/description"
+    },
+    "else": {
+      "$ref": "#/$defs/record"
+    }
+  },
+  "$defs": {
+    "sample": {
+      "type": "array",
+      "description": "[stream, time in ms, value, value, …]",
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "description": {
+      "type": "object",
+      "required": [
+        "oet",
+        "run",
+        "streams"
+      ],
+      "properties": {
+        "oet": {
+          "type": "string",
+          "pattern": "^0\\.3(\\.[0-9]+)?$"
+        },
+        "run": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 0,
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Different every time the device starts, so a restart is never missed."
+        },
+        "registry": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The registry.json revision its names come from."
+        },
+        "layout": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Bluetooth only. Changes whenever anything in the description but run does."
+        },
+        "device": {
+          "$ref": "#/$defs/device"
+        },
+        "simulated": {
+          "type": "boolean"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Features a reader must understand. One that doesn't know them all stops."
+        },
+        "streams": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/stream"
+          }
+        },
+        "calculated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/calculated"
+          }
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "log": {
+          "$ref": "#/$defs/log"
+        },
+        "setup": {
+          "$ref": "#/$defs/setup"
+        },
+        "event": {
+          "$ref": "#/$defs/event"
+        },
+        "clock": {
+          "$ref": "#/$defs/clock"
+        }
+      }
+    },
+    "channelId": {
+      "type": "string",
+      "maxLength": 96,
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+(\\.([2-9]|[1-9][0-9]+))?$"
+        },
+        {
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*(\\.([2-9]|[1-9][0-9]+))?$"
+        }
+      ]
+    },
+    "ext": {
+      "type": "object",
+      "description": "Anything of your own, under a domain you control.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+      }
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "make": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "hardware": {
+          "type": "string"
+        },
+        "firmware": {
+          "type": "string"
+        },
+        "serial": {
+          "type": "string",
+          "description": "Identifies one unit. Leave it out of a log you share."
+        }
+      }
+    },
+    "stream": {
+      "type": "object",
+      "required": [
+        "id",
+        "channels"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "name": {
+          "type": "string"
+        },
+        "everyMs": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The time between samples when it is steady. Lets one Bluetooth frame carry several."
+        },
+        "staleMs": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "After this long without a sample, its last readings are no longer current."
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/channel"
+          }
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "required": [
+        "id",
+        "unit"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/channelId"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "position": {
+          "type": "string",
+          "description": "Where the sensor is, in words from registry.json: \"bank 1\", \"cylinder 3\", \"rear\"."
+        },
+        "source": {
+          "type": "string",
+          "description": "What measured it: \"wideband over CAN\", \"phone GPS\"."
+        },
+        "min": {
+          "type": "number",
+          "description": "The low end of a gauge. A reading can be beyond it."
+        },
+        "max": {
+          "type": "number",
+          "description": "The high end of a gauge. A reading can be beyond it."
+        },
+        "states": {
+          "type": "object",
+          "description": "Names for whole-number values: {\"0\": \"off\", \"1\": \"warming up\"}.",
+          "propertyNames": {
+            "pattern": "^-?[0-9]+$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "type": {
+          "enum": [
+            "u8",
+            "i8",
+            "u16",
+            "i16",
+            "u32",
+            "i32",
+            "f32"
+          ],
+          "description": "Bluetooth only: how the number is packed."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Bluetooth only: reading = number x scale + offset."
+        },
+        "offset": {
+          "type": "number"
+        }
+      }
+    },
+    "calculated": {
+      "type": "object",
+      "description": "Worked out from another reading, by straight lines between points.",
+      "required": [
+        "id",
+        "unit",
+        "from",
+        "points"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/channelId"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "position": {
+          "type": "string",
+          "description": "Where the sensor is, in words from registry.json: \"bank 1\", \"cylinder 3\", \"rear\"."
+        },
+        "source": {
+          "type": "string",
+          "description": "What measured it: \"wideband over CAN\", \"phone GPS\"."
+        },
+        "min": {
+          "type": "number",
+          "description": "The low end of a gauge. A reading can be beyond it."
+        },
+        "max": {
+          "type": "number",
+          "description": "The high end of a gauge. A reading can be beyond it."
+        },
+        "states": {
+          "type": "object",
+          "description": "Names for whole-number values: {\"0\": \"off\", \"1\": \"warming up\"}.",
+          "propertyNames": {
+            "pattern": "^-?[0-9]+$"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        },
+        "from": {
+          "$ref": "#/$defs/channelId"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "outside": {
+          "enum": [
+            "none",
+            "clamp"
+          ],
+          "default": "none"
+        }
+      }
+    },
+    "log": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Never changes, so a log opened twice is one log."
+        },
+        "title": {
+          "type": "string"
+        },
+        "app": {
+          "type": "string"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "required": [
+        "t",
+        "utc"
+      ],
+      "properties": {
+        "t": {
+          "type": "number"
+        },
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "estimated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "t",
+        "type"
+      ],
+      "properties": {
+        "t": {
+          "type": "number"
+        },
+        "durationMs": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How long it lasted, from t. Left out, it is a moment."
+        },
+        "type": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        }
+      }
+    },
+    "setup": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 0,
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The run this corrects. Left out, it is the latest."
+        },
+        "t": {
+          "type": "number",
+          "description": "Something was changed at this time. Left out, it was so for the whole run."
+        },
+        "vehicle": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "year": {
+              "type": "integer"
+            },
+            "make": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string"
+            }
+          }
+        },
+        "engine": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "cylinders": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "displacementCc": {
+              "type": "number"
+            },
+            "cam": {
+              "type": "string"
+            },
+            "ignition": {
+              "type": "string"
+            },
+            "transmission": {
+              "type": "string"
+            },
+            "targetIdleRpm": {
+              "type": "number"
+            }
+          }
+        },
+        "fuel": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "stoich": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "ambient": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "pressureKpa": {
+              "type": "number"
+            },
+            "altitudeM": {
+              "type": "number"
+            },
+            "tempC": {
+              "type": "number"
+            }
+          }
+        },
+        "limits": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "This car's warning limits, by channel id, each in its channel's unit.",
+          "propertyNames": {
+            "$ref": "#/$defs/channelId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "properties": {
+              "below": {
+                "type": "number",
+                "description": "Warn when the reading is lower than this."
+              },
+              "above": {
+                "type": "number",
+                "description": "Warn when the reading is higher than this."
+              },
+              "ext": {
+                "$ref": "#/$defs/ext"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "below"
+                ]
+              },
+              {
+                "required": [
+                  "above"
+                ]
+              }
+            ]
+          }
+        },
+        "carburetors": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "make": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "number": {
+                "type": "string"
+              },
+              "position": {
+                "type": "string"
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/part"
+                }
+              },
+              "ext": {
+                "$ref": "#/$defs/ext"
+              }
+            }
+          }
+        },
+        "ext": {
+          "$ref": "#/$defs/ext"
+        }
+      },
+      "description": "Each section sent takes the place of the one before; null takes it out."
+    },
+    "part": {
+      "type": "object",
+      "required": [
+        "part"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "size"
+          ]
+        },
+        {
+          "required": [
+            "value",
+            "unit"
+          ]
+        }
+      ],
+      "properties": {
+        "part": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string",
+          "description": "As marked on the part."
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

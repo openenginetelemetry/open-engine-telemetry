@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Engine Telemetry: an open format for engine data loggers</title>
+<meta name="description" content="An open format for logging and streaming engine data, such as RPM, air-fuel ratio and vacuum, so any logger can work with any app. With code for ESP32, Arduino and Python.">
+<link rel="canonical" href="https://openenginetelemetry.org/">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Open Engine Telemetry">
+<meta property="og:description" content="An open format for logging and streaming engine data, such as RPM, air-fuel ratio and vacuum, so any logger can work with any app. With code for ESP32, Arduino and Python.">
+<meta property="og:url" content="https://openenginetelemetry.org/">
+{{preview}}{{data}}
+{{fonts}}
+<script src="theme.js"></script>
+<link rel="stylesheet" href="site.css">
+<noscript><style>.live,.theme{display:none!important}</style></noscript>
+</head>
+<body>
+<main>
+<div class="hero"><div class="in" style="padding-bottom:52px">
+  {{top}}
+  <div class="lead" id="content">
+    <h1>An open format for engine data</h1>
+    <p>One way for loggers to save and send readings such as RPM, air-fuel ratio and vacuum, so any app can use them. It works for any engine, and it’s especially useful on carbureted and older ones, where there’s no engine computer to ask. <a href="status/">Version {{version}} is a draft.</a></p>
+  </div>
+  <div class="picker">
+    <h2>What are you making?</h2>
+    <nav class="choose" id="choose" aria-label="What are you making?"><a href="#app"><strong>An app</strong><span>or something that reads logs</span></a><a href="#board"><strong>A board</strong><span>or your own logger</span></a><a href="#product"><strong>A product</strong><span>gauge, sensor or engine computer</span></a></nav>
+    <section class="path" id="app" aria-label="An app">
+      <div class="steps">
+        <div><h3>1. Get a sample log</h3><p>A short one from a made-up drive, with the car’s jets and a note from the driver.</p><a href="examples/drive.oet" download>Download drive.oet</a></div>
+        <div><h3>2. Read it</h3><p>One JavaScript file does it, with nothing to install. In another language, read each line as JSON.</p><a href="oet.mjs" download>Download oet.mjs</a></div>
+        <div><h3>3. Add live readings</h3><p>Over Bluetooth, your app asks the device what it measures, then listens.</p><a href="spec/#part-3-streaming">How streaming works</a></div>
+      </div>
+      <div class="block"><div>JavaScript{{copy}}</div><pre tabindex="0"><code class="js">import { readLog, channel } from './oet.mjs';
+
+const log = readLog(text); // the text of drive.oet
+const { timeMs, values } = channel(log.parts[0], 'engine.rpm');</code></pre></div>
+      <p>Before you release it, go through the five <a href="spec/#rules-for-readers">rules for readers</a>.</p>
+    </section>
+    <section class="path" id="board" aria-label="A board">
+      <div class="steps">
+        <div><h3>1. Start from a project</h3><p>The starter is ESP32 firmware for USB, Bluetooth and an SD card. Its demo needs nothing wired.</p><a href="{{repo}}/tree/main/starter">Open the starter project</a></div>
+        <div><h3>2. Put in your sensors</h3><p>Set your pins, then add what you measure. Use a standard name where there is one.</p><a href="readings/">Find a sensor’s name</a></div>
+        <div><h3>3. Check what it sends</h3><p>The starter’s live view shows the readings in a terminal and saves them. Open what it saved in Check a log to find any problems.</p><a href="check/">Check a log</a></div>
+      </div>
+      <p>Have a sketch already? Add <a href="{{repo}}/tree/main/arduino">the Arduino library</a>, for an ESP32 or an Uno. For an Uno or Nano there’s also <a href="examples/arduino/arduino.ino" download>an example that needs no library</a>. The starter and the library have sent simulated readings from a real ESP32, but real sensors haven’t been tried yet: <a href="status/#code">see what’s been tested</a>.</p>
+    </section>
+    <section class="path" id="product" aria-label="A product">
+      <div class="steps">
+        <div><h3>What does it cover?</h3><p>{{count}} standard readings, plus any you add, and the car’s setup. It can’t control an engine or change a device’s settings.</p><a href="readings/">See the readings</a></div>
+        <div><h3>Is it ready to ship?</h3><p>Not yet. Anything can change until version 1.0. Try it in a prototype and tell us what’s missing.</p><a href="{{repo}}/discussions">Tell us what you need</a></div>
+        <div><h3>What does it cost?</h3><p>Nothing. The Apache 2.0 license allows closed and commercial products.</p><a href="{{repo}}/blob/main/LICENSE">Read the license</a></div>
+      </div>
+      <p>If your product already has its own format, it can stay as it is. <a href="spec/#devices-that-already-exist">An app can convert its readings</a>.</p>
+    </section>
+  </div>
+  <div class="watch">
+    <div><h2>Why share a format?</h2><p>What it’s for and how it works, in under two minutes. With captions.</p><p>If you know OBD-II, it’s a similar idea that also works on cars without it. It’s open and free, and it’s for gauges, displays and charts, not only for finding faults.</p></div>
+    <a class="film" href="explainer.mp4"><img src="explainer.jpg" width="1280" height="720" alt="Three loggers on one side, and a phone, a gauge and a tablet on the other, all connected through Open Engine Telemetry"><span>{{icon play}}Play the video<span>1:50</span></span></a>
+  </div>
+  <div class="agent">
+    <div><h2>Building with an AI agent?</h2><p>Paste this into your request. <a href="guides/coding-agents/">More about agents</a></p></div>
+    <div class="block"><div>Text{{copy}}</div><pre tabindex="0"><code class="text">Log and stream the engine data in Open Engine Telemetry format. Read https://openenginetelemetry.org/llms.txt first.</code></pre></div>
+  </div>
+  <div class="flow">
+    <div class="live"><h2>What the sensors send</h2>
+      <div class="traces" id="traces" role="img" aria-label="Signals from the tach, vacuum and air-fuel sensors"><div><span>Tach</span></div><div><span>Vacuum</span></div><div><span>Air-fuel</span></div></div>
+    </div>
+    <div><h2>What the logger writes</h2>
+      <pre id="tape" class="json">[1,11600,3570,95.5,0.891]
+[1,11800,3727,96.7,0.887]
+[1,12000,3892,96.1,0.875]
+[1,12200,4069,96.1,0.87]
+<b>[1,12400,4260,96.9,0.877]</b></pre>
+    </div>
+    <div class="live"><h2>What an app shows</h2>
+      <div class="dials" id="dials">
+        <div class="dial"><div class="faces" role="img" aria-label="Engine speed gauge"></div><strong>Engine, rpm</strong></div>
+        <div class="dial"><div class="faces" role="img" aria-label="Manifold vacuum gauge"></div><strong>Vacuum, inHg</strong></div>
+        <div class="dial"><div class="faces" role="img" aria-label="Air-fuel ratio gauge"></div><strong>Air-fuel ratio</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="bar"><h2>The newest line, taken apart</h2><button class="live" id="play" type="button">Pause</button></div>
+    <ol class="parts" id="parts">
+      <li><output>1</output><span class="n">1</span><div><strong>Stream</strong><p>Which group of sensors this is.</p></div></li>
+      <li><output>12400</output><span class="n">2</span><div><strong>Time</strong><p>Milliseconds on the device’s own clock.</p></div></li>
+      <li><output>4260</output><span class="n">3</span><div><strong>Engine speed</strong><p>In rpm.</p></div></li>
+      <li><output>96.9</output><span class="n">4</span><div><strong>Manifold pressure</strong><p>In kPa. The gauge shows it as vacuum.</p></div></li>
+      <li><output>0.877</output><span class="n">5</span><div><strong>Lambda</strong><p>The gauge shows it as air-fuel ratio.</p></div></li>
+    </ol>
+    <p class="small">This engine is simulated.</p>
+  </div>
+</div></div>
+
+<div class="band"><div class="in say">
+  <div class="stack">
+    <h2>Say what you measure, then send numbers</h2>
+    <p>A device starts by listing its sensors and their units. The circled numbers match the line above.</p>
+    <p>An app reads this list, so it doesn’t have to be written for one particular device.</p>
+    <p>A missing reading is <code class="json">null</code>, never zero.</p>
+  </div>
+  <div class="block"><div>JSON{{copy}}</div>
+  <ol class="code" id="description">
+    <li><span></span><code class="json">{ "oet": "{{version}}", "run": 41,</code></li>
+    <li><span class="n">1</span><code class="json" style="--i:2">"streams": [ { "id": 1, "everyMs": 200,</code></li>
+    <li><span></span><code class="json" style="--i:4">"channels": [</code></li>
+    <li><span class="n">3</span><code class="json" style="--i:6">{ "id": "engine.rpm", "unit": "rpm" },</code></li>
+    <li><span class="n">4</span><code class="json" style="--i:6">{ "id": "intake.map", "unit": "kPa" },</code></li>
+    <li><span class="n">5</span><code class="json" style="--i:6">{ "id": "mixture.lambda", "unit": "lambda" }</code></li>
+    <li><span></span><code class="json">] } ] }</code></li>
+  </ol></div>
+</div></div>
+
+<div class="band tint"><div class="in links">
+  <h2>Where the readings go</h2>
+  <dl>
+    <div><dt>A log file</dt><dd>Plain text, ending in .oet. If the power cuts out, every finished line still reads. It can also hold the engine, fuel and jets.</dd></div>
+    <div><dt>USB</dt><dd>The device prints the same lines as a log file.</dd></div>
+    <div><dt>Bluetooth Low Energy</dt><dd>For phones. Packets are small, and numbered so an app can tell when one is lost.</dd></div>
+    <div><dt>Classic Bluetooth and Wi-Fi</dt><dd>The same lines as USB. Nobody has tried either on a real device yet, and iPhone apps generally can’t use classic Bluetooth.</dd></div>
+  </dl>
+</div></div>
+
+<div class="band"><div class="in">
+  <h2>Guides with code</h2>
+  {{guides}}
+</div></div>
+
+<div class="band"><div class="in say">
+  <div class="stack">
+    <h2>Have a log already?</h2>
+    <p>Open it here to see its readings as charts, and whether it follows the format. The file stays on your device.</p>
+    <p><a class="button" href="check/">Check a log</a></p>
+  </div>
+  <div class="stack">
+    <h2>What it isn’t</h2>
+    <p>It isn’t an app, a logger or a cloud service: it’s the format between them. It doesn’t plug into an OBD-II port, read trouble codes or give tuning advice, and it can’t control an engine.</p>
+    <p>See <a href="works-with/">what works with it</a> and <a href="status/">what’s been tried so far</a>.</p>
+  </div>
+</div></div>
+
+<div class="band tint" id="sensors"><div class="in">
+  <h2>Standard names for {{count}} readings</h2>
+  <p>Each always has the same unit. These are the ones most loggers have.</p>
+  <ul class="common">
+{{common}}
+  </ul>
+  <p class="all"><a class="button" href="readings/">See all {{count}} readings</a></p>
+</div></div>
+
+</main>
+{{footer}}
+<script type="module" src="site.js"></script>
+<script type="module" src="copy.js"></script>
+<script type="module" src="video.js"></script>
+</body>
+</html>

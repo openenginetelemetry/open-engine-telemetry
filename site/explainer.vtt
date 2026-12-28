@@ -1,0 +1,145 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:03.418
+Say you build a logger
+that reads your engine:
+
+2
+00:00:03.418 --> 00:00:06.700
+its speed, its vacuum,
+and its air-fuel ratio.
+
+3
+00:00:06.850 --> 00:00:11.316
+It works great. But the numbers only
+make sense to the app you wrote for it.
+
+4
+00:00:11.566 --> 00:00:14.708
+Now somebody else builds a
+gauge you'd love to use.
+
+5
+00:00:14.758 --> 00:00:18.533
+It can't read your logger, because it
+doesn't know what your numbers mean.
+
+6
+00:00:18.833 --> 00:00:20.885
+So one of you writes more code.
+
+7
+00:00:20.935 --> 00:00:23.955
+And so does the next person,
+and the one after that.
+
+8
+00:00:24.455 --> 00:00:28.943
+Open Engine Telemetry is a shared
+way to write those numbers down.
+
+9
+00:00:29.243 --> 00:00:34.131
+If you know OBD-II, it's a similar
+idea, for cars that don't have it.
+
+10
+00:00:34.181 --> 00:00:38.580
+But it's open and free, and it isn't
+just for scanning and diagnosing.
+
+11
+00:00:38.630 --> 00:00:42.210
+It's for interesting gauges,
+displays, and analytics.
+
+12
+00:00:42.513 --> 00:00:46.079
+First, your logger says what it
+measures, and in what units.
+
+13
+00:00:46.179 --> 00:00:49.593
+Then it sends the readings,
+one short line at a time.
+
+14
+00:00:49.893 --> 00:00:52.679
+Now any app that knows
+the format can show them:
+
+15
+00:00:52.729 --> 00:00:56.792
+on a gauge, on a chart, or from
+a file you saved last summer.
+
+16
+00:00:57.392 --> 00:01:00.689
+So if you make a logger, you
+don't have to make an app too.
+
+17
+00:01:00.839 --> 00:01:04.371
+And if you make an app, it can
+read loggers you've never seen.
+
+18
+00:01:04.871 --> 00:01:07.765
+Forty-six readings already
+have standard names,
+
+19
+00:01:07.765 --> 00:01:11.390
+like engine speed, oil
+pressure, and air temperature.
+
+20
+00:01:11.540 --> 00:01:15.551
+If yours isn't on the list, name
+it under a web address you own.
+
+21
+00:01:15.601 --> 00:01:17.348
+You don't have to ask anyone.
+
+22
+00:01:17.848 --> 00:01:20.859
+You can save the readings
+to a plain text file,
+
+23
+00:01:20.859 --> 00:01:23.850
+or send them live, over USB or Bluetooth.
+
+24
+00:01:24.350 --> 00:01:26.509
+Got a log? Open it on the site.
+
+25
+00:01:26.559 --> 00:01:29.739
+You'll see what's in it, and
+anything that needs fixing.
+
+26
+00:01:30.386 --> 00:01:32.240
+It's free and open source.
+
+27
+00:01:32.386 --> 00:01:35.577
+You can change it, and use
+it in something you sell.
+
+28
+00:01:36.306 --> 00:01:40.344
+There's code for Arduino, and a
+starter project to build from.
+
+29
+00:01:40.544 --> 00:01:44.122
+If you're building something, try
+it, and tell us what's missing.
+
+30
+00:01:44.422 --> 00:01:47.528
+It's all at openenginetelemetry.org.

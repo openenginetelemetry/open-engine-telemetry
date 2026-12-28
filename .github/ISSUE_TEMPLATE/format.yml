@@ -1,0 +1,17 @@
+name: Change to the format
+description: Something the format can't do today
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do, and what stops you?
+    validations: { required: true }
+  - type: textarea
+    id: tried
+    attributes:
+      label: Why isn't a channel or record under your own domain enough?
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea, if you have one

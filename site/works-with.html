@@ -1,0 +1,23 @@
+<div id="content" class="in main narrow">
+  <p class="intro">Devices and apps that use the format. It’s new, so this list is short. <a href="../status/">Status</a> says how far each part of the format has got.</p>
+  <div class="scroll"><table class="cards" role="table">
+    <thead role="rowgroup"><tr role="row"><th role="columnheader">Name</th><th role="columnheader">What it does with the format</th><th role="columnheader">State</th></tr></thead>
+    <tbody role="rowgroup">
+      <tr role="row"><td role="cell"><a href="https://carbscope.com">CarbScope app</a></td><td role="cell" data-label="What it does">Shows live readings over Bluetooth, tried with the logger starter below. Saves drives as .oet logs, and opens logs from any maker.</td><td role="cell" data-label="State">In private testing</td></tr>
+      <tr role="row"><td role="cell"><a href="https://carbscope.com">CarbScope Hub</a>, a logger for carbureted engines</td><td role="cell" data-label="What it does">Sends live readings over Bluetooth and USB.</td><td role="cell" data-label="State">Built, not yet confirmed on a real Hub</td></tr>
+      <tr role="row"><td role="cell"><a href="{{repo}}/tree/main/arduino">Arduino library</a></td><td role="cell" data-label="What it does">Sends readings over USB or to a file, and over Bluetooth from an ESP32.</td><td role="cell" data-label="State">Tried on a real ESP32, with simulated readings</td></tr>
+      <tr role="row"><td role="cell"><a href="{{repo}}/tree/main/starter">Logger starter</a>, firmware for an ESP32 board</td><td role="cell" data-label="What it does">Sends readings over USB and Bluetooth, and saves them to an SD card.</td><td role="cell" data-label="State">Tried on a real ESP32, with simulated readings</td></tr>
+      <tr role="row"><td role="cell"><a href="{{repo}}/tree/main/starter#try-it-with-nothing-wired">Live view</a>, a Python script in the starter</td><td role="cell" data-label="What it does">Shows a logger’s readings in a terminal, over USB or Bluetooth, and saves them as a log. For Mac, Windows, Linux and WSL.</td><td role="cell" data-label="State">Tried with a real ESP32 on a Mac</td></tr>
+      <tr role="row"><td role="cell"><a href="../examples/arduino/arduino.ino" download>Arduino example</a></td><td role="cell" data-label="What it does">Sends three readings over USB, from an Uno or Nano.</td><td role="cell" data-label="State">An example to build on</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Add yours</h2>
+  <p>Anything that reads or writes the format can be here, finished or not. Tell us its name, what it does with the format and how far along it is.</p>
+  <p><a class="button" href="{{repo}}/issues/new?template=works-with.yml">Add a device or app</a></p>
+  <h2>Before you add it</h2>
+  <ul>
+    <li>Try a log from it in <a href="../check/">Check a log</a>. It should show no problems.</li>
+    <li>An app should follow the five <a href="../spec/#rules-for-readers">rules for readers</a>.</li>
+    <li>Being listed isn’t an approval or a test result. The maker says what works.</li>
+  </ul>
+</div>
