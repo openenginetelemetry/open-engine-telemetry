@@ -203,16 +203,18 @@ export function build(out) {
     if (!(name in from)) throw new Error(`site: nothing to put in {{${name}}}`);
     return from[name];
   });
-  const around = (path, up) => ({ top: top(path, up, parts), footer: fill(read('site/footer.html'), { up }) });
+  // `file` is where the page's words are, for a link to change them.
+  const edit = (file) => `<p class="in edit"><a href="${repo}/edit/main/${file}">${icon('github')}Edit this page on GitHub</a></p>\n`;
+  const around = (path, up, file) => ({ top: top(path, up, parts), edit: file ? edit(file) : '', footer: fill(read('site/footer.html'), { up }) });
   mkdirSync(join(out, 'spec'), { recursive: true });
   mkdirSync(join(out, 'schema'), { recursive: true });
   const guides = Object.entries(GUIDES);
   const list = (up) => `<ul class="guides">${guides.map(([name, g]) => `<li><a href="${up}${name}/">${escape(g.short)}</a><p>${escape(g.about)}</p></li>`).join('')}</ul>`;
   writeFileSync(join(out, 'index.html'), paint(fill(read('site/index.html'), { ...around('', ''), guides: list('guides/'), data: ld({ '@type': 'WebSite', name: 'Open Engine Telemetry', url: 'https://openenginetelemetry.org/' }) })));
-  writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html'), around('spec', '../')));
+  writeFileSync(join(out, 'spec/index.html'), fill(read('site/spec.html'), around('spec', '../', 'SPEC.md')));
   for (const [path, page] of Object.entries(PAGES)) {
     mkdirSync(join(out, path), { recursive: true });
-    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, data: '', path, ...around(path, '../'), body: paint(fill(read(`site/${path}.html`))) }));
+    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html'), { ...page, data: '', path, ...around(path, '../', path === 'readings' ? 'registry.json' : `site/${path}.html`), body: paint(fill(read(`site/${path}.html`))) }));
   }
   mkdirSync(join(out, 'guides'), { recursive: true });
   const index = { title: 'Guides', head: 'How to log engine data: ESP32, SD card, Python', about: 'Short how-to guides with code for logging engine data with an ESP32, reading a log in Python and converting CSV.' };
@@ -225,7 +227,7 @@ export function build(out) {
     mkdirSync(join(out, path), { recursive: true });
     const body = `<div id="content" class="in main"><article class="guide">${guide(name)}<p class="after"><a href="../">All guides</a>. Something doesn’t work? <a href="${repo}/issues/new?template=problem.yml">Tell us</a>.</p></article></div>\n<script type="module" src="../../copy.js"></script>`;
     // Its files are one folder further down than the other pages'.
-    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html').replaceAll('="../', '="../../'), { title: g.short, head: g.title, about: g.about, data, path, ...around('guides', '../../'), body }));
+    writeFileSync(join(out, path, 'index.html'), fill(read('site/page.html').replaceAll('="../', '="../../'), { title: g.short, head: g.title, about: g.about, data, path, ...around('guides', '../../', `guides/${name}.md`), body }));
     writeFileSync(join(out, `${path}.md`), plain(read(`guides/${name}.md`)));
   }
   for (const f of ['esp32-usb', 'esp32-sd', 'python']) cpSync(join(root, 'guides', f), join(out, 'guides', f), { recursive: true, filter: (from) => !from.includes('__pycache__') });
