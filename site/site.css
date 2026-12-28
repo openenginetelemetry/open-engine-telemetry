@@ -149,6 +149,7 @@ dd{margin:0}
 /* The video */
 .watch{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:16px 56px;margin-bottom:64px}
 .watch h2{font-size:28px;margin-bottom:8px}
+.watch p+p{margin-top:12px}
 .film{display:block;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--box);color:var(--box-ink);text-decoration:none}
 .film img{display:block;width:100%;height:auto}
 video.film{width:100%;height:auto}
@@ -248,7 +249,7 @@ summary{min-height:44px;font:600 19px/44px var(--head);cursor:pointer}
 .foot h2{font-size:32px;margin-bottom:8px}
 .icon{flex:none;width:20px;height:20px}
 .icon-x{padding:1px}
-.foot .touch a{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px}
+.foot .touch a{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px;overflow-wrap:anywhere}
 .foot .follow{display:flex;flex-wrap:wrap;gap:0 28px;margin:0;padding:0;list-style:none}
 .foot .fine{margin-top:24px;padding-top:20px;border-top:1px solid var(--foot-line);font-size:15px}
 
