@@ -29,12 +29,16 @@ function readings(channels) {
   const about = (text) => escape(text).replace('see Location in SPEC.md', '<a href="../spec/#location">see Location</a>').replace('see SPEC.md', '<a href="../spec/#vacuum-lambda-and-throttle">see why</a>');
   const groups = Map.groupBy(channels, (c) => { const kind = c.id.split('.')[0]; return GROUPS[kind] ?? kind; });
   const jump = [...groups.keys()].map((name) => `<a href="#${place(name)}">${escape(name)}</a>`).join('');
-  const list = [...groups].map(([name, rows]) => `<section id="${place(name)}"><h2>${escape(name)}</h2><div class="readings">
+  const cell = (label, html, name = '') => `<td role="cell" data-label="${label}"${name && ` class="${name}"`}>${html}</td>`;
+  /** What a reading has no code or name for is blank to look at, and "None" to a screen reader. */
+  const maybe = (label, html) => cell(label, html || '<span class="unseen">None</span>', html ? '' : 'none');
+  const head = ['Reading', 'Unit', 'What it is', 'Example', 'OBD-II', 'VSS'].map((h) => `<th role="columnheader" scope="col">${h}</th>`).join('');
+  const list = [...groups].map(([name, rows]) => `<section id="${place(name)}"><h2>${escape(name)}</h2><table class="readings" role="table" aria-label="${escape(name)}"><thead role="rowgroup"><tr role="row">${head}</tr></thead><tbody role="rowgroup">
 ${rows.map((c) => {
     const [value, means] = examples[c.id];
-    return `<article class="reading" id="${escape(c.id)}" data-find="${findable(c)}"><h3><a href="#${escape(c.id)}">${escape(c.name)}</a> <b>${escape(UNITS[c.unit] ?? c.unit)}</b></h3><code class="id">${escape(c.id)}</code><p>${about(c.about)}</p><dl><div><dt>Example</dt><dd><code class="json">${value}</code>, ${escape(means)}</dd></div>${c.obd2 ? `<div><dt>OBD-II</dt><dd>PID ${c.obd2.map(escape).join(' or ')}</dd></div>` : ''}${c.vss ? `<div><dt>VSS</dt><dd><code>${escape(c.vss).replaceAll('.', '.<wbr>')}</code></dd></div>` : ''}</dl></article>`;
+    return `<tr class="reading" role="row" id="${escape(c.id)}" data-find="${findable(c)}"><th role="rowheader" scope="row"><h3><a href="#${escape(c.id)}">${escape(c.name)}</a></h3><code class="id">${escape(c.id)}</code></th>${cell('Unit', `<b>${escape(UNITS[c.unit] ?? c.unit)}</b>`)}${cell('What it is', about(c.about), 'about')}${cell('Example', `<div><code class="json">${value}</code><span>${escape(means)}</span></div>`)}${maybe('OBD-II', c.obd2 && `PID ${c.obd2.map(escape).join(' or ')}`)}${maybe('VSS', c.vss && `<code>${escape(c.vss).replaceAll('.', '.<wbr>')}</code>`)}</tr>`;
   }).join('\n')}
-</div></section>`).join('\n');
+</tbody></table></section>`).join('\n');
   return { jump, readings: list };
 }
 /** The ones most loggers have, for the home page. */
