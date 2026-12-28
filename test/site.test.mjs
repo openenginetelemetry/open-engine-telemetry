@@ -17,7 +17,7 @@ const page = (path) => readFileSync(join(out, path), 'utf8');
 const text = (html) => html.replace(/<[^>]+>/g, '');
 
 test('the readings page has every standard channel, each with an example and an address of its own', () => {
-  const rows = [...page('readings/index.html').matchAll(/<article class="reading" id="([^"]+)".*?<dt>Example<\/dt><dd><code class="json">(.*?)<\/code>/g)].map((m) => [m[0], m[1], text(m[2])]);
+  const rows = [...page('readings/index.html').matchAll(/<tr class="reading" role="row" id="([^"]+)".*?data-label="Example"><div><code class="json">(.*?)<\/code>/g)].map((m) => [m[0], m[1], text(m[2])]);
   assert.deepEqual(rows.map((m) => m[1]).sort(), registry.channels.map((c) => c.id).sort());
   for (const [, id, value] of rows) assert.ok(Number.isFinite(Number(value)), id);
   assert.deepEqual(Object.keys(JSON.parse(readFileSync(new URL('../site/readings.json', import.meta.url), 'utf8'))).sort(), registry.channels.map((c) => c.id).sort());

@@ -25,7 +25,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 - Types for `Result`, `sampleBytes` and `problems` in the reference code.
 - The Arduino example gives its pace, `everyMs`, so an app can tell when its readings are stale.
 - The home page says how a device connects.
-- The site has a page for every standard reading's name, unit, meaning, OBD-II code and an example value. Each reading has its own link, such as `readings/#engine.rpm`.
+- The site has a page for every standard reading's name, unit, meaning, OBD-II code and an example value. They are in tables, one for each kind of reading, and each has its own link, such as `readings/#engine.rpm`.
 - Guides with code: an ESP32 logger over USB, one that writes to an SD card, one that sends over Bluetooth, reading a log in Python, converting a CSV log, and using the format with a coding agent. The home page has a line to give an agent.
 - The site is ready for search engines: a sitemap, a title and description for each page, and a page for wrong addresses.
 - Code on the site has more colors, one for each kind of thing in it, and every block has a copy icon.
