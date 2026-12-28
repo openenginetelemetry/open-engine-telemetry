@@ -40,7 +40,7 @@ const log = readLog(readFileSync('examples/drive.oet', 'utf8'));
 const { timeMs, values } = channel(log.parts[0], 'engine.rpm');
 ```
 
-This repository is also the npm package `open-engine-telemetry`, which isn't published yet. `npm pack` makes a file you can install. Then import from `'open-engine-telemetry'`, and check a log with `npx open-engine-telemetry my-drive.oet`.
+It's also on npm. Run `npm install open-engine-telemetry`, then import from `'open-engine-telemetry'`.
 
 ## See it live
 
@@ -59,11 +59,10 @@ On Windows, type `py` in place of `python3`. It should work with any logger that
 You need Node 22 or later.
 
 ```bash
-npm ci
-node tools/check.mjs my-device.json my-drive.oet
+npx open-engine-telemetry my-device.json my-drive.oet
 ```
 
-It checks a device's description or a log against the format, and gives the line of each problem. The website's "Check a log" page does the same in a browser, without sending the file anywhere. `npm run check` runs the examples and tests.
+It checks a device's description or a log against the format, and gives the line of each problem. The website's "Check a log" page does the same in a browser, without sending the file anywhere. In a copy of this repository, `npm ci` and then `npm run check` runs the examples and tests.
 
 ## What's here
 

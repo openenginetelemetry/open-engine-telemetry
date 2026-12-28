@@ -9,9 +9,8 @@
   <p class="unseen" id="said" role="status"></p>
   <div id="result"></div>
   <h2>On the command line</h2>
-  <p>The same checks run in a copy of <a href="{{repo}}">the project’s files</a>, with Node 22 or later.</p>
-  <div class="block sh"><div>Terminal{{copy}}</div><pre tabindex="0"><code class="sh">npm ci
-node tools/check.mjs my-device.json my-drive.oet</code></pre></div>
+  <p>The same checks run on your computer, with Node 22 or later.</p>
+  <div class="block sh"><div>Terminal{{copy}}</div><pre tabindex="0"><code class="sh">npx open-engine-telemetry my-device.json my-drive.oet</code></pre></div>
   <p class="after">To try the page with your own logger, save what it prints over USB to a file ending in .oet. <a href="{{repo}}/tree/main/starter#try-it-with-nothing-wired">The starter’s live view</a> can do that for you, over USB or Bluetooth.</p>
   <template id="copy">{{copy}}</template>
 </div>

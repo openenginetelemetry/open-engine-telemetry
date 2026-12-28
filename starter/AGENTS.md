@@ -47,14 +47,12 @@ python3 tools/logger.py usb --seconds 10 --save check.oet
 
 On Windows it's `py`, not `python3`. It ends with how many samples came and how many were lost. To test Bluetooth, use `bluetooth` in place of `usb`. On a Mac a person has to run that in Terminal, because macOS keeps Bluetooth from most programs an agent starts.
 
-The checker is in the format's repository and needs Node 22 or later. Get it once, outside this project, then run it:
+Then run the format's checker, which needs Node 22 or later:
 
 ```bash
-git clone https://github.com/openenginetelemetry/open-engine-telemetry ../open-engine-telemetry
-npm ci --prefix ../open-engine-telemetry
-node ../open-engine-telemetry/tools/check.mjs check.oet
+npx open-engine-telemetry check.oet
 ```
 
-It should print `ok`. Don't use `npx open-engine-telemetry`: that package isn't published yet. A line of type `fault` in the file that starts "Firmware mistake" means that a `record()` call doesn't match its stream.
+It should print `ok`. A line of type `fault` in the file that starts "Firmware mistake" means that a `record()` call doesn't match its stream.
 
 Say what you tested on a real board, and what you only compiled. Before you write anything beyond this, such as a drive's setup, warning limits or another connection, read the [specification](https://openenginetelemetry.org/spec.md).

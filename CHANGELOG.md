@@ -11,10 +11,10 @@ Changes to the format and its reference code. Dates are year-month-day.
 - The checker's results are in color in a terminal, and the tests run on Windows and Mac too. The guide's `read_oet.py` no longer leaves a blank line after each row on Windows.
 - The home page has a short video about why a shared format helps, with captions. It says how the format is like OBD-II and how it differs, and so does the page.
 - The site and guides point to `starter/tools/logger.py` for seeing and saving what a logger sends. The Bluetooth guide installs the library from its own ZIP, with no folder to rename.
-- The library and the starter have repositories of their own, copied from here, and each says where to report a problem or send a fix. The starter's docs check a log on the site or with this repository's checker, because the npm package isn't published yet.
+- The library and the starter have repositories of their own, copied from here, and each says where to report a problem or send a fix. The starter's docs check a log on the site or with the npm package.
 - The site says that a real ESP32 has sent simulated readings, and that the CarbScope app has shown them live.
 - The site points to the library and the starter, and its status page says how far each has been tested.
-- The reference code can be packed for npm as `open-engine-telemetry`, with the checker as a command. It isn't published yet.
+- The reference code is on npm as `open-engine-telemetry`, with the checker as a command: `npx open-engine-telemetry my-drive.oet`.
 - "Extending the format" in the specification gathers the rules for data of your own, with an example of each kind, and `examples/extensions.oet` has them all in one log. The format is the same: the schema and reference code already worked this way. Two things they did weren't written down: where `ext` can go, and that a later setup line replaces only the `ext` domains in it.
 - The Arduino example sends a channel of its own.
 - The site and the specification say the format is for any engine, not only carbureted and older ones. No rule changed.
