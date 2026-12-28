@@ -36,7 +36,7 @@ The resistors bring the wideband's 5 V down to about 1.7 V. An ESP32 pin can't t
 ## Check it
 
 1. Load the sketch, and open the serial monitor at 115200 baud. The first line starts with `{"oet"`.
-2. Save what it prints to a file ending in `.oet`.
+2. Close the monitor and save what it prints to a file ending in `.oet`. [The starter's live view](../starter/README.md#try-it-with-nothing-wired) does that, and shows the readings while it saves.
 3. Open the file in [Check a log](https://openenginetelemetry.org/check/). It should find no problems.
 
 A line such as `[1,61000,820,2.5]` is stream 1, at 61,000 ms, with 820 rpm and 2.5 V.

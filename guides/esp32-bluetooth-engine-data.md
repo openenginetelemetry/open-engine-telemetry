@@ -10,11 +10,10 @@ This sketch sends engine speed and manifold pressure over Bluetooth Low Energy, 
 
 ## Add the library
 
-It isn't in the Arduino IDE's Library Manager yet, so copy it in:
+It isn't in the Arduino IDE's Library Manager yet, so add it by hand:
 
-1. Download [the format's repository](https://github.com/openenginetelemetry/open-engine-telemetry) as a ZIP (Code, then Download ZIP) and unzip it.
-2. Copy its `arduino` folder into the `libraries` folder of your sketchbook, and rename it `OpenEngineTelemetry`.
-3. Restart the Arduino IDE.
+1. Download [the library as a ZIP](https://github.com/openenginetelemetry/open-engine-telemetry-arduino/archive/refs/heads/main.zip). Leave it zipped.
+2. In the Arduino IDE, choose Sketch > Include Library > Add .ZIP Library, and pick that file.
 
 [The library's own page](../arduino/README.md) lists everything it can do.
 
@@ -32,7 +31,7 @@ If the sketch is too big for your board, choose "Huge APP" under Tools > Partiti
 2. Save what it prints to a file ending in `.oet`, and open it in [Check a log](https://openenginetelemetry.org/check/). It should find no problems.
 3. In the scanner app, connect to "OET demo" and turn on notifications for the characteristic that starts with `e7cb02a3`. A packet of 12 bytes should arrive ten times a second.
 
-The scanner shows bytes, not readings. [The specification](../SPEC.md#frames) says what each one is.
+The scanner shows bytes, not readings. [The specification](../SPEC.md#frames) says what each one is. To see the readings on a computer, use [the starter's live view](../starter/README.md#try-it-with-nothing-wired).
 
 ## Make it yours
 
