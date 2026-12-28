@@ -10,7 +10,8 @@ Changes to the format and its reference code. Dates are year-month-day.
 - `starter/tools/logger.py` shows a logger's readings live over USB or Bluetooth, and saves them, on Windows, Mac, WSL and Linux.
 - The checker's results are in color in a terminal, and the tests run on Windows and Mac too. The guide's `read_oet.py` no longer leaves a blank line after each row on Windows.
 - The home page has a short video about why a shared format helps, with captions. It says how the format is like OBD-II and how it differs, and so does the page.
-- The site and guides point to `starter/tools/logger.py` for seeing and saving what a logger sends. The Bluetooth guide installs the library from its own ZIP, with no folder to rename.
+- The site and guides point to `starter/tools/logger.py` for seeing and saving what a logger sends. The Bluetooth guide installs the library from the Library Manager.
+- The library is in the Arduino IDE's Library Manager, as `OpenEngineTelemetry`.
 - The library and the starter have repositories of their own, copied from here, and each says where to report a problem or send a fix. The starter's docs check a log on the site or with the npm package.
 - The site's pages link to the file each one is made from, to suggest a change on GitHub.
 - The site says that a real ESP32 has sent simulated readings, and that the CarbScope app has shown them live.

@@ -10,10 +10,10 @@ This sketch sends engine speed and manifold pressure over Bluetooth Low Energy, 
 
 ## Add the library
 
-It isn't in the Arduino IDE's Library Manager yet, so add it by hand:
+1. In the Arduino IDE, choose Tools > Manage Libraries.
+2. Search for `OpenEngineTelemetry`, and install it.
 
-1. Download [the library as a ZIP](https://github.com/openenginetelemetry/open-engine-telemetry-arduino/archive/refs/heads/main.zip). Leave it zipped.
-2. In the Arduino IDE, choose Sketch > Include Library > Add .ZIP Library, and pick that file.
+If it isn't listed, download [the library as a ZIP](https://github.com/openenginetelemetry/open-engine-telemetry-arduino/archive/refs/heads/main.zip), then choose Sketch > Include Library > Add .ZIP Library and pick that file.
 
 [The library's own page](../arduino/README.md) lists everything it can do.
 
