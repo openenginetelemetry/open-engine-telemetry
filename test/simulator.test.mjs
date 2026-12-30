@@ -105,6 +105,23 @@ describe('the simulator', () => {
     assert.equal(last(description, samples, 'position.longitude'), -74.0445);
   });
 
+  test('sweeps every sensor from its lowest reading to its highest', async () => {
+    const sim = await start('sensors', 'sweep.json');
+    await sim.change({ do: 'all' });
+    await sim.change({ do: 'engine', to: 'sweep' });
+    const seen = new Map();
+    // A whole sweep takes 20 seconds.
+    for (const end = Date.now() + 21_000; Date.now() < end; await new Promise((r) => setTimeout(r, 200))) {
+      for (const s of (await sim.change({ do: 'engine', to: 'sweep' })).sensors) {
+        const at = (s.now - s.low) / (s.high - s.low);
+        const [low, high] = seen.get(s.id) ?? [1, 0];
+        seen.set(s.id, [Math.min(low, at), Math.max(high, at)]);
+      }
+    }
+    assert.equal(seen.size, registry.channels.length);
+    for (const [id, [low, high]] of seen) assert.ok(low >= 0 && low < 0.01 && high > 0.99 && high <= 1, `${id} went from ${low} to ${high}`);
+  });
+
   test('holds a reading, unplugs a sensor and loses samples when told to', async () => {
     const sim = await start('sensors', 'held.json');
     const description = await connect(sim);

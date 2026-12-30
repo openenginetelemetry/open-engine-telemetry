@@ -93,7 +93,8 @@ CLIMBS = {"engine.rpm", "vehicle.speed", "intake.air_flow", "fuel.flow", "exhaus
 FLAT = {"bool", "count"}  # whole steps
 STEADY = {"engine.hours", "fuel.used", "fuel.level", "fuel.ethanol", "ambient.pressure", "ambient.temp", "ambient.humidity", "position.latitude", "position.longitude", "position.altitude", "carburetor.choke"}
 START = ["engine.rpm", "mixture.lambda", "intake.map", "intake.throttle", "engine.coolant_temp", "engine.oil_pressure", "electrical.battery"]
-ENGINES = ["loop", "off", "idle", "cruise", "full"]
+ENGINES = ["loop", "off", "idle", "cruise", "full", "sweep"]
+SWEEP = 20  # seconds from the lowest reading to the highest and back
 OWN_ID = re.compile(r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*/[a-z0-9_.]+")
 
 # The loop, as (seconds, from idle to cruise, throttle open, engine speed's climb): idle, pull away, cruise, a pull, slow down.
@@ -177,8 +178,9 @@ class Sensor:
             return self.recorded.at(seconds)
         kind = kind_of(self.id)
         t = seconds + self.phase
-        if not kind:  # Nobody knows what it does, so it goes from end to end and back.
-            return mix(self.low, self.high, 0.5 - 0.5 * math.cos(t * math.tau / 20))
+        if engine == "sweep" or not kind:  # Nobody knows what a maker's own does, so it always goes from end to end.
+            value = mix(self.low, self.high, 0.5 - 0.5 * math.cos((seconds if engine == "sweep" else t) * math.tau / SWEEP))
+            return round(value) if self.unit in FLAT else value
         off, idle, cruise, full = STANDARD[kind][6:]
         if engine == "off":
             value = off

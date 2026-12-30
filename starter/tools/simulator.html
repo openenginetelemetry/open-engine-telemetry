@@ -42,7 +42,7 @@ form button{justify-self:start;grid-column:span 4}
 <p id="error" role="alert" hidden></p>
 <div class="controls">
   <fieldset id="engines"><legend>What the engine does</legend><div class="row">
-    <button data-engine="loop">Drive loop</button><button data-engine="off">Off</button><button data-engine="idle">Idle</button><button data-engine="cruise">Cruise</button><button data-engine="full">Full throttle</button>
+    <button data-engine="loop">Drive loop</button><button data-engine="off">Off</button><button data-engine="idle">Idle</button><button data-engine="cruise">Cruise</button><button data-engine="full">Full throttle</button><button data-engine="sweep">Sweep everything</button>
   </div></fieldset>
   <fieldset><legend>What goes wrong</legend><div class="row">
     <button data-do="away">Vanish for 10 seconds</button><button data-do="restart">Restart the device</button>
@@ -50,7 +50,7 @@ form button{justify-self:start;grid-column:span 4}
   </div></fieldset>
 </div>
 <h2>Sensors</h2>
-<p class="mute" style="margin-bottom:14px">Move a slider to hold a reading there. Auto lets it follow the engine again.</p>
+<p class="mute" style="margin-bottom:14px">Move a slider to hold a reading there. Auto lets it go again. Sweep everything takes each sensor on Auto from its lowest reading to its highest and back, every 20 seconds.</p>
 <div id="sensors"></div>
 <div class="add" id="add">
   <section><h2>Add a standard sensor</h2><div class="row"><select id="standard" aria-label="Standard sensor"></select><button id="add-standard">Add</button><button data-do="all">Add all</button></div></section>
