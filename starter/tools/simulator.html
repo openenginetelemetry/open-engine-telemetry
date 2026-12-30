@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine simulator</title>
+<style>
+:root{color-scheme:light dark;--page:light-dark(#fff,#1b1b1b);--ink:light-dark(#1b1b1a,#f3f2ef);--mute:light-dark(#595854,#b8b6b1);--line:light-dark(#dcdbd7,#424140);--edge:light-dark(#85837e,#8d8b86);--accent:light-dark(#b04300,#ff9147);--tint:light-dark(#f6f6f4,#262626);--on:light-dark(#b84700,#ff8a33);--on-ink:light-dark(#fff,#1b1005);--good:light-dark(#38661a,#a5cf7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:1100px;padding:28px 24px 60px;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:26px;margin:0;line-height:1.2}
+h2{font-size:18px;margin:0 0 12px}
+p{margin:0}
+.mute,small{color:var(--mute)}
+#status{margin-top:4px;color:var(--mute)}#status.good{color:var(--good)}
+#error{margin-top:16px;padding:10px 14px;border-left:3px solid var(--on);background:var(--tint)}
+.controls{display:flex;flex-wrap:wrap;gap:24px 40px;margin:28px 0 32px}
+fieldset{border:0;margin:0;padding:0}
+legend,.label{padding:0;margin-bottom:6px;font-size:14px;color:var(--mute);display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input:not([type=range]){font:inherit;color:inherit;min-height:38px;padding:5px 12px;border:1px solid var(--edge);border-radius:6px;background:var(--page)}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--on-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--on);height:28px}
+.sensor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 100px 60px auto;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sensor b{font-weight:600;display:block;line-height:1.3}
+.sensor small{font:12.5px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.sensor input[type=number]{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.sensor.out input{opacity:.35}
+.add{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:32px 48px}
+form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+form .wide{grid-column:span 4}form .half{grid-column:span 2}form input{width:100%}
+form button{justify-self:start;grid-column:span 4}
+.add select{flex:1}
+[hidden]{display:none!important}
+@media(max-width:760px){.sensor{grid-template-columns:minmax(0,1fr) 100px 56px}.sensor>:first-child{grid-column:1/-1}.sensor>:nth-child(2){grid-column:1}.sensor>.row{grid-column:1/-1}}
+</style>
+<main>
+<h1>Engine simulator</h1>
+<p id="status" role="status">Starting…</p>
+<p id="error" role="alert" hidden></p>
+<div class="controls">
+  <fieldset id="engines"><legend>What the engine does</legend><div class="row">
+    <button data-engine="loop">Drive loop</button><button data-engine="off">Off</button><button data-engine="idle">Idle</button><button data-engine="cruise">Cruise</button><button data-engine="full">Full throttle</button>
+  </div></fieldset>
+  <fieldset><legend>What goes wrong</legend><div class="row">
+    <button data-do="away">Vanish for 10 seconds</button><button data-do="restart">Restart the device</button>
+    <label class="row">Lose <input id="lose" type="number" min="0" max="100" value="0" style="width:76px"> % of samples</label>
+  </div></fieldset>
+</div>
+<h2>Sensors</h2>
+<p class="mute" style="margin-bottom:14px">Move a slider to hold a reading there. Auto lets it follow the engine again.</p>
+<div id="sensors"></div>
+<div class="add" id="add">
+  <section><h2>Add a standard sensor</h2><div class="row"><select id="standard" aria-label="Standard sensor"></select><button id="add-standard">Add</button><button data-do="all">Add all</button></div></section>
+  <section><h2>Add your own</h2><form id="own">
+    <label class="wide"><span class="label">Id, under a web domain</span><input name="id" placeholder="example.com/knock_level" required autocapitalize="none" spellcheck="false"></label>
+    <label class="half"><span class="label">Name</span><input name="name" placeholder="Knock level"></label><label class="half"><span class="label">Unit</span><input name="unit" placeholder="V" required></label>
+    <label><span class="label">Lowest</span><input name="low" type="number" step="any" value="0" required></label><label><span class="label">Highest</span><input name="high" type="number" step="any" value="100" required></label>
+    <label class="half"><span class="label">A sample every, ms</span><input name="every" type="number" min="20" max="10000" value="100" required></label>
+    <button>Add</button></form></section>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const key = location.hash.slice(1);
+const rows = new Map();
+let have = [];
+
+async function call(path, body) {
+  try {
+    const answer = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Key': key }, body: body && JSON.stringify(body) });
+    if (answer.status === 403) return say('Open the address that the terminal shows. This one is from an earlier start.');
+    const state = await answer.json();
+    show(state);
+    if (body) problem(state.error);
+    return !state.error;
+  } catch {
+    say('The simulator has stopped. Start it again in the terminal, and use the page that it opens.');
+  }
+}
+const change = (body) => call('/change', body);
+function say(text, good = false) { if ($('status').textContent !== text) $('status').textContent = text; $('status').className = good ? 'good' : ''; }
+function problem(text) { $('error').hidden = !text; $('error').textContent = text ?? ''; }
+
+function make(s) {
+  const row = document.createElement('div');
+  row.className = 'sensor';
+  row.innerHTML = '<div><b></b><small></small></div><input type="range"><input type="number"><span class="mute"></span><div class="row"><button>Auto</button><button>Unplug</button><button>Remove</button></div>';
+  const [slide, number] = row.querySelectorAll('input'), [auto, plug, remove] = row.querySelectorAll('button');
+  row.querySelector('b').textContent = s.name;
+  row.querySelector('small').textContent = s.id;
+  row.querySelector('span').textContent = s.unit;
+  slide.min = s.low; slide.max = s.high;
+  slide.step = number.step = (10 ** -s.decimals).toFixed(s.decimals);
+  slide.setAttribute('aria-label', s.name);
+  number.setAttribute('aria-label', `${s.name}, ${s.unit}`);
+  // While the slider moves, only its latest place is sent.
+  let sending = false, next = null;
+  const hold = async (at) => {
+    next = at;
+    if (sending) return;
+    sending = true;
+    while (next !== null) { const now = next; next = null; await change({ do: 'hold', id: s.id, at: now }); }
+    sending = false;
+  };
+  slide.oninput = () => { number.value = slide.value; hold(slide.value); };
+  number.onchange = () => { if (number.value !== '') hold(number.value); };
+  auto.onclick = () => change({ do: 'free', id: s.id });
+  plug.onclick = () => change({ do: 'plug', id: s.id, in: plug.getAttribute('aria-pressed') === 'true' });
+  remove.onclick = () => change({ do: 'remove', id: s.id });
+  return { row, slide, number, auto, plug, remove, busy: () => sending };
+}
+
+function show(state) {
+  say(`${state.status}${state.away ? `, back in ${state.away} s` : ''}${state.sent ? `. ${state.sent.toLocaleString()} samples sent` : ''}`, state.phones > 0);
+  for (const b of $('engines').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.engine === state.engine);
+  $('engines').hidden = $('add').hidden = state.replay;
+  if (document.activeElement !== $('lose')) $('lose').value = state.lose;
+  have = state.sensors.map((s) => s.id);
+  for (const [id, r] of rows) if (!have.includes(id)) { r.row.remove(); rows.delete(id); }
+  for (const s of state.sensors) {
+    if (!rows.has(s.id)) { rows.set(s.id, make(s)); $('sensors').append(rows.get(s.id).row); }
+    const r = rows.get(s.id);
+    r.row.classList.toggle('out', !s.plugged);
+    r.auto.setAttribute('aria-pressed', !s.held);
+    r.plug.setAttribute('aria-pressed', !s.plugged);
+    r.remove.hidden = state.replay;
+    if (r.busy()) continue;
+    if (s.now !== null) r.slide.value = s.now;
+    if (document.activeElement !== r.number) { r.number.value = s.now === null ? '' : s.now.toFixed(s.decimals); r.number.placeholder = 'none'; }
+  }
+}
+
+for (const b of document.querySelectorAll('[data-engine]')) b.onclick = () => change({ do: 'engine', to: b.dataset.engine });
+for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => change({ do: b.dataset.do });
+$('lose').onchange = () => change({ do: 'lose', percent: $('lose').value });
+$('add-standard').onclick = () => {
+  let id = $('standard').value, n = 2;
+  while (have.includes(id)) id = `${$('standard').value}.${n++}`;
+  change({ do: 'add', id });
+};
+$('own').onsubmit = async (e) => {
+  e.preventDefault();
+  if (await change({ do: 'add', ...Object.fromEntries(new FormData(e.target)) })) e.target.reset();
+};
+fetch('/standard').then((r) => r.json()).then((list) => $('standard').append(...list.map((s) => new Option(`${s.name} (${s.unit})`, s.id))));
+(async function again() { await call('/state'); setTimeout(again, 300); })();
+</script>
+</html>

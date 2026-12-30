@@ -26,7 +26,7 @@ That is a complete log, and also what a device prints over USB. Classic Bluetoot
 | A logger board of your own | [`starter/`](starter), ESP32 firmware for USB, Bluetooth and an SD card, with instructions for a coding agent |
 | Something on an Arduino or ESP32 | [`arduino/`](arduino), a library. [`examples/arduino/arduino.ino`](examples/arduino/arduino.ino) does without one |
 | A Bluetooth logger on another chip | [Streaming](SPEC.md#part-3-streaming), [`examples/description.json`](examples/description.json) |
-| An app or an analysis tool | [`oet.mjs`](oet.mjs), [`examples/drive.oet`](examples/drive.oet) |
+| An app or an analysis tool | [`oet.mjs`](oet.mjs), [`examples/drive.oet`](examples/drive.oet), and [the simulator](#test-an-app-without-a-car) for live readings |
 | Something the format has no name for | [Extending the format](SPEC.md#extending-the-format), [`examples/extensions.oet`](examples/extensions.oet) |
 | Support for a device that already exists | [Devices that already exist](SPEC.md#devices-that-already-exist) |
 
@@ -53,6 +53,16 @@ python3 starter/tools/logger.py
 ```
 
 On Windows, type `py` in place of `python3`. It should work with any logger that sends this format: over USB as text at 115200 baud, or over Bluetooth Low Energy. The picture shows the made-up readings of the [starter's](starter) demo.
+
+## Test an app without a car
+
+[`starter/tools/simulator.py`](starter/tools/simulator.py) turns a computer into a Bluetooth logger with made-up readings, for testing a phone app. It runs on a **Mac, on Windows and from WSL**:
+
+```bash
+python3 starter/tools/simulator.py
+```
+
+It opens a page with a slider for each sensor. You can add any standard sensor or your own, run a made-up drive or replay a log, and see what your app does when a sensor is unplugged, samples get lost or the device vanishes. Everything it sends is marked as simulated. **It's new: tests have read what it sends, but no phone has yet.** [How to use it](starter/README.md#test-a-phone-app).
 
 ## Check your work
 

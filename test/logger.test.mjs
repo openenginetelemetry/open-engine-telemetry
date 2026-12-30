@@ -26,8 +26,8 @@ describe('the logger tool', { skip: used || process.env.CI ? false : 'run starte
   const dir = mkdtempSync(join(tmpdir(), 'oet-logger-'));
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const run = (args, env = {}) => new Promise((resolve) => {
-    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', [join(tools, 'logger.py'), ...args], { cwd: dir, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', COLUMNS: '120', ...env } });
+  const run = (args, env = {}, program = 'logger.py') => new Promise((resolve) => {
+    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', [join(tools, program), ...args], { cwd: dir, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', COLUMNS: '120', ...env } });
     let out = '';
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (text) => { out += text; });
     child.on('close', (code) => resolve({ code, out }));
@@ -44,6 +44,15 @@ describe('the logger tool', { skip: used || process.env.CI ? false : 'run starte
     const text = readFileSync(join(dir, name), 'utf8');
     return { problems: checkLog(text), parts: readLog(text).parts };
   };
+
+  // GitHub's computers have no Bluetooth, so this only shows that each system's own calls load, and that it ends with a reason.
+  test('the simulator says why, where it has no Bluetooth to use', { skip: process.env.CI ? false : 'on your own computer it might start' }, async (t) => {
+    const { code, out } = await run(['--no-page', '--setup', join(dir, 'sensors.json')], {}, 'simulator.py');
+    t.diagnostic(out);
+    assert.notEqual(code, 0);
+    assert.match(out, /Bluetooth/);
+    assert.doesNotMatch(out, /Traceback/);
+  });
 
   test('saves what comes over USB as a valid log, from the first whole description', async () => {
     const first = JSON.stringify(plain);

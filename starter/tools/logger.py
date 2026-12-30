@@ -386,13 +386,13 @@ def result(session, console):
 # ---- Starting
 
 
-def hand_to_windows():
+def hand_to_windows(program=__file__):
     """WSL has no Bluetooth or USB of its own, but it can start Windows programs. Doesn't come back."""
     python = shutil.which("py.exe") or shutil.which("python.exe")
     if not python:
         sys.exit("WSL can't reach USB or Bluetooth itself. Install Python on Windows from python.org, then run this again, here or in PowerShell.")
     print("WSL can't reach USB or Bluetooth itself, so this runs with Windows' Python.", flush=True)
-    script = subprocess.run(["wslpath", "-w", str(Path(__file__).resolve())], check=True, capture_output=True, text=True).stdout.strip()
+    script = subprocess.run(["wslpath", "-w", str(Path(program).resolve())], check=True, capture_output=True, text=True).stdout.strip()
     sys.exit(run([python, script, *sys.argv[1:]]))
 
 
@@ -422,6 +422,18 @@ def set_up():
     return python
 
 
+def in_own_folder(program):
+    """Comes back once this runs with the packages it needs. If it doesn't yet, runs it again with them, to its end."""
+    if Path(sys.prefix).resolve() != VENV.resolve():
+        code = run([str(set_up()), str(Path(program).resolve()), *sys.argv[1:]])
+        if sys.platform == "darwin" and code == -6:
+            print("\033[?25h" if sys.stdout.isatty() else "", end="", flush=True)  # The live view had hidden the cursor.
+            sys.exit("macOS stopped this, because the app it runs in may not use Bluetooth. Run it in Terminal, and allow Bluetooth when asked, or in System Settings > Privacy & Security > Bluetooth.")
+        sys.exit(code)
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Watch what the logger sends, live, and save it as a log. Ctrl+C stops it.")
     parser.add_argument("link", nargs="?", choices=["usb", "bluetooth"], help="how to connect. Left out, it asks")
@@ -434,15 +446,7 @@ def main():
     if WSL and (options.link == "bluetooth" or (options.port or "").upper().startswith("COM")):
         hand_to_windows()
 
-    if Path(sys.prefix).resolve() != VENV.resolve():
-        code = run([str(set_up()), str(Path(__file__).resolve()), *sys.argv[1:]])
-        if sys.platform == "darwin" and code == -6:
-            print("\033[?25h" if sys.stdout.isatty() else "", end="", flush=True)  # The live view had hidden the cursor.
-            sys.exit("macOS stopped this, because the app it runs in may not use Bluetooth. Run it in Terminal, and allow Bluetooth when asked, or in System Settings > Privacy & Security > Bluetooth.")
-        sys.exit(code)
-
-    for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
+    in_own_folder(__file__)
     from rich.console import Console
     from rich.live import Live
     from rich.prompt import Prompt
