@@ -54,7 +54,7 @@ It opens a page in your browser, and a phone can then find it as `OET Sim`. On W
 
 | To | Do this |
 | --- | --- |
-| Choose what it measures | Add any standard sensor, or your own under a web domain, such as `example.com/knock_level`. It keeps your list for next time |
+| Choose what it measures | Add any standard sensor, or your own under a web domain, such as `example.com/knock_level`. It keeps your list for next time. Reset goes back to the seven it first starts with |
 | Drive | Pick the drive loop, engine off, idle, cruise or full throttle. Your own sensors go slowly from their lowest reading to their highest and back |
 | Check every gauge | Pick Sweep everything. Each sensor goes from its lowest reading to its highest and back, every 20 seconds, even those that hardly change in a drive |
 | Hold a reading | Move its slider, or type a number. Auto lets it go again |

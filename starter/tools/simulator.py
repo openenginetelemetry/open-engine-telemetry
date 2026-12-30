@@ -383,11 +383,14 @@ class Device:
                 self.away_until = time.monotonic() + STARTING
             elif do == "away":
                 self.away_until = time.monotonic() + AWAY
-            elif do in ("add", "all") and self.keep is None:
-                raise ValueError("This is a replay. Start without --replay to add sensors.")
+            elif do in ("add", "all", "reset") and self.keep is None:
+                raise ValueError("This is a replay. Start without --replay to choose sensors.")
             elif do == "all":
                 have = {s.id for s in self.sensors}
                 self.sensors += [Sensor.standard(id) for id in STANDARD if id not in have][: MOST - len(have)]
+                self.arrange()
+            elif do == "reset":  # As on the very first start.
+                self.sensors, self.engine, self.lose, self.away_until = [Sensor.standard(id) for id in START], "loop", 0, 0.0
                 self.arrange()
             elif do == "add":
                 sensor = Sensor.wanted(want)

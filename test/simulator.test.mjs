@@ -142,6 +142,14 @@ describe('the simulator', () => {
     assert.deepEqual(state.sensors.filter((s) => s.held || !s.plugged).map((s) => s.id), ['engine.rpm', 'intake.map']);
   });
 
+  test('goes back to how it first started', async () => {
+    const sim = await start('sensors', 'reset.json');
+    const plain = ({ sensors, engine, lose, away }) => ({ sensors: sensors.map(({ now, ...s }) => s), engine, lose, away });
+    const first = plain(await sim.change({ do: 'lose', percent: 0 }));
+    for (const body of [{ do: 'remove', id: 'engine.rpm' }, { do: 'all' }, { do: 'hold', id: 'intake.map', at: 50 }, { do: 'plug', id: 'intake.throttle', in: false }, { do: 'lose', percent: 30 }, { do: 'engine', to: 'full' }, { do: 'away' }]) await sim.change(body);
+    assert.deepEqual(plain(await sim.change({ do: 'reset' })), first);
+  });
+
   test('changes its layout with its sensors, and its run when it restarts', async () => {
     const sim = await start('sensors', 'layout.json');
     const before = await connect(sim);
