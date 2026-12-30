@@ -673,6 +673,7 @@ async def serve(device, name, status, done=lambda: False, radio_for=radio_for):
 def open_page(device, status, port):
     """Serves the page to this computer only. Gives back its address."""
     key = secrets.token_urlsafe(16)  # Another website, open in the same browser, can't know it.
+    fonts = {f"/fonts/{file.name}": file for file in (HERE / "fonts").glob("*.woff2")}
 
     class Page(BaseHTTPRequestHandler):
         def reply(self, code, body, kind="application/json"):
@@ -696,8 +697,8 @@ def open_page(device, status, port):
         def do_GET(self):
             if self.path == "/":
                 self.reply(200, (HERE / "simulator.html").read_bytes(), "text/html")
-            elif re.fullmatch(r"/fonts/[a-z]+-\d+\.woff2", self.path) and (HERE / self.path[1:]).is_file():
-                self.reply(200, (HERE / self.path[1:]).read_bytes(), "font/woff2")
+            elif self.path in fonts:
+                self.reply(200, fonts[self.path].read_bytes(), "font/woff2")
             elif self.path == "/standard":
                 self.reply(200, json.dumps([{"id": id, "name": s[0], "unit": s[1]} for id, s in STANDARD.items()]).encode())
             elif self.path == "/state":
