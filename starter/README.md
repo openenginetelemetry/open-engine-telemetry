@@ -59,7 +59,10 @@ It opens a page in your browser, and a phone can then find it as `OET Sim`. On W
 | Check every gauge | Pick Sweep everything. Each sensor goes from its lowest reading to its highest and back, every 20 seconds, even those that hardly change in a drive |
 | Hold a reading | Move its slider, or type a number. Auto lets it go again |
 | Break something | Unplug a sensor, lose some of the samples, make the device vanish for 10 seconds, or restart it |
+| Use it from another phone or computer | Start it with `--lan`, then scan the code on the page. Both must be on the same Wi-Fi |
 | Send a real drive again | Start it with `--replay drive.oet`. It leaves out the drive's location |
+
+Without `--lan`, only your own computer can open the page. With it, the page needs its private link, which is new each time you start it. What the page sends isn't encrypted, so only do this on a network you trust. If the phone can't open the page, allow Python through the computer's firewall. Guest Wi-Fi and a VPN can block it too.
 
 Everything it sends says that it's simulated. It has no pairing and no stored drives, so it can't test an app's support for those. On a Mac, run it in Terminal and allow Bluetooth when asked. It doesn't run on Linux alone yet.
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -19,8 +19,8 @@ after(async () => {
 });
 
 /** Starts it. `next` waits for a line it sends that fits. */
-async function start(kind, file) {
-  const child = spawn(process.platform === 'win32' ? 'python' : 'python3', [join(root, 'test/simulator/run.py'), kind, join(dir, file)], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONIOENCODING: 'utf-8' } });
+async function start(kind, file, ...lan) {
+  const child = spawn(process.platform === 'win32' ? 'python' : 'python3', [join(root, 'test/simulator/run.py'), kind, join(dir, file), ...lan], { env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONIOENCODING: 'utf-8' } });
   running.add(child);
   const waiting = new Set();
   let rest = '', wrong = '';
@@ -193,6 +193,20 @@ describe('the simulator', () => {
     const page = await (await fetch(sim.address)).text();
     for (const [, font] of page.matchAll(/url\(\/(fonts\/[^)]+)\)/g)) assert.equal((await fetch(sim.address + font)).status, 200, font);
     assert.equal((await fetch(`${sim.address}fonts/LICENSES.txt`)).status, 404);
+  });
+
+  test('opens its page to the network only when told to, and only with its link', async (t) => {
+    const lan = Object.values(networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal)?.address;
+    if (!lan) return t.skip('this computer is on no network');
+    const share = async (sim, headers = { 'X-Key': sim.key }) => { const answer = await fetch(`${sim.address}share`, { headers }); return [answer.status, await answer.json()]; };
+    const alone = await start('sensors', 'alone.json');
+    assert.deepEqual(await share(alone), [200, {}]);
+    await assert.rejects(fetch(alone.address.replace('127.0.0.1', lan), { signal: AbortSignal.timeout(2000) }));
+    const open = await start('sensors', 'lan.json', lan);
+    assert.equal(new URL(open.address).hostname, lan);
+    assert.deepEqual(await share(open), [200, { link: open.hello.page, code: `<svg>${open.hello.page}</svg>` }]);
+    assert.deepEqual(await share(open, {}), [403, {}]);
+    assert.equal((await open.change({ do: 'restart' }, { 'X-Key': 'guess' })).code, 403);
   });
 
   test('replays a log, without its location', async () => {

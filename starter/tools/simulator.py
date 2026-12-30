@@ -2,6 +2,7 @@
 
     python simulator.py                          opens a page with a slider for each sensor
     python simulator.py --replay drive.oet       sends a saved log, over and over
+    python simulator.py --lan                    lets a phone on the same Wi-Fi open the page too
 
 Ctrl+C stops it. Runs on a Mac or Windows, and from WSL. The first run puts what it needs in a folder beside this file.
 Needs Python 3.9 or later. Everything it sends is marked as simulated.
@@ -16,6 +17,7 @@ import platform
 import random
 import re
 import secrets
+import socket
 import struct
 import subprocess
 import sys
@@ -670,12 +672,27 @@ async def serve(device, name, status, done=lambda: False, radio_for=radio_for):
 # ---- The page
 
 
-def open_page(device, status, port):
-    """Serves the page to this computer only. Gives back its address."""
-    key = secrets.token_urlsafe(16)  # Another website, open in the same browser, can't know it.
+def on_network():
+    """This computer's address on its network."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))  # Sends nothing. It only picks the way out.
+            return s.getsockname()[0]
+        except OSError:
+            raise Stop("This computer isn't on a network. Join the Wi-Fi your phone is on, or leave out --lan.")
+
+
+def open_page(device, status, port, host="127.0.0.1", draw=None):
+    """Serves the page at one of this computer's addresses, to this computer only if left out. Gives back its link.
+
+    `draw` makes a QR code of the link, which the page shows on this computer.
+    """
+    key = secrets.token_urlsafe(16)  # Another website, open in the same browser, can't know it, nor can others on the network.
     fonts = {f"/fonts/{file.name}": file for file in (HERE / "fonts").glob("*.woff2")}
 
     class Page(BaseHTTPRequestHandler):
+        timeout = 10  # seconds a silent visitor is waited for
+
         def reply(self, code, body, kind="application/json"):
             self.send_response(code)
             self.send_header("Content-Type", kind if kind.startswith("font") else f"{kind}; charset=utf-8")
@@ -704,6 +721,10 @@ def open_page(device, status, port):
             elif self.path == "/state":
                 if self.allowed():
                     self.state()
+            elif self.path == "/share":
+                if self.allowed():
+                    here = draw and self.client_address[0] == host
+                    self.reply(200, json.dumps({"link": link, "code": draw(link)} if here else {}).encode())
             else:
                 self.reply(404, b"{}")
 
@@ -734,11 +755,12 @@ def open_page(device, status, port):
             self.server_name, self.server_port = self.server_address[:2]
 
     try:
-        server = Server(("127.0.0.1", port), Page)
+        server = Server((host, port), Page)
     except OSError:
-        server = Server(("127.0.0.1", 0), Page)  # Another program has that port.
+        server = Server((host, 0), Page)  # Another program has that port.
+    link = f"http://{host}:{server.server_port}/#{key}"
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    return f"http://127.0.0.1:{server.server_port}/#{key}"
+    return link
 
 
 # ---- Starting
@@ -765,7 +787,9 @@ def main():
     parser.add_argument("--setup", metavar="FILE", help="where the sensors you pick are kept. Left out, it's a file beside this program")
     parser.add_argument("--name", default=NAME, help=f"what the phone shows. Left out, it's {NAME}. A Mac may leave out one longer than 8 letters, and Windows shows the computer's own name")
     parser.add_argument("--port", type=int, default=8037, help="the page's port. Left out, it's 8037")
-    parser.add_argument("--no-page", action="store_true", help="don't make or open the page")
+    pages = parser.add_mutually_exclusive_group()
+    pages.add_argument("--lan", action="store_true", help="let a phone or another computer on the same network open the page too. It shows a code to scan. Only for a network you trust")
+    pages.add_argument("--no-page", action="store_true", help="don't make or open the page")
     options = parser.parse_args()
     if sys.version_info < (3, 9):
         sys.exit("This needs Python 3.9 or later.")
@@ -789,7 +813,14 @@ def main():
             keep = Path(options.setup) if options.setup else HERE / ".simulator.json"
             device = Device(load(keep), keep=keep)
         name = platform.node() if os.name == "nt" else clean(options.name)
-        page = None if options.no_page else open_page(device, status, options.port)
+        if options.no_page:
+            page = None
+        elif options.lan:
+            import segno
+
+            page = open_page(device, status, options.port, on_network(), lambda link: segno.make(link, micro=False).svg_inline(border=0, omitsize=True))
+        else:
+            page = open_page(device, status, options.port)
 
         async def go():
             started = asyncio.ensure_future(serve(device, name, status))

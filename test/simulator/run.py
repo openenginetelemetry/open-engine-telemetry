@@ -1,5 +1,6 @@
 """Runs starter/tools/simulator.py with a pretend radio, so a test can be the phone.
 
+A third argument is the address its page is at, as with --lan.
 A line in is {"write": hex} or {"listen": true}. A line out is what the simulator sends: {"to": the start of a characteristic's id, "hex": bytes}, or {"service": whether a phone can find it}.
 """
 import asyncio
@@ -49,11 +50,11 @@ class PretendRadio:
         return True
 
 
-kind, path = sys.argv[1:]
+kind, path, *lan = sys.argv[1:]
 try:
     device = simulator.Device(*simulator.read_log(path)) if kind == "replay" else simulator.Device(simulator.load(Path(path)), keep=Path(path))
     status = {"text": ""}
-    out(page=simulator.open_page(device, status, 0), standard={id: s[:2] for id, s in simulator.STANDARD.items()}, registry=simulator.REGISTRY)
+    out(page=simulator.open_page(device, status, 0, *([lan[0], lambda link: f"<svg>{link}</svg>"] if lan else [])), standard={id: s[:2] for id, s in simulator.STANDARD.items()}, registry=simulator.REGISTRY)
     asyncio.run(simulator.serve(device, simulator.NAME, status, radio_for=PretendRadio))
 except simulator.Stop as e:
     sys.exit(str(e))

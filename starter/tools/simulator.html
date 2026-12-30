@@ -44,6 +44,12 @@ label.item{cursor:default}
 label.item:hover{background:none}
 .item input{width:60px;margin-left:auto}
 .item input+span{margin-left:-6px}
+#share{margin:24px 4px 0;padding:14px}
+.side #share h2{margin:0 0 4px;color:inherit}
+#share p{color:var(--mute);font-size:14px;line-height:1.4}
+#code{margin:12px 0;padding:14px;border-radius:8px;background:#fff}
+#code svg{display:block;width:100%;height:auto}
+#share a{font:12.5px/1.5 var(--mono);color:inherit;overflow-wrap:anywhere}
 .foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding:20px 0 0 12px;color:var(--mute);font-size:14px}
 .foot a{color:inherit;text-underline-offset:3px}
 
@@ -156,6 +162,7 @@ label.item,label.item:hover{grid-column:1/-1;background:var(--pane)}
     <button class="item" data-do="away"><svg class="icon" aria-hidden="true"><use href="#i-away"/></svg>Vanish for 10 s</button><button class="item" data-do="restart"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>Restart it</button>
     <label class="item"><svg class="icon" aria-hidden="true"><use href="#i-lose"/></svg>Lose samples<input id="lose" type="number" min="0" max="100" value="0" aria-label="Percent of samples to lose"><span>%</span></label>
   </div>
+  <section class="pane" id="share" aria-labelledby="sharing" hidden><h2 id="sharing">Open on a phone</h2><p>Scan this with a phone on the same Wi-Fi. Anyone with the link can use this page.</p><div id="code" role="img" aria-label="QR code of the link below"></div><a id="link"></a></section>
   <div class="foot"><a href="https://openenginetelemetry.org" target="_blank" rel="noreferrer">openenginetelemetry.org</a><button class="round" id="theme" aria-label="Light or dark" title="Light or dark"></button></div>
 </aside>
 <main class="work">
@@ -310,6 +317,13 @@ $('theme').onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; t
 dark.onchange = lamp;
 lamp();
 fetch('/standard').then((r) => r.json()).then((list) => $('standard').append(...list.map((s) => new Option(`${s.name}, ${UNITS[s.unit] ?? s.unit}`.replace(/, $/, ''), s.id))));
+// Only on the computer it runs on, and only when started with --lan.
+fetch('/share', { headers: { 'X-Key': key } }).then((r) => r.json()).then(({ link, code }) => {
+  if (!link) return;
+  $('code').innerHTML = code;
+  $('link').textContent = $('link').href = link;
+  $('share').hidden = false;
+});
 (async function again() {
   await call('/state');
   for (const r of rows.values()) r.trace(r.row.classList.contains('out') ? null : Number(r.slide.value));
