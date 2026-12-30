@@ -190,7 +190,9 @@ describe('the simulator', () => {
     }
     assert.equal((await sim.change({ do: 'restart' }, { 'X-Key': 'guess' })).code, 403);
     assert.equal((await fetch(`${sim.address}state`)).status, 403);
-    assert.match(await (await fetch(sim.address)).text(), /Engine simulator/);
+    const page = await (await fetch(sim.address)).text();
+    for (const [, font] of page.matchAll(/url\(\/(fonts\/[^)]+)\)/g)) assert.equal((await fetch(sim.address + font)).status, 200, font);
+    assert.equal((await fetch(`${sim.address}fonts/LICENSES.txt`)).status, 404);
   });
 
   test('replays a log, without its location', async () => {

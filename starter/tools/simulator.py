@@ -677,7 +677,7 @@ def open_page(device, status, port):
     class Page(BaseHTTPRequestHandler):
         def reply(self, code, body, kind="application/json"):
             self.send_response(code)
-            self.send_header("Content-Type", f"{kind}; charset=utf-8")
+            self.send_header("Content-Type", kind if kind.startswith("font") else f"{kind}; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Frame-Options", "DENY")
@@ -696,6 +696,8 @@ def open_page(device, status, port):
         def do_GET(self):
             if self.path == "/":
                 self.reply(200, (HERE / "simulator.html").read_bytes(), "text/html")
+            elif re.fullmatch(r"/fonts/[a-z]+-\d+\.woff2", self.path) and (HERE / self.path[1:]).is_file():
+                self.reply(200, (HERE / self.path[1:]).read_bytes(), "font/woff2")
             elif self.path == "/standard":
                 self.reply(200, json.dumps([{"id": id, "name": s[0], "unit": s[1]} for id, s in STANDARD.items()]).encode())
             elif self.path == "/state":
