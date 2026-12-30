@@ -25,6 +25,7 @@ import webbrowser
 from bisect import bisect_right
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 
 import logger
 from logger import CONTROL, DESCRIBE, LIVE, ORANGE, SERVICE, TYPES, WSL, Stop, clean
@@ -721,6 +722,11 @@ def open_page(device, status, port):
     class Server(ThreadingHTTPServer):
         daemon_threads = True
         allow_reuse_address = os.name != "nt"  # On Windows it would let two programs share the port.
+
+        def server_bind(self):
+            # Python's own also looks up this computer's name, which can take a Mac many seconds.
+            TCPServer.server_bind(self)
+            self.server_name, self.server_port = self.server_address[:2]
 
     try:
         server = Server(("127.0.0.1", port), Page)

@@ -43,7 +43,7 @@ async function start(kind, file) {
   });
   const ended = new Promise((resolve) => child.on('close', (code) => { running.delete(child); resolve({ code, wrong }); }));
   const tell = (line) => child.stdin.write(`${JSON.stringify(line)}\n`);
-  const hello = await Promise.race([next((l) => l.page && l), ended]);
+  const hello = await Promise.race([Promise.all([next((l) => l.page && l), next((l) => l.service)]).then(([first]) => first), ended]);
   if (!hello.page) return { ended };
   const [address, key] = hello.page.split('#');
   const describeIt = async () => {
@@ -88,7 +88,6 @@ describe('the simulator', () => {
 
   test('sends every standard sensor and one of its own, each in range, over the smallest link', async () => {
     const sim = await start('sensors', 'all.json');
-    await sim.next((l) => l.service);
     assert.equal((await sim.change({ do: 'all' })).sensors.length, registry.channels.length);
     assert.equal((await sim.change({ do: 'add', id: 'example.com/knock_level', name: 'Knock level', unit: 'V', low: 0, high: 0.05 })).code, 200);
     assert.equal((await sim.change({ do: 'add', id: 'exhaust.temp.2' })).code, 200);
@@ -144,7 +143,6 @@ describe('the simulator', () => {
 
   test('answers what it has no drives for, and what it does not know', async () => {
     const sim = await start('sensors', 'control.json');
-    await sim.next((l) => l.service);
     const ask = async (hex) => {
       const got = sim.next((l) => l.to === '86dbd266' && Buffer.from(l.hex, 'hex'));
       sim.tell({ write: hex });
