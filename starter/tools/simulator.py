@@ -638,7 +638,7 @@ class BoardRadio:
         self.asked, self.port, self.pin = asked, port, pin
         self.loop = asyncio.get_running_loop()
         self.device = self.wanted = self.failed = None
-        self.version, self.on, self.count, self.number = None, False, 0, 0
+        self.version, self.on, self.count, self.joined, self.number = None, False, 0, 0, 0
         self.waiting = {}  # packets on their way to the board, until it says what became of them
 
     def open(self):
@@ -673,7 +673,8 @@ class BoardRadio:
                 return  # What the chip prints as it starts, or a damaged line.
             kind, *words = text.split(" ")
             if kind == "H":
-                self.version, self.on, self.count = int(words[0]), words[1] == "on", int(words[2])
+                self.version = int(words[0])
+                self.on, self.count, self.joined = words[1] == "on", int(words[2]), int(words[3])
             elif kind == "W":
                 self.asked(int(words[0]), int(words[1]), bytes.fromhex(words[2]))
             elif kind in "+-":
@@ -712,7 +713,7 @@ class BoardRadio:
             self.open()
             if not await self.until(lambda: self.version, "?", 6):
                 raise Stop(f"The board on {self.port} doesn't answer. Load the simulator's program on it first, with --load-board. That replaces the program it has now.")
-            if self.version != 1:
+            if self.version != 2:
                 raise Stop("The board has another version of the simulator's program. Load this one with --load-board.")
         self.on = False
         self.wanted = f"N {self.pin or '-'} {name}"
@@ -728,7 +729,7 @@ class BoardRadio:
 
     async def stop(self):
         self.beating.cancel()
-        self.count = 0
+        self.count = self.joined = 0
         if not self.failed:
             await self.until(lambda: not self.on, "X", 1)
 
@@ -823,7 +824,10 @@ async def serve(device, name, status, done=lambda: False, radio_for=radio_for):
             here = not away
             phones = radio.listeners() if here else 0
             status["phones"] = phones
-            status["text"] = "Gone for a moment, on purpose" if away else f"Sending to {'a phone' if phones == 1 else f'{phones} phones'}" if phones else f"Waiting for a phone to connect to {name}"
+            status["text"] = "Gone for a moment, on purpose" if away else f"Sending to {phones} connected device{'s' if phones > 1 else ''}" if phones else f"Waiting for a phone or gauge to connect to {name}"
+            silent = getattr(radio, "joined", 0) - phones
+            if here and silent > 0:
+                status["text"] += f". {silent} more connected, but not paired or not listening"
             frames = device.due()
             if phones:
                 # A full link loses the sample, and the gap in the sequence says so.

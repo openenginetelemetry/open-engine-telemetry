@@ -2,7 +2,7 @@
 //
 // Both ways it is lines of text at 230400 baud, each ending in * and the XOR of the bytes before it, as two hex digits.
 //   From the computer                         From here
-//   ?                  are you there          H 1 on 2      the version of these lines, on or off, and how many are listening
+//   ?                  are you there          H 2 on 2 3    the version of these lines, on or off, how many are listening, and how many are connected
 //   N 101010 OET Sim   be found, with a PIN   W 0 20 01..   a phone or gauge wrote this: its number, the most it can take, the bytes
 //   N - OET Sim        be found, without one  + 7           packet 7 is on its way
 //   X                  vanish                 - 7           there was no room for it, or nobody to send it to
@@ -11,6 +11,7 @@
 #include <Arduino.h>
 #include <NimBLEDevice.h>
 #include <Preferences.h>
+#include <esp_mac.h>
 #include <atomic>
 
 static const char kService[] = "af0f6710-90d1-4777-b219-2f6ac9ec0921";
@@ -99,7 +100,7 @@ static void hello() {
     if (peer != BLE_HS_CONN_HANDLE_NONE && allowed(server->getPeerInfoByHandle(peer))) count++;
   }
   char text[32];
-  snprintf(text, sizeof text, "H 1 %s %d", on ? "on" : "off", count);
+  snprintf(text, sizeof text, "H 2 %s %d %d", on ? "on" : "off", count, server ? server->getConnectedCount() : 0);
   say(text);
 }
 
@@ -114,6 +115,16 @@ static bool begin(const char *newPin, const char *newName) {
   strlcpy(name, newName, sizeof name);
   strlcpy(pin, newPin, sizeof pin);
   pinned = pin[0] != '-';
+  // A phone remembers a board's services and pairing by its address. An address of its own for each PIN, and not the
+  // chip's, keeps it from using what it remembers of the board's last program or PIN.
+  uint8_t address[6];
+  esp_efuse_mac_get_default(address);
+  address[0] |= 2;  // one that no maker gave out
+  uint32_t mark = 2166136261u;
+  for (const char *c = pin; *c; c++) mark = (mark ^ *c) * 16777619u;
+  for (int i = 0; i < 3; i++) address[3 + i] ^= mark >> (8 * i + 4);
+  address[5] &= 0xFC;  // Bluetooth's is this and 2 more.
+  esp_base_mac_addr_set(address);
   if (!NimBLEDevice::init(name)) return false;
   NimBLEDevice::setMTU(kMost + 3);
   if (pinned) {

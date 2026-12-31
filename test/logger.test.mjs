@@ -55,13 +55,13 @@ describe('the logger tool', { skip: used || process.env.CI ? false : 'run starte
   });
 
   /** The simulator's ESP32 on a socket. `hear` gets each line that isn't a greeting, and a way to say one back. */
-  const board = async (args, { version = 1, hear = () => {}, greet = true } = {}) => {
+  const board = async (args, { version = 2, hear = () => {}, greet = true } = {}) => {
     const sum = (text) => `${text}*${[...Buffer.from(text)].reduce((a, b) => a ^ b, 0).toString(16).toUpperCase().padStart(2, '0')}`;
     const lines = [];
     const server = createServer((socket) => {
       let rest = '', on = false;
       const say = (text) => socket.write(`${sum(text)}\r\n`);
-      const hello = () => say(`H ${version} ${on ? 'on' : 'off'} ${on ? 1 : 0}`);
+      const hello = () => say(`H ${version} ${on ? 'on' : 'off'} ${on ? 1 : 0}${version > 1 ? ' 1' : ''}`);
       socket.write('ets Jul 29 2019\r\nH 9 on 9*00\r\n');
       socket.on('error', () => {}).setEncoding('utf8').on('data', (text) => {
         const whole = (rest + text).split('\n');
@@ -112,7 +112,7 @@ describe('the logger tool', { skip: used || process.env.CI ? false : 'run starte
   });
 
   test('the simulator says when a board has no program, or another version of it', async () => {
-    const [silent, old] = await Promise.all([board([], { greet: false }), board([], { version: 2 })]);
+    const [silent, old] = await Promise.all([board([], { greet: false }), board([], { version: 1 })]);
     assert.match(silent.out, /doesn't answer.*--load-board/s);
     assert.match(old.out, /another version/);
     for (const { code } of [silent, old]) assert.equal(code, 1);
