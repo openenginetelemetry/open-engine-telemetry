@@ -38,7 +38,8 @@ from logger import CONTROL, DESCRIBE, LIVE, ORANGE, SERVICE, TYPES, WSL, Stop, c
 
 HERE = Path(__file__).resolve().parent
 NAME = "OET Sim"  # A Mac leaves out a name much longer than this, because the service's id takes most of the room.
-FAST, SLOW = 100, 1000  # ms between samples
+FAST, SLOW = 100, 1000  # ms between samples. --rate changes the first
+BOARD_RATE = 25  # samples a second through an ESP32
 SMALLEST = 20  # bytes a notification can carry on any link. Every stream here fits it.
 MOST = 200  # sensors
 AWAY, STARTING = 10, 3  # seconds without Bluetooth
@@ -296,7 +297,8 @@ def read_log(path):
 class Device:
     """The logger being simulated. The page and the radio both use it, from their own threads, one at a time."""
 
-    def __init__(self, sensors, calculated=(), keep=None):
+    def __init__(self, sensors, calculated=(), keep=None, fast=FAST):
+        self.fast = fast
         self.lock = threading.RLock()
         self.sensors, self.calculated, self.keep = list(sensors), list(calculated), keep
         self.engine, self.lose = "loop", 0
@@ -316,9 +318,10 @@ class Device:
             self.streams, room = [], {}
             for sensor in self.sensors:
                 size = struct.calcsize(TYPES[sensor.type][0])
-                stream = room.get(sensor.every)
+                every = self.fast if sensor.every == FAST and not sensor.recorded else sensor.every
+                stream = room.get(every)
                 if not stream or stream["size"] + size > SMALLEST:
-                    stream = room[sensor.every] = {"id": len(self.streams) + 1, "every": sensor.every, "sensors": [], "size": 8, "sequence": 0, "due": 0.0}
+                    stream = room[every] = {"id": len(self.streams) + 1, "every": every, "sensors": [], "size": 8, "sequence": 0, "due": 0.0}
                     self.streams.append(stream)
                 stream["sensors"].append(sensor)
                 stream["size"] += size
@@ -964,7 +967,10 @@ def main():
     boards.add_argument("--load-board", nargs="?", const=True, metavar="PORT", help="put the simulator's program on that ESP32, then stop. It replaces the program the board has")
     parser.add_argument("--chip", choices=["esp32", "esp32-s3"], help="with --load-board, the board's chip. Left out, it's worked out from the USB port")
     parser.add_argument("--pin", help="with --board, six digits that a phone or gauge must give to pair")
+    parser.add_argument("--rate", type=int, metavar="SAMPLES", help=f"samples a second, from 1 to 50, for readings that change quickly, such as engine speed. Left out, it's {1000 // FAST}, or {BOARD_RATE} with --board. Slow ones, such as temperatures, stay at one a second")
     options = parser.parse_args()
+    if options.rate is not None and not (1 <= options.rate <= 50 and not options.replay):
+        parser.error("--rate takes a number from 1 to 50, and a saved log keeps its own")
     if options.pin and not (options.board and re.fullmatch("[0-9]{6}", options.pin)):
         parser.error("--pin takes six digits, and needs --board")
     if options.chip and not options.load_board:
@@ -993,7 +999,7 @@ def main():
             device = Device(*read_log(options.replay))
         else:
             keep = Path(options.setup) if options.setup else HERE / ".simulator.json"
-            device = Device(load(keep), keep=keep)
+            device = Device(load(keep), keep=keep, fast=round(1000 / (options.rate or (BOARD_RATE if port else 1000 / FAST))))
         name = platform.node() if os.name == "nt" and not port else clean(options.name)
         if options.no_page:
             page = None

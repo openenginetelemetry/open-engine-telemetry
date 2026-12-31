@@ -106,6 +106,7 @@ describe('the logger tool', { skip: used || process.env.CI ? false : 'run starte
     });
     assert.equal(lines.find((l) => l[0] === 'N'), 'N 101010 Bench');
     assert.equal(got?.simulated, true, out);
+    assert.equal(got.streams[0].everyMs, 40);
     assert.ok(frames.every((f) => f.length <= 20 && decodeFrame(got, f)), out);
     assert.equal(code, 1);
     assert.match(out, /was unplugged/);
