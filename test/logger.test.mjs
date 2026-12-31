@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { channel, documentChunks, encodeFrames, Op, readLog } from '../oet.mjs';
+import { channel, command, decodeFrame, DocumentReader, documentChunks, encodeFrames, Op, readLog } from '../oet.mjs';
 import { checkLog } from '../tools/schema.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -26,8 +26,8 @@ describe('the logger tool', { skip: used || process.env.CI ? false : 'run starte
   const dir = mkdtempSync(join(tmpdir(), 'oet-logger-'));
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const run = (args, env = {}) => new Promise((resolve) => {
-    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', [join(tools, 'logger.py'), ...args], { cwd: dir, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', COLUMNS: '120', ...env } });
+  const run = (args, env = {}, program = 'logger.py') => new Promise((resolve) => {
+    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', [join(tools, program), ...args], { cwd: dir, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', COLUMNS: '120', ...env } });
     let out = '';
     for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (text) => { out += text; });
     child.on('close', (code) => resolve({ code, out }));
@@ -44,6 +44,80 @@ describe('the logger tool', { skip: used || process.env.CI ? false : 'run starte
     const text = readFileSync(join(dir, name), 'utf8');
     return { problems: checkLog(text), parts: readLog(text).parts };
   };
+
+  // GitHub's computers have no Bluetooth, so this only shows that each system's own calls load, and that it ends with a reason.
+  test('the simulator says why, where it has no Bluetooth to use', { skip: process.env.CI ? false : 'on your own computer it might start' }, async (t) => {
+    const { code, out } = await run(['--no-page', '--setup', join(dir, 'sensors.json')], {}, 'simulator.py');
+    t.diagnostic(out);
+    assert.notEqual(code, 0);
+    assert.match(out, /Bluetooth/);
+    assert.doesNotMatch(out, /Traceback/);
+  });
+
+  /** The simulator's ESP32 on a socket. `hear` gets each line that isn't a greeting, and a way to say one back. */
+  const board = async (args, { version = 2, hear = () => {}, greet = true } = {}) => {
+    const sum = (text) => `${text}*${[...Buffer.from(text)].reduce((a, b) => a ^ b, 0).toString(16).toUpperCase().padStart(2, '0')}`;
+    const lines = [];
+    const server = createServer((socket) => {
+      let rest = '', on = false;
+      const say = (text) => socket.write(`${sum(text)}\r\n`);
+      const hello = () => say(`H ${version} ${on ? 'on' : 'off'} ${on ? 1 : 0}${version > 1 ? ' 1' : ''}`);
+      socket.write('ets Jul 29 2019\r\nH 9 on 9*00\r\n');
+      socket.on('error', () => {}).setEncoding('utf8').on('data', (text) => {
+        const whole = (rest + text).split('\n');
+        rest = whole.pop();
+        for (const line of whole) {
+          const said = line.slice(0, -3);
+          assert.equal(line, sum(said));
+          lines.push(said);
+          if (said[0] === 'N') on = true;
+          if (said[0] === 'X') on = false;
+          if ('?NX'.includes(said[0])) greet && hello();
+          else hear(said, say, () => { server.close(); socket.destroy(); });
+        }
+      });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const done = await run(['--no-page', '--setup', join(dir, 'board.json'), '--board', `socket://127.0.0.1:${server.address().port}`, ...args], {}, 'simulator.py');
+    server.close();
+    return { ...done, lines };
+  };
+
+  test('the simulator sends through a board on USB', async () => {
+    const reader = new DocumentReader(Op.Describe);
+    const frames = [];
+    let got, asked = false;
+    const { code, out, lines } = await board(['--pin', '101010', '--name', 'Bench'], {
+      hear(line, say, unplug) {
+        const [kind, number, ...rest] = line.split(' ');
+        // The first is refused, as when the radio is full, so an answer has to come again.
+        say(`${kind === 'C' && !asked ? '-' : '+'} ${number}`);
+        if (kind === 'L') {
+          if (!frames.length) say(`W 3 20 ${Buffer.from(command(Op.Describe)).toString('hex')}`);
+          frames.push(Buffer.from(rest[0], 'hex'));
+        } else if (!asked) {
+          asked = true;
+        } else {
+          assert.equal(rest[0], '3');
+          got ??= reader.chunk(Buffer.from(rest[1], 'hex'));
+        }
+        if (got && frames.length > 20) unplug();
+      },
+    });
+    assert.equal(lines.find((l) => l[0] === 'N'), 'N 101010 Bench');
+    assert.equal(got?.simulated, true, out);
+    assert.equal(got.streams[0].everyMs, 40);
+    assert.ok(frames.every((f) => f.length <= 20 && decodeFrame(got, f)), out);
+    assert.equal(code, 1);
+    assert.match(out, /was unplugged/);
+  });
+
+  test('the simulator says when a board has no program, or another version of it', async () => {
+    const [silent, old] = await Promise.all([board([], { greet: false }), board([], { version: 1 })]);
+    assert.match(silent.out, /doesn't answer.*--load-board/s);
+    assert.match(old.out, /another version/);
+    for (const { code } of [silent, old]) assert.equal(code, 1);
+  });
 
   test('saves what comes over USB as a valid log, from the first whole description', async () => {
     const first = JSON.stringify(plain);

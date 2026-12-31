@@ -4,6 +4,7 @@ Changes to the format and its reference code. Dates are year-month-day.
 
 ## Unreleased
 
+- `starter/tools/simulator.py` turns a Mac or a Windows computer into a Bluetooth logger with made-up readings, for testing a phone app. It sends any standard sensor and your own, follows a made-up drive, sweeps every sensor through its range or replays a log, and can unplug a sensor, lose samples, vanish or restart. It also runs from WSL, and its page works with no internet. `--lan` opens that page to a phone on the same Wi-Fi. `--board` sends through an ESP32 on USB in place of the computer's Bluetooth, with a PIN if you give one, and `--load-board` puts the program for that on the board. A Mac needs it, because an Android phone could connect to one but apps didn't list it.
 - A library for Arduino boards and the ESP32, in `arduino/`. It writes the text form for USB or a file, and streams over Bluetooth Low Energy from an ESP32. Tried on a real ESP32 over USB, and over Bluetooth to a Mac, not yet with a phone or a card.
 - A starter project for an ESP32 logger board, in `starter/`: firmware for USB, Bluetooth and an SD card, what the board needs around the chip, and an `AGENTS.md` for coding agents. Its demo has run on a real ESP32 over USB, and over Bluetooth to a Mac, not yet with a phone or a card.
 - Two fixes to the starter from that first run: the ESP32's own error messages stay out of the log, and a saved log starts at a whole description.

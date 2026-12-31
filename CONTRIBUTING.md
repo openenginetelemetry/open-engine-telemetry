@@ -30,7 +30,7 @@ npm run check
 - Any addition to the registry raises its `revision`.
 - Add a line to `CHANGELOG.md` under "Unreleased".
 - `oet.mjs` has no dependencies. Please keep it that way. The same goes for the Arduino library, which must also fit an Uno.
-- `npm run check` tests the Arduino library if there is a C++ compiler, and the starter's `tools/logger.py` if you have run it once. GitHub compiles it and the starter for real boards.
+- `npm run check` tests the Arduino library if there is a C++ compiler, the starter's `tools/simulator.py` with a pretend phone, and its `tools/logger.py` if you have run it once. GitHub compiles it and the starter for real boards.
 - Don't include a recording with a location, a serial number or anyone's name.
 
 ### What to check after a change

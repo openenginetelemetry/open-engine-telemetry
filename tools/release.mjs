@@ -7,7 +7,7 @@ import { green } from './color.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = join(root, '_release');
-const skip = new Set(['.pio', '.vscode', '__pycache__', '.DS_Store']);
+const skip = new Set(['.pio', '.vscode', '__pycache__', '.DS_Store', '.simulator.json']);
 
 function copy(from, to) {
   mkdirSync(to, { recursive: true });

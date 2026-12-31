@@ -45,3 +45,6 @@ jobs:
           grep -q "Can't use Bluetooth" out.txt
           python3 tools/logger.py usb socket://127.0.0.1:1 2>&1 | tee out.txt || true
           grep -q "Can't open socket" out.txt
+          python3 tools/simulator.py --no-page --setup sensors.json 2>&1 | tee out.txt || true
+          grep -q "runs with Windows' Python" out.txt
+          grep -q "Can't use Bluetooth" out.txt
