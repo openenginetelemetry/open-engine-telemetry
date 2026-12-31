@@ -1,6 +1,6 @@
 // Makes an ESP32 the simulator's Bluetooth. ../../simulator.py does the thinking and sends each packet over USB; this passes it on.
 //
-// Both ways it is lines of text at 460800 baud, each ending in * and the XOR of the bytes before it, as two hex digits.
+// Both ways it is lines of text at 230400 baud, each ending in * and the XOR of the bytes before it, as two hex digits.
 //   From the computer                         From here
 //   ?                  are you there          H 1 on 2      the version of these lines, on or off, and how many are listening
 //   N 101010 OET Sim   be found, with a PIN   W 0 20 01..   a phone or gauge wrote this: its number, the most it can take, the bytes
@@ -222,7 +222,7 @@ void setup() {
   for (auto &slot : listening) slot = BLE_HS_CONN_HANDLE_NONE;
   written = xQueueCreate(8, sizeof(Written));
   Serial.setRxBufferSize(8192);
-  Serial.begin(460800);
+  Serial.begin(230400);
 }
 
 void loop() {

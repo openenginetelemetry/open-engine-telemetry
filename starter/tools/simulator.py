@@ -645,7 +645,7 @@ class BoardRadio:
         import serial
 
         try:
-            self.device = serial.serial_for_url(self.port, 460800, timeout=0.2, write_timeout=2)
+            self.device = serial.serial_for_url(self.port, 230400, timeout=0.2, write_timeout=2)
         except (serial.SerialException, OSError) as e:
             raise Stop(logger.cannot_open(self.port, e))
         self.failed = None
