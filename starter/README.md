@@ -84,7 +84,7 @@ python3 tools/simulator.py --board
 
 If the app or gauge pairs with a PIN, add the six digits it uses, such as `--pin 123456`. With a PIN, one that hasn't paired gets no readings. Leave `--pin` out for one that doesn't pair.
 
-The board holds three connections at once, and nothing else finds it while it has three. The page says how many there are. To make room, turn off a gauge that you aren't testing. With each PIN, and with none, the board has another Bluetooth address, so a phone sees a new device and pairs again.
+The board holds six connections at once, and nothing else finds it while it has six. The page says how many there are. To make room, turn off a gauge that you aren't testing. With each PIN, and with none, the board has another Bluetooth address, so a phone sees a new device and pairs again.
 
 With several boards plugged in, it asks which one. You can also name the port, as in `--board COM3`. The board stops being found about five seconds after the simulator ends or the cable is out of the computer.
 
