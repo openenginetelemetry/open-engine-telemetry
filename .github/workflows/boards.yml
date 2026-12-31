@@ -44,3 +44,4 @@ jobs:
           python-version: "3.13"
       - run: pip install platformio
       - run: pio run -d _release/starter -e demo -e esp32 -e esp32-s3
+      - run: pio run -d _release/starter/tools/board -e esp32 -e esp32-s3

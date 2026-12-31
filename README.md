@@ -56,13 +56,13 @@ On Windows, type `py` in place of `python3`. It should work with any logger that
 
 ## Test an app without a car
 
-[`starter/tools/simulator.py`](starter/tools/simulator.py) turns a computer into a Bluetooth logger with made-up readings, for testing a phone app. It runs on a **Mac, on Windows and from WSL**:
+[`starter/tools/simulator.py`](starter/tools/simulator.py) turns a computer into a Bluetooth logger with made-up readings, for testing a phone app or a gauge. It runs on a **Mac, on Windows and from WSL**:
 
 ```bash
 python3 starter/tools/simulator.py
 ```
 
-It opens a page with a slider for each sensor. You can add any standard sensor or your own, run a made-up drive or replay a log, and see what your app does when a sensor is unplugged, samples get lost or the device vanishes. Everything it sends is marked as simulated. **It's new: tests have read what it sends, but no phone has yet.** [How to use it](starter/README.md#test-a-phone-app).
+It opens a page with a slider for each sensor. You can add any standard sensor or your own, run a made-up drive or replay a log, and see what your app does when a sensor is unplugged, samples get lost or the device vanishes. Everything it sends is marked as simulated. A spare ESP32 on USB can do the Bluetooth in the computer's place, with a PIN if you want one. **On a Mac you need that:** a phone could connect to our Mac, but apps didn't list it. [How to use it](starter/README.md#test-a-phone-app-or-a-gauge).
 
 ## Check your work
 

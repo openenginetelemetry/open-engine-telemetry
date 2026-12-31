@@ -204,6 +204,12 @@ def find_port(console):
     return ports[IntPrompt.ask("Which one", choices=[str(i) for i in range(1, len(ports) + 1)], console=console) - 1].device
 
 
+def cannot_open(port, error):
+    if sys.platform == "linux" and "Permission denied" in str(error):
+        return f"You may not use {port} yet. Run this, then sign out and in again: sudo usermod -aG dialout $USER"
+    return f"Can't open {port}. Check its name, and that no other program has it open, such as a serial monitor.\n{error}"
+
+
 def usb(session, port, done):
     import serial
 
@@ -222,9 +228,7 @@ def usb(session, port, done):
         if session.samples:
             session.faults.append("The board was unplugged, or another program took the port")
             return
-        if sys.platform == "linux" and "Permission denied" in str(e):
-            raise Stop(f"You may not use {port} yet. Run this, then sign out and in again: sudo usermod -aG dialout $USER")
-        raise Stop(f"Can't open {port}. Check its name, and that no other program has it open, such as a serial monitor.\n{e}")
+        raise Stop(cannot_open(port, e))
 
 
 async def bluetooth(session, done):

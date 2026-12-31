@@ -1,10 +1,12 @@
-"""Turn this computer into an engine logger with made-up readings, for testing a phone app over Bluetooth.
+"""Turn this computer into an engine logger with made-up readings, for testing a phone app or a gauge over Bluetooth.
 
     python simulator.py                          opens a page with a slider for each sensor
     python simulator.py --replay drive.oet       sends a saved log, over and over
     python simulator.py --lan                    lets a phone on the same Wi-Fi open the page too
+    python simulator.py --load-board             makes an ESP32 on USB the Bluetooth part, once
+    python simulator.py --board --pin 123456     sends through that ESP32, and asks for a PIN
 
-Ctrl+C stops it. Runs on a Mac or Windows, and from WSL. The first run puts what it needs in a folder beside this file.
+Ctrl+C stops it. Runs on a Mac or Windows, and from WSL. With an ESP32 it runs on Linux too. The first run puts what it needs in a folder beside this file.
 Needs Python 3.9 or later. Everything it sends is marked as simulated.
 """
 import argparse
@@ -17,10 +19,12 @@ import platform
 import random
 import re
 import secrets
+import shutil
 import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -619,12 +623,170 @@ class WindowsRadio:
         return True
 
 
+def summed(text):
+    """A line for the board: what it says, *, and the XOR of its bytes."""
+    total = 0
+    for byte in text.encode():
+        total ^= byte
+    return f"{text}*{total:02X}\n".encode()
+
+
+class BoardRadio:
+    """An ESP32 on USB with the program in board/. The top of board/src/main.cpp has the lines the two exchange."""
+
+    def __init__(self, asked, port, pin=None):
+        self.asked, self.port, self.pin = asked, port, pin
+        self.loop = asyncio.get_running_loop()
+        self.device = self.wanted = self.failed = None
+        self.version, self.on, self.count, self.number = None, False, 0, 0
+        self.waiting = {}  # packets on their way to the board, until it says what became of them
+
+    def open(self):
+        import serial
+
+        try:
+            self.device = serial.serial_for_url(self.port, 460800, timeout=0.2, write_timeout=2)
+        except (serial.SerialException, OSError) as e:
+            raise Stop(logger.cannot_open(self.port, e))
+        self.failed = None
+        threading.Thread(target=self.read, args=(self.device,), daemon=True).start()
+
+    def read(self, device):
+        rest = b""
+        try:
+            while True:
+                *lines, rest = (rest + device.read(device.in_waiting or 1)).split(b"\n")
+                for line in lines:
+                    self.loop.call_soon_threadsafe(self.heard, line.rstrip(b"\r"))
+        except Exception as e:  # pyserial raises several kinds when a board is unplugged.
+            with contextlib.suppress(RuntimeError):  # The program may have ended first.
+                self.loop.call_soon_threadsafe(self.lost, device, e)
+
+    def lost(self, device, error):
+        if device is self.device:
+            self.failed = error
+
+    def heard(self, line):
+        try:
+            text = line[:-3].decode("ascii")
+            if summed(text).rstrip() != line:
+                return  # What the chip prints as it starts, or a damaged line.
+            kind, *words = text.split(" ")
+            if kind == "H":
+                self.version, self.on, self.count = int(words[0]), words[1] == "on", int(words[2])
+            elif kind == "W":
+                self.asked(int(words[0]), int(words[1]), bytes.fromhex(words[2]))
+            elif kind in "+-":
+                done = self.waiting.pop(int(words[0]), None)
+                if done and not done.done():
+                    done.set_result(kind == "+")
+        except (ValueError, IndexError):
+            pass
+
+    def write(self, text):
+        import serial
+
+        try:
+            self.device.write(summed(text))
+        except (serial.SerialException, OSError) as e:
+            self.failed = self.failed or e
+
+    async def until(self, ready, line, seconds):
+        """Says the line until the board has done it. A board that starts again misses what came before."""
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            if self.failed:  # One with USB in its own chip leaves for a moment when it starts again.
+                self.device.close()
+                with contextlib.suppress(Stop):
+                    self.open()
+            if not self.failed:
+                self.write(line)
+            for _ in range(25):
+                if ready():
+                    return True
+                await asyncio.sleep(0.02)
+        return False
+
+    async def start(self, name):
+        if not self.device:
+            self.open()
+            if not await self.until(lambda: self.version, "?", 6):
+                raise Stop(f"The board on {self.port} doesn't answer. Load the simulator's program on it first, with --load-board. That replaces the program it has now.")
+            if self.version != 1:
+                raise Stop("The board has another version of the simulator's program. Load this one with --load-board.")
+        self.on = False
+        self.wanted = f"N {self.pin or '-'} {name}"
+        if not await self.until(lambda: self.on, self.wanted, 8):
+            raise Stop("The board can't start its Bluetooth. Unplug it, plug it in again, then run this again.")
+        self.beating = asyncio.ensure_future(self.beat())
+
+    async def beat(self):
+        """The board hides once it hasn't heard this for a while, and one that started again has to be told the name."""
+        while not self.failed:
+            await asyncio.sleep(1)
+            self.write("?" if self.on else self.wanted)
+
+    async def stop(self):
+        self.beating.cancel()
+        self.count = 0
+        if not self.failed:
+            await self.until(lambda: not self.on, "X", 1)
+
+    def listeners(self):
+        if self.failed:
+            raise Stop("The board was unplugged, or another program took its port. Plug it in, then run this again.")
+        return self.count
+
+    async def send(self, uuid, data, to=None):
+        if len(self.waiting) > 50:
+            return False  # The cable is as full as it gets.
+        self.number += 1
+        number, done = self.number, self.loop.create_future()
+        self.waiting[number] = done
+        self.write(f"{'L' if uuid == LIVE else 'C'} {number} {'' if uuid == LIVE else f'{to} '}{data.hex()}")
+        try:
+            return await asyncio.wait_for(done, 1)
+        except asyncio.TimeoutError:
+            return False
+        finally:
+            self.waiting.pop(number, None)
+
+
+def load_board(port, chip, sure, console):
+    """Puts the program in board/ on an ESP32, in place of the one it has."""
+    from serial.tools import list_ports
+
+    if not sure:
+        if not sys.stdin.isatty():
+            raise Stop(f"This replaces the program on {port}. To go on, name the port: --load-board {port}")
+        if console.input(f"This replaces the program on the board at [{ORANGE}]{port}[/]. Type y to go on: ").strip().lower() != "y":
+            raise Stop("Nothing was changed.")
+    if not chip:
+        # Espressif's own USB number means that the USB is in the chip, as on many ESP32-S3 boards.
+        chip = "esp32-s3" if any(p.device == port and p.vid == 0x303A for p in list_ports.comports()) else "esp32"
+    pio = shutil.which("pio") or shutil.which("platformio")
+    if pio:
+        pio = [pio]
+    else:
+        console.print("Getting PlatformIO, which builds programs for boards.")
+        if subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "platformio>=6,<7"]).returncode:
+            raise Stop("That didn't work. Check the internet connection, then run it again.")
+        pio = [sys.executable, "-m", "platformio"]
+    console.print(f"Building it for an {chip.upper()}. The first time takes a few minutes.")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) if sys.version_info >= (3, 10) else tempfile.TemporaryDirectory() as folder:
+        # A copy, because its tools can't work in WSL's folders from Windows.
+        shutil.copytree(HERE / "board", Path(folder) / "board", ignore=shutil.ignore_patterns(".pio"))
+        if logger.run([*pio, "run", "--project-dir", str(Path(folder) / "board"), "--environment", chip, "--target", "upload", "--upload-port", port]):
+            raise Stop("The program wasn't loaded. The lines above say why. If they say it can't connect, hold the board's BOOT button and run this again. If they say it's another chip, add --chip esp32-s3 or --chip esp32.")
+    console.print("[bold green]✓[/] The board is ready. Start the simulator with [bold]--board[/].")
+
+
 def radio_for(asked):
     if sys.platform == "darwin":
         return MacRadio(asked)
     if os.name == "nt":
         return WindowsRadio(asked)
-    raise Stop("This runs on a Mac or Windows, and from WSL. It can't be a Bluetooth device on Linux yet.")
+    raise Stop("On Linux this can't use the computer's own Bluetooth. Plug in an ESP32, load it with --load-board, then add --board.")
 
 
 async def serve(device, name, status, done=lambda: False, radio_for=radio_for):
@@ -785,15 +947,24 @@ def view(device, name, status, page, console):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Turn this computer into an engine logger with made-up readings, for testing a phone app over Bluetooth. Ctrl+C stops it.")
+    parser = argparse.ArgumentParser(description="Turn this computer into an engine logger with made-up readings, for testing a phone app or a gauge over Bluetooth. Ctrl+C stops it.")
     parser.add_argument("--replay", metavar="FILE", help="send a saved log, such as drive.oet, over and over. Its location is left out")
     parser.add_argument("--setup", metavar="FILE", help="where the sensors you pick are kept. Left out, it's a file beside this program")
-    parser.add_argument("--name", default=NAME, help=f"what the phone shows. Left out, it's {NAME}. A Mac may leave out one longer than 8 letters, and Windows shows the computer's own name")
+    parser.add_argument("--name", default=NAME, help=f"what the phone shows. Left out, it's {NAME}. Without --board, a Mac may leave out one longer than 8 letters, and Windows shows the computer's own name")
     parser.add_argument("--port", type=int, default=8037, help="the page's port. Left out, it's 8037")
     pages = parser.add_mutually_exclusive_group()
     pages.add_argument("--lan", action="store_true", help="let a phone or another computer on the same network open the page too. It shows a code to scan. Only for a network you trust")
     pages.add_argument("--no-page", action="store_true", help="don't make or open the page")
+    boards = parser.add_mutually_exclusive_group()
+    boards.add_argument("--board", nargs="?", const=True, metavar="PORT", help="send through an ESP32 on USB in place of this computer's Bluetooth. Phones and gauges find it by the service's id, which a Mac leaves out")
+    boards.add_argument("--load-board", nargs="?", const=True, metavar="PORT", help="put the simulator's program on that ESP32, then stop. It replaces the program the board has")
+    parser.add_argument("--chip", choices=["esp32", "esp32-s3"], help="with --load-board, the board's chip. Left out, it's worked out from the USB port")
+    parser.add_argument("--pin", help="with --board, six digits that a phone or gauge must give to pair")
     options = parser.parse_args()
+    if options.pin and not (options.board and re.fullmatch("[0-9]{6}", options.pin)):
+        parser.error("--pin takes six digits, and needs --board")
+    if options.chip and not options.load_board:
+        parser.error("--chip goes with --load-board")
     if sys.version_info < (3, 9):
         sys.exit("This needs Python 3.9 or later.")
     if WSL:
@@ -810,12 +981,16 @@ def main():
     console = Console()
     status = {"text": "Starting…"}
     try:
+        if options.load_board:
+            named = options.load_board is not True
+            return load_board(options.load_board if named else logger.find_port(console), options.chip, named, console)
+        port = logger.find_port(console) if options.board is True else options.board
         if options.replay:
             device = Device(*read_log(options.replay))
         else:
             keep = Path(options.setup) if options.setup else HERE / ".simulator.json"
             device = Device(load(keep), keep=keep)
-        name = platform.node() if os.name == "nt" else clean(options.name)
+        name = platform.node() if os.name == "nt" and not port else clean(options.name)
         if options.no_page:
             page = None
         elif options.lan:
@@ -826,7 +1001,7 @@ def main():
             page = open_page(device, status, options.port)
 
         async def go():
-            started = asyncio.ensure_future(serve(device, name, status))
+            started = asyncio.ensure_future(serve(device, name, status, radio_for=(lambda asked: BoardRadio(asked, port, options.pin)) if port else radio_for))
             await asyncio.wait([started], timeout=0.5)
             if page and not started.done():
                 webbrowser.open(page)

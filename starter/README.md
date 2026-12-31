@@ -42,9 +42,11 @@ python3 tools/logger.py bluetooth
 
 Then open `check.oet` on the format's [Check a log](https://openenginetelemetry.org/check/) page. It reads the file in your browser and doesn't send it anywhere.
 
-## Test a phone app
+## Test a phone app or a gauge
 
-`tools/simulator.py` turns your computer into a Bluetooth logger with made-up readings, so you can test an app with no board and no car. It works on a Mac, on Windows and from WSL, and needs Python 3.9 or later.
+`tools/simulator.py` turns your computer into a Bluetooth logger with made-up readings, so you can test an app or a gauge with no car. It works on a Mac, on Windows and from WSL, and needs Python 3.9 or later.
+
+**On a Mac, use an ESP32 for the Bluetooth, as below.** In our test a Mac left the service's id out of what it announces, so an app that looks for the id didn't list it.
 
 ```bash
 python3 tools/simulator.py
@@ -64,7 +66,27 @@ It opens a page in your browser, and a phone can then find it as `OET Sim`. On W
 
 Without `--lan`, only your own computer can open the page. With it, the page needs its private link, which is new each time you start it. What the page sends isn't encrypted, so only do this on a network you trust. If the phone can't open the page, allow Python through the computer's firewall. Guest Wi-Fi and a VPN can block it too.
 
-Everything it sends says that it's simulated. It has no pairing and no stored drives, so it can't test an app's support for those. On a Mac, run it in Terminal and allow Bluetooth when asked. It doesn't run on Linux alone yet.
+### Send through an ESP32
+
+A spare ESP32 or ESP32-S3 dev board, on USB with nothing wired to it, can do the Bluetooth. The page and everything on it stay the same. It announces itself as the format asks, can ask for a PIN, and really cuts the connection when you make it vanish. This also works on Linux.
+
+Load the board once. This replaces the program it has:
+
+```bash
+python3 tools/simulator.py --load-board
+```
+
+Then start the simulator with it, and leave the board plugged in:
+
+```bash
+python3 tools/simulator.py --board
+```
+
+If the app or gauge pairs with a PIN, add the six digits it uses, such as `--pin 123456`. With a PIN, one that hasn't paired gets no readings. Leave `--pin` out for one that doesn't pair.
+
+With several boards plugged in, it asks which one. You can also name the port, as in `--board COM3`. The board stops being found about five seconds after the simulator ends or the cable is out of the computer.
+
+Everything the simulator sends says that it's simulated. It has no stored drives, so it can't test an app's support for those. Without a board, run it in Terminal on a Mac, and allow Bluetooth when asked.
 
 ## Make it yours
 
@@ -82,7 +104,7 @@ Each start makes a new file on the card, `drive-0001.oet` and so on. Press the B
 
 ## What has been tried
 
-The tests compile it for an ESP32 and an ESP32-S3. The demo has also run on a real ESP32 with nothing wired, what it sent over USB passed the format's checker, and a Mac received every sample over Bluetooth. `tools/logger.py` has read it over USB and over Bluetooth on a Mac. On Windows and WSL it has only been tested without a board. `tools/simulator.py` passes tests that play the part of a phone, but it hasn't been used with a real one. **It hasn't been tried with a phone, a card, real sensors or in a car yet.** If you do, [tell us what happened](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
+The tests compile it for an ESP32 and an ESP32-S3. The demo has also run on a real ESP32 with nothing wired, what it sent over USB passed the format's checker, and a Mac received every sample over Bluetooth. `tools/logger.py` has read it over USB and over Bluetooth on a Mac. On Windows and WSL it has only been tested without a board. `tools/simulator.py` passes tests that play the part of a phone, and of the ESP32 it can send through. On a Mac's own Bluetooth, an Android phone could connect to it, but apps that look for the service didn't list it. **It hasn't been tried with a phone, a card, real sensors or in a car yet.** If you do, [tell us what happened](https://github.com/openenginetelemetry/open-engine-telemetry/discussions).
 
 ## Taking part
 

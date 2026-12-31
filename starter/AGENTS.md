@@ -11,6 +11,7 @@ This is the firmware for an engine data logger on an ESP32. It writes Open Engin
 | `src/main.cpp`, `src/card.cpp` | Sending to USB, Bluetooth and the SD card. A new sensor needs no change here |
 | `tools/logger.py` | Shows and saves what the board sends, over USB or Bluetooth |
 | `tools/simulator.py`, `tools/simulator.html` | Turns a computer into a Bluetooth logger with made-up readings, for testing an app. It doesn't use the firmware |
+| `tools/board/` | The program that makes an ESP32 the simulator's Bluetooth, loaded with `simulator.py --load-board`. It isn't the logger's firmware |
 | `HARDWARE.md` | What the board has to have around the ESP32. Read it before drawing a schematic |
 | `lib/OpenEngineTelemetry/` | The library. Its README has every call. Don't edit it here |
 
@@ -38,6 +39,8 @@ This is the firmware for an engine data logger on an ESP32. It writes Open Engin
 ```bash
 pio run -e esp32 -e esp32-s3 -e demo
 ```
+
+After a change in `tools/board/`, also run `pio run -d tools/board -e esp32 -e esp32-s3`.
 
 With a board connected, save ten seconds of what it sends and check it against the format:
 
